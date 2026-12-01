@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1.0.0",
+  "bundleId": "fixture-image-ghost",
+  "collectedAt": "2026-10-31T23:12:20Z",
+  "cluster": "kind-spectral",
+  "namespace": "haunted",
+  "pod": {
+    "name": "image-ghost",
+    "uid": "5a1e0000-0000-4000-8000-000000000003",
+    "node": "spectral-control-plane",
+    "labels": {
+      "run": "image-ghost"
+    },
+    "ownerReferences": []
+  },
+  "trigger": "image_pull_failure",
+  "evidence": [
+    {
+      "id": "E001",
+      "kind": "event",
+      "source": "events?fieldSelector=involvedObject.uid=5a1e0000-0000-4000-8000-000000000003",
+      "capturedAt": "2026-10-31T23:12:20Z",
+      "timing": "before_termination",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Event\",\n  \"type\": \"Normal\",\n  \"reason\": \"Pulling\",\n  \"message\": \"Pulling image \\\"nginx:this-tag-does-not-exist\\\"\",\n  \"count\": 4,\n  \"firstTimestamp\": \"2026-10-31T23:10:05Z\",\n  \"lastTimestamp\": \"2026-10-31T23:11:35Z\",\n  \"eventTime\": null,\n  \"reportingComponent\": \"kubelet\",\n  \"reportingInstance\": \"spectral-control-plane\",\n  \"source\": {\n    \"component\": \"kubelet\",\n    \"host\": \"spectral-control-plane\"\n  },\n  \"involvedObject\": {\n    \"kind\": \"Pod\",\n    \"namespace\": \"haunted\",\n    \"name\": \"image-ghost\",\n    \"uid\": \"5a1e0000-0000-4000-8000-000000000003\",\n    \"apiVersion\": \"v1\",\n    \"resourceVersion\": \"4303\",\n    \"fieldPath\": \"spec.containers{app}\"\n  }\n}"
+    },
+    {
+      "id": "E002",
+      "kind": "event",
+      "source": "events?fieldSelector=involvedObject.uid=5a1e0000-0000-4000-8000-000000000003",
+      "capturedAt": "2026-10-31T23:12:20Z",
+      "timing": "before_termination",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Event\",\n  \"type\": \"Warning\",\n  \"reason\": \"Failed\",\n  \"message\": \"Failed to pull image \\\"nginx:this-tag-does-not-exist\\\": rpc error: code = NotFound desc = failed to pull and unpack image \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": failed to resolve reference \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": docker.io/library/nginx:this-tag-does-not-exist: not found\",\n  \"count\": 4,\n  \"firstTimestamp\": \"2026-10-31T23:10:06Z\",\n  \"lastTimestamp\": \"2026-10-31T23:11:36Z\",\n  \"eventTime\": null,\n  \"reportingComponent\": \"kubelet\",\n  \"reportingInstance\": \"spectral-control-plane\",\n  \"source\": {\n    \"component\": \"kubelet\",\n    \"host\": \"spectral-control-plane\"\n  },\n  \"involvedObject\": {\n    \"kind\": \"Pod\",\n    \"namespace\": \"haunted\",\n    \"name\": \"image-ghost\",\n    \"uid\": \"5a1e0000-0000-4000-8000-000000000003\",\n    \"apiVersion\": \"v1\",\n    \"resourceVersion\": \"4303\",\n    \"fieldPath\": \"spec.containers{app}\"\n  }\n}"
+    },
+    {
+      "id": "E003",
+      "kind": "event",
+      "source": "events?fieldSelector=involvedObject.uid=5a1e0000-0000-4000-8000-000000000003",
+      "capturedAt": "2026-10-31T23:12:20Z",
+      "timing": "before_termination",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Event\",\n  \"type\": \"Warning\",\n  \"reason\": \"Failed\",\n  \"message\": \"Error: ErrImagePull\",\n  \"count\": 4,\n  \"firstTimestamp\": \"2026-10-31T23:10:06Z\",\n  \"lastTimestamp\": \"2026-10-31T23:11:36Z\",\n  \"eventTime\": null,\n  \"reportingComponent\": \"kubelet\",\n  \"reportingInstance\": \"spectral-control-plane\",\n  \"source\": {\n    \"component\": \"kubelet\",\n    \"host\": \"spectral-control-plane\"\n  },\n  \"involvedObject\": {\n    \"kind\": \"Pod\",\n    \"namespace\": \"haunted\",\n    \"name\": \"image-ghost\",\n    \"uid\": \"5a1e0000-0000-4000-8000-000000000003\",\n    \"apiVersion\": \"v1\",\n    \"resourceVersion\": \"4303\",\n    \"fieldPath\": \"spec.containers{app}\"\n  }\n}"
+    },
+    {
+      "id": "E004",
+      "kind": "event",
+      "source": "events?fieldSelector=involvedObject.uid=5a1e0000-0000-4000-8000-000000000003",
+      "capturedAt": "2026-10-31T23:12:20Z",
+      "timing": "before_termination",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Event\",\n  \"type\": \"Normal\",\n  \"reason\": \"BackOff\",\n  \"message\": \"Back-off pulling image \\\"nginx:this-tag-does-not-exist\\\"\",\n  \"count\": 7,\n  \"firstTimestamp\": \"2026-10-31T23:10:20Z\",\n  \"lastTimestamp\": \"2026-10-31T23:12:15Z\",\n  \"eventTime\": null,\n  \"reportingComponent\": \"kubelet\",\n  \"reportingInstance\": \"spectral-control-plane\",\n  \"source\": {\n    \"component\": \"kubelet\",\n    \"host\": \"spectral-control-plane\"\n  },\n  \"involvedObject\": {\n    \"kind\": \"Pod\",\n    \"namespace\": \"haunted\",\n    \"name\": \"image-ghost\",\n    \"uid\": \"5a1e0000-0000-4000-8000-000000000003\",\n    \"apiVersion\": \"v1\",\n    \"resourceVersion\": \"4303\",\n    \"fieldPath\": \"spec.containers{app}\"\n  }\n}"
+    },
+    {
+      "id": "E005",
+      "kind": "event",
+      "source": "events?fieldSelector=involvedObject.uid=5a1e0000-0000-4000-8000-000000000003",
+      "capturedAt": "2026-10-31T23:12:20Z",
+      "timing": "before_termination",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Event\",\n  \"type\": \"Warning\",\n  \"reason\": \"Failed\",\n  \"message\": \"Error: ImagePullBackOff\",\n  \"count\": 7,\n  \"firstTimestamp\": \"2026-10-31T23:10:20Z\",\n  \"lastTimestamp\": \"2026-10-31T23:12:15Z\",\n  \"eventTime\": null,\n  \"reportingComponent\": \"kubelet\",\n  \"reportingInstance\": \"spectral-control-plane\",\n  \"source\": {\n    \"component\": \"kubelet\",\n    \"host\": \"spectral-control-plane\"\n  },\n  \"involvedObject\": {\n    \"kind\": \"Pod\",\n    \"namespace\": \"haunted\",\n    \"name\": \"image-ghost\",\n    \"uid\": \"5a1e0000-0000-4000-8000-000000000003\",\n    \"apiVersion\": \"v1\",\n    \"resourceVersion\": \"4303\",\n    \"fieldPath\": \"spec.containers{app}\"\n  }\n}"
+    },
+    {
+      "id": "E006",
+      "kind": "pod_spec",
+      "source": "pods/image-ghost spec",
+      "capturedAt": "2026-10-31T23:12:20Z",
+      "timing": "unknown",
+      "content": "{\n  \"containers\": [\n    {\n      \"name\": \"app\",\n      \"image\": \"nginx:this-tag-does-not-exist\"\n    }\n  ],\n  \"restartPolicy\": \"Always\",\n  \"nodeName\": \"spectral-control-plane\"\n}"
+    }
+  ],
+  "missingEvidence": [
+    {
+      "kind": "container_status",
+      "reason": "Container never started; the pod has no terminated state to capture."
+    },
+    {
+      "kind": "previous_logs",
+      "reason": "Container never started; no previous container instance exists."
+    },
+    {
+      "kind": "current_logs",
+      "reason": "Container never started; the runtime has no logs to return."
+    },
+    {
+      "kind": "rollout",
+      "reason": "Pod has no controller owner reference; there is no ReplicaSet or Deployment to inspect."
+    },
+    {
+      "kind": "neighbor_pod",
+      "reason": "Neighbor capture was not requested for this incident."
+    }
+  ],
+  "manifest": {
+    "algorithm": "sha256",
+    "entries": [
+      {
+        "evidenceId": "E001",
+        "sha256": "ef49436be9c01df9c8684c09c1267af5c93962fbb2ad18a453176a2d000a42c0"
+      },
+      {
+        "evidenceId": "E002",
+        "sha256": "e814469ac24ccfb9a631c9edb604997a053e300e92d33ce2411de483272e131b"
+      },
+      {
+        "evidenceId": "E003",
+        "sha256": "0b2b09ec87e1364ecbec586944d59da5cd6ef6bf19ab07aaa3a057b0f960f571"
+      },
+      {
+        "evidenceId": "E004",
+        "sha256": "d3e83ac58ef4d8b80d29457dd9cc95b73fa0b33fc9abf8f759a2151d71de73e3"
+      },
+      {
+        "evidenceId": "E005",
+        "sha256": "ecd189eddc44eaa3fa151d8328b3d715e4e548181cc278419b9b2662cd91fea0"
+      },
+      {
+        "evidenceId": "E006",
+        "sha256": "a662fcbbe1353e5d205b6471f548315d6af5ab97f5a529048e74591f33500fbe"
+      }
+    ]
+  },
+  "redaction": {
+    "rulesVersion": "0.0.0-fixture",
+    "redactedCount": 0
+  }
+}

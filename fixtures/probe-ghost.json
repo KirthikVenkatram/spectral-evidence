@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.0.0",
+  "bundleId": "fixture-probe-ghost",
+  "collectedAt": "2026-10-31T23:12:15Z",
+  "cluster": "kind-spectral",
+  "namespace": "haunted",
+  "pod": {
+    "name": "probe-ghost",
+    "uid": "5a1e0000-0000-4000-8000-000000000002",
+    "node": "spectral-control-plane",
+    "labels": {
+      "run": "probe-ghost"
+    },
+    "ownerReferences": []
+  },
+  "trigger": "container_terminated",
+  "evidence": [
+    {
+      "id": "E001",
+      "kind": "container_status",
+      "source": "pods/probe-ghost status.containerStatuses[web]",
+      "capturedAt": "2026-10-31T23:12:15Z",
+      "timing": "after_termination",
+      "content": "{\n  \"name\": \"web\",\n  \"state\": {\n    \"running\": {\n      \"startedAt\": \"2026-10-31T23:12:12Z\"\n    }\n  },\n  \"lastState\": {\n    \"terminated\": {\n      \"exitCode\": 0,\n      \"reason\": \"Completed\",\n      \"startedAt\": \"2026-10-31T23:11:21Z\",\n      \"finishedAt\": \"2026-10-31T23:11:32Z\",\n      \"containerID\": \"containerd://b10ddba11c0ffeeb10ddba11c0ffeeb10ddba11c0ffeeb10ddba11c0ffeeb10d\"\n    }\n  },\n  \"ready\": true,\n  \"restartCount\": 2,\n  \"image\": \"docker.io/library/nginx:1.27\",\n  \"imageID\": \"docker.io/library/nginx@sha256:8717fc5c4e00c86b5324278524890ceb38a9af07f82c5f6042f4be110b586117\",\n  \"containerID\": \"containerd://b20ddba11c0ffeeb20ddba11c0ffeeb20ddba11c0ffeeb20ddba11c0ffeeb20d\",\n  \"started\": true\n}"
+    },
+    {
+      "id": "E002",
+      "kind": "previous_logs",
+      "source": "pods/probe-ghost/log?container=web&previous=true",
+      "capturedAt": "2026-10-31T23:12:15Z",
+      "timing": "before_termination",
+      "content": "/docker-entrypoint.sh: Configuration complete; ready for start up\n2026/10/31 23:11:21 [notice] 1#1: using the \"epoll\" event method\n2026/10/31 23:11:21 [notice] 1#1: nginx/1.27.5\n2026/10/31 23:11:21 [notice] 1#1: start worker processes\n2026/10/31 23:11:26 [error] 29#29: *1 open() \"/usr/share/nginx/html/nope\" failed (2: No such file or directory), client: 10.244.0.1, server: localhost, request: \"GET /nope HTTP/1.1\", host: \"10.244.0.5:80\"\n10.244.0.1 - - [31/Oct/2026:23:11:26 +0000] \"GET /nope HTTP/1.1\" 404 153 \"-\" \"kube-probe/1.31\" \"-\"\n2026/10/31 23:11:31 [error] 29#29: *2 open() \"/usr/share/nginx/html/nope\" failed (2: No such file or directory), client: 10.244.0.1, server: localhost, request: \"GET /nope HTTP/1.1\", host: \"10.244.0.5:80\"\n10.244.0.1 - - [31/Oct/2026:23:11:31 +0000] \"GET /nope HTTP/1.1\" 404 153 \"-\" \"kube-probe/1.31\" \"-\"\n2026/10/31 23:11:31 [notice] 1#1: signal 3 (SIGQUIT) received, shutting down\n2026/10/31 23:11:31 [notice] 29#29: gracefully shutting down\n2026/10/31 23:11:31 [notice] 1#1: exit\n"
+    },
+    {
+      "id": "E003",
+      "kind": "event",
+      "source": "events?fieldSelector=involvedObject.uid=5a1e0000-0000-4000-8000-000000000002",
+      "capturedAt": "2026-10-31T23:12:15Z",
+      "timing": "before_termination",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Event\",\n  \"type\": \"Warning\",\n  \"reason\": \"Unhealthy\",\n  \"message\": \"Liveness probe failed: HTTP probe failed with statuscode: 404\",\n  \"count\": 6,\n  \"firstTimestamp\": \"2026-10-31T23:10:54Z\",\n  \"lastTimestamp\": \"2026-10-31T23:11:31Z\",\n  \"eventTime\": null,\n  \"reportingComponent\": \"kubelet\",\n  \"reportingInstance\": \"spectral-control-plane\",\n  \"source\": {\n    \"component\": \"kubelet\",\n    \"host\": \"spectral-control-plane\"\n  },\n  \"involvedObject\": {\n    \"kind\": \"Pod\",\n    \"namespace\": \"haunted\",\n    \"name\": \"probe-ghost\",\n    \"uid\": \"5a1e0000-0000-4000-8000-000000000002\",\n    \"apiVersion\": \"v1\",\n    \"resourceVersion\": \"4202\",\n    \"fieldPath\": \"spec.containers{web}\"\n  }\n}"
+    },
+    {
+      "id": "E004",
+      "kind": "event",
+      "source": "events?fieldSelector=involvedObject.uid=5a1e0000-0000-4000-8000-000000000002",
+      "capturedAt": "2026-10-31T23:12:15Z",
+      "timing": "before_termination",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Event\",\n  \"type\": \"Normal\",\n  \"reason\": \"Killing\",\n  \"message\": \"Container web failed liveness probe, will be restarted\",\n  \"count\": 2,\n  \"firstTimestamp\": \"2026-10-31T23:10:59Z\",\n  \"lastTimestamp\": \"2026-10-31T23:11:31Z\",\n  \"eventTime\": null,\n  \"reportingComponent\": \"kubelet\",\n  \"reportingInstance\": \"spectral-control-plane\",\n  \"source\": {\n    \"component\": \"kubelet\",\n    \"host\": \"spectral-control-plane\"\n  },\n  \"involvedObject\": {\n    \"kind\": \"Pod\",\n    \"namespace\": \"haunted\",\n    \"name\": \"probe-ghost\",\n    \"uid\": \"5a1e0000-0000-4000-8000-000000000002\",\n    \"apiVersion\": \"v1\",\n    \"resourceVersion\": \"4202\",\n    \"fieldPath\": \"spec.containers{web}\"\n  }\n}"
+    },
+    {
+      "id": "E005",
+      "kind": "event",
+      "source": "events?fieldSelector=involvedObject.uid=5a1e0000-0000-4000-8000-000000000002",
+      "capturedAt": "2026-10-31T23:12:15Z",
+      "timing": "after_termination",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Event\",\n  \"type\": \"Normal\",\n  \"reason\": \"Started\",\n  \"message\": \"Started container web\",\n  \"count\": 3,\n  \"firstTimestamp\": \"2026-10-31T23:10:49Z\",\n  \"lastTimestamp\": \"2026-10-31T23:12:12Z\",\n  \"eventTime\": null,\n  \"reportingComponent\": \"kubelet\",\n  \"reportingInstance\": \"spectral-control-plane\",\n  \"source\": {\n    \"component\": \"kubelet\",\n    \"host\": \"spectral-control-plane\"\n  },\n  \"involvedObject\": {\n    \"kind\": \"Pod\",\n    \"namespace\": \"haunted\",\n    \"name\": \"probe-ghost\",\n    \"uid\": \"5a1e0000-0000-4000-8000-000000000002\",\n    \"apiVersion\": \"v1\",\n    \"resourceVersion\": \"4202\",\n    \"fieldPath\": \"spec.containers{web}\"\n  }\n}"
+    },
+    {
+      "id": "E006",
+      "kind": "pod_spec",
+      "source": "pods/probe-ghost spec",
+      "capturedAt": "2026-10-31T23:12:15Z",
+      "timing": "unknown",
+      "content": "{\n  \"containers\": [\n    {\n      \"name\": \"web\",\n      \"image\": \"nginx:1.27\",\n      \"livenessProbe\": {\n        \"httpGet\": {\n          \"path\": \"/nope\",\n          \"port\": 80,\n          \"scheme\": \"HTTP\"\n        },\n        \"initialDelaySeconds\": 5,\n        \"periodSeconds\": 5,\n        \"failureThreshold\": 2,\n        \"timeoutSeconds\": 1,\n        \"successThreshold\": 1\n      }\n    }\n  ],\n  \"restartPolicy\": \"Always\",\n  \"nodeName\": \"spectral-control-plane\"\n}"
+    }
+  ],
+  "missingEvidence": [
+    {
+      "kind": "rollout",
+      "reason": "Pod has no controller owner reference; there is no ReplicaSet or Deployment to inspect."
+    },
+    {
+      "kind": "neighbor_pod",
+      "reason": "Neighbor capture was not requested for this incident."
+    }
+  ],
+  "manifest": {
+    "algorithm": "sha256",
+    "entries": [
+      {
+        "evidenceId": "E001",
+        "sha256": "2e7ae80f00f1100c6ecbce215c455d0ba6d58a3fb9b06cc3d011ff1c1ec1a302"
+      },
+      {
+        "evidenceId": "E002",
+        "sha256": "e36891e3bccd81601c1ad3e3a0e42a92517d8f87e680666ea245ddb32f7b7c39"
+      },
+      {
+        "evidenceId": "E003",
+        "sha256": "d3707a3d35132f6adf9d18a93671d31f30edf4f9e5d5b257ac1d48454788169d"
+      },
+      {
+        "evidenceId": "E004",
+        "sha256": "3b7eb3b23e74a11a4e62529e8e6d45683d105924ed2a8fe90b5fe82bd3412f2c"
+      },
+      {
+        "evidenceId": "E005",
+        "sha256": "3fcdc18ba425300dc5397bfe94f1bd575575a9aa773bd2dee6fff36e5288c202"
+      },
+      {
+        "evidenceId": "E006",
+        "sha256": "1a18542899cef823184459f0f29da424c38d5df4719b22f00fc5c953a8cb7f07"
+      }
+    ]
+  },
+  "redaction": {
+    "rulesVersion": "0.0.0-fixture",
+    "redactedCount": 0
+  }
+}

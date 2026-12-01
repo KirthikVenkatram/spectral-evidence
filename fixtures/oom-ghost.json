@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "1.0.0",
+  "bundleId": "fixture-oom-ghost",
+  "collectedAt": "2026-10-31T23:12:10Z",
+  "cluster": "kind-spectral",
+  "namespace": "haunted",
+  "pod": {
+    "name": "oom-ghost",
+    "uid": "5a1e0000-0000-4000-8000-000000000001",
+    "node": "spectral-control-plane",
+    "labels": {
+      "run": "oom-ghost"
+    },
+    "ownerReferences": []
+  },
+  "trigger": "container_terminated",
+  "evidence": [
+    {
+      "id": "E001",
+      "kind": "container_status",
+      "source": "pods/oom-ghost status.containerStatuses[hog]",
+      "capturedAt": "2026-10-31T23:12:10Z",
+      "timing": "after_termination",
+      "content": "{\n  \"name\": \"hog\",\n  \"state\": {\n    \"waiting\": {\n      \"reason\": \"CrashLoopBackOff\",\n      \"message\": \"back-off 40s restarting failed container=hog pod=oom-ghost_haunted(5a1e0000-0000-4000-8000-000000000001)\"\n    }\n  },\n  \"lastState\": {\n    \"terminated\": {\n      \"exitCode\": 137,\n      \"reason\": \"OOMKilled\",\n      \"startedAt\": \"2026-10-31T23:11:02Z\",\n      \"finishedAt\": \"2026-10-31T23:11:03Z\",\n      \"containerID\": \"containerd://a10ddba11c0ffeea10ddba11c0ffeea10ddba11c0ffeea10ddba11c0ffeea10d\"\n    }\n  },\n  \"ready\": false,\n  \"restartCount\": 3,\n  \"image\": \"docker.io/library/python:3.12-alpine\",\n  \"imageID\": \"docker.io/library/python@sha256:ddc974a6e80aaee5c42bde32a0295019cedf889a877960d96cd26ce6e3160c46\",\n  \"containerID\": \"containerd://a20ddba11c0ffeea20ddba11c0ffeea20ddba11c0ffeea20ddba11c0ffeea20d\",\n  \"started\": false\n}"
+    },
+    {
+      "id": "E002",
+      "kind": "previous_logs",
+      "source": "pods/oom-ghost/log?container=hog&previous=true",
+      "capturedAt": "2026-10-31T23:12:10Z",
+      "timing": "before_termination",
+      "content": "allocating\n"
+    },
+    {
+      "id": "E003",
+      "kind": "current_logs",
+      "source": "pods/oom-ghost/log?container=hog",
+      "capturedAt": "2026-10-31T23:12:10Z",
+      "timing": "unknown",
+      "content": ""
+    },
+    {
+      "id": "E004",
+      "kind": "event",
+      "source": "events?fieldSelector=involvedObject.uid=5a1e0000-0000-4000-8000-000000000001",
+      "capturedAt": "2026-10-31T23:12:10Z",
+      "timing": "before_termination",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Event\",\n  \"type\": \"Normal\",\n  \"reason\": \"Started\",\n  \"message\": \"Started container hog\",\n  \"count\": 3,\n  \"firstTimestamp\": \"2026-10-31T23:11:02Z\",\n  \"lastTimestamp\": \"2026-10-31T23:11:49Z\",\n  \"eventTime\": null,\n  \"reportingComponent\": \"kubelet\",\n  \"reportingInstance\": \"spectral-control-plane\",\n  \"source\": {\n    \"component\": \"kubelet\",\n    \"host\": \"spectral-control-plane\"\n  },\n  \"involvedObject\": {\n    \"kind\": \"Pod\",\n    \"namespace\": \"haunted\",\n    \"name\": \"oom-ghost\",\n    \"uid\": \"5a1e0000-0000-4000-8000-000000000001\",\n    \"apiVersion\": \"v1\",\n    \"resourceVersion\": \"4101\",\n    \"fieldPath\": \"spec.containers{hog}\"\n  }\n}"
+    },
+    {
+      "id": "E005",
+      "kind": "event",
+      "source": "events?fieldSelector=involvedObject.uid=5a1e0000-0000-4000-8000-000000000001",
+      "capturedAt": "2026-10-31T23:12:10Z",
+      "timing": "after_termination",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Event\",\n  \"type\": \"Warning\",\n  \"reason\": \"BackOff\",\n  \"message\": \"Back-off restarting failed container hog in pod oom-ghost_haunted(5a1e0000-0000-4000-8000-000000000001)\",\n  \"count\": 5,\n  \"firstTimestamp\": \"2026-10-31T23:11:05Z\",\n  \"lastTimestamp\": \"2026-10-31T23:12:08Z\",\n  \"eventTime\": null,\n  \"reportingComponent\": \"kubelet\",\n  \"reportingInstance\": \"spectral-control-plane\",\n  \"source\": {\n    \"component\": \"kubelet\",\n    \"host\": \"spectral-control-plane\"\n  },\n  \"involvedObject\": {\n    \"kind\": \"Pod\",\n    \"namespace\": \"haunted\",\n    \"name\": \"oom-ghost\",\n    \"uid\": \"5a1e0000-0000-4000-8000-000000000001\",\n    \"apiVersion\": \"v1\",\n    \"resourceVersion\": \"4101\",\n    \"fieldPath\": \"spec.containers{hog}\"\n  }\n}"
+    },
+    {
+      "id": "E006",
+      "kind": "pod_spec",
+      "source": "pods/oom-ghost spec",
+      "capturedAt": "2026-10-31T23:12:10Z",
+      "timing": "unknown",
+      "content": "{\n  \"containers\": [\n    {\n      \"name\": \"hog\",\n      \"image\": \"python:3.12-alpine\",\n      \"command\": [\n        \"python\",\n        \"-c\",\n        \"print('allocating', flush=True); a = ' ' * 300_000_000; import time; time.sleep(60)\"\n      ],\n      \"resources\": {\n        \"limits\": {\n          \"memory\": \"128Mi\"\n        }\n      }\n    }\n  ],\n  \"restartPolicy\": \"Always\",\n  \"nodeName\": \"spectral-control-plane\"\n}"
+    }
+  ],
+  "missingEvidence": [
+    {
+      "kind": "rollout",
+      "reason": "Pod has no controller owner reference; there is no ReplicaSet or Deployment to inspect."
+    },
+    {
+      "kind": "neighbor_pod",
+      "reason": "Neighbor capture was not requested for this incident."
+    }
+  ],
+  "manifest": {
+    "algorithm": "sha256",
+    "entries": [
+      {
+        "evidenceId": "E001",
+        "sha256": "fa13e5215e840c59e1493bb23c90eaa48c71137e7cd7b44750906311dd8c3643"
+      },
+      {
+        "evidenceId": "E002",
+        "sha256": "bafa32dbd490f58553e809173fecdc82030ed15f9a5e1532a3ed2eda14438cf8"
+      },
+      {
+        "evidenceId": "E003",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "evidenceId": "E004",
+        "sha256": "0e35f9e9ed983c14920938e9f61ab3172ea6461f9cd0a690b0cdeffccbbdb266"
+      },
+      {
+        "evidenceId": "E005",
+        "sha256": "67350dc13fe11ce8587adafda84156b43607a2166635ea106b08c1a6645e2e0a"
+      },
+      {
+        "evidenceId": "E006",
+        "sha256": "4ec794fbdc6797e46c47174e314aeef5878eab3e3e7f7229ac97634be9cadad5"
+      }
+    ]
+  },
+  "redaction": {
+    "rulesVersion": "0.0.0-fixture",
+    "redactedCount": 0
+  }
+}
