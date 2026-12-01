@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-worker
+  namespace: tenant-ravenbank
+  annotations:
+    kubernetes.io/change-cause: "release v2.3.0"
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: payments-worker }
+  template:
+    metadata:
+      labels: { app: payments-worker }
+    spec:
+      containers:
+      - name: worker
+        image: python:3.12-alpine
+        env:
+        - { name: ALLOC_MB, value: "50" }
+        command:
+        - python
+        - -c
+        - |
+          import os, http.server
+          mb = int(os.environ.get("ALLOC_MB", "50"))
+          block = b"x" * (mb * 1024 * 1024)
+          print(f"payments-worker starting,          print(f"payments-worker starting,          print(f"payments-worker starting,          print(f"payments-worker starting,          prinse          print(f"payments-worker starting,          print(f"payments-worker starting,          print(f"payments-worker starting,          print(f"payments-worker starting,  .server.HTTPServer(("", 8080), H).serve_forever()
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet: { path: /, port: 8080 }
+          periodSeconds: 2
+        resources:
+          limits: { memory: "128Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-worker
+  namespace: tenant-ravenbank
+spec:
+  selector: { app: payments-worker }
+  ports:
+  - { port: 8080, targetPort: 8080 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout-api
+  namespace: tenant-ravenbank
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: checkout-api }
+  template:
+    metadata:
+      labels: { app: checkout-api }
+    spec:
+      containers:
+      - name: api
+        image: python:3.12-alpine
+        command:
+        - python
+        - -c
+        - |
+          import time, urllib.request
+          while True:
+              try:
+                  urllib.request.urlopen("http://payments-worker:8080", timeout=2).read()
+                  print("OK payments-worker", flush=True)
+              except Exception as e:
+                  print(f"ERROR upstream payments-worker: {e}", flush=True)
+              time.sleep(2)
