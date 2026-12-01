@@ -25,7 +25,15 @@ spec:
           import os, http.server
           mb = int(os.environ.get("ALLOC_MB", "50"))
           block = b"x" * (mb * 1024 * 1024)
-          print(f"payments-worker starting,          print(f"payments-worker starting,          print(f"payments-worker starting,          print(f"payments-worker starting,          prinse          print(f"payments-worker starting,          print(f"payments-worker starting,          print(f"payments-worker starting,          print(f"payments-worker starting,  .server.HTTPServer(("", 8080), H).serve_forever()
+          print(f"payments-worker starting, holding {mb} MB", flush=True)
+          class H(http.server.BaseHTTPRequestHandler):
+              def do_GET(self):
+                  self.send_response(200)
+                  self.end_headers()
+                  self.wfile.write(b"ok")
+              def log_message(self, *args):
+                  pass
+          http.server.HTTPServer(("", 8080), H).serve_forever()
         ports:
         - containerPort: 8080
         readinessProbe:

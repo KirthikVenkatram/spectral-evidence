@@ -1,0 +1,154 @@
+{
+  "pbtResults": {
+    "1. Write bug condition exploration test (static checks on HEAD)": {
+      "status": "passed",
+      "failingExample": "HEAD worker script: SyntaxError (invalid syntax, perhaps you forgot a comma) at script line 4 (garbled print), no `class H`. HEAD step (b): `annotate` and `set env` as two commands, no `patch`.",
+      "lastRunTimestamp": 1796154956918
+    }
+  },
+  "executionHistory": {
+    "1. Write bug condition exploration test (static checks on HEAD)": [
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796154716470
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796154725456
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796154972168
+      }
+    ],
+    "2. Write preservation property tests (BEFORE implementing fix)": [
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796154716497
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796154977627
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796155277214
+      }
+    ],
+    "3.1 Validate and finalize the candidate fix in `ravenbank.yaml`": [
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796154716533
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796155282971
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796155560532
+      }
+    ],
+    "3.2 Change `incident.sh` step (b) to a single `kubectl patch`": [
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796154716552
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796155565389
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796155718138
+      }
+    ],
+    "3.3 Verify bug condition exploration test now passes (one full run)": [
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796154716570
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796155722405
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796156862154
+      }
+    ],
+    "3.4 Verify preservation tests still pass": [
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796154716590
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796156867609
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796157069244
+      }
+    ],
+    "3.5 Check preservation of the 128Mi limit and ALLOC_MB=300 OOMKilled": [
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796154716609
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796157075011
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796157191955
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796154716634
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796157197239
+      },
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796157234420
+      }
+    ],
+    "3. Fix baseline readiness and rollout history in the Grimstone demo": [
+      {
+        "executionId": "c992fda7-77e2-48ae-ac76-1196443fa9a7",
+        "chatSessionId": "sess_d531a4ce-2c59-4149-b98c-a2d070165222",
+        "timestamp": 1796157191995
+      }
+    ]
+  }
+}

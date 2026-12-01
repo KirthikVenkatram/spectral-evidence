@@ -27,8 +27,8 @@ k -n "$RB" rollout status deploy/checkout-api --timeout=180s
 k -n tenant-cryptcoffee rollout status deploy/storefront --timeout=180s
 
 echo "[b] Release v2.4.0 ships. It allocates 300 MB under a 128Mi limit..."
-k -n "$RB" annotate deploy/payments-worker kubernetes.io/change-cause="release v2.4.0" --overwrite
-k -n "$RB" set env deploy/payments-worker ALLOC_MB=300
+k -n "$RB" patch deploy/payments-worker --type=strategic -p \
+  '{"metadata":{"annotations":{"kubernetes.io/change-cause":"release v2.4.0"}},"spec":{"template":{"spec":{"containers":[{"name":"worker","env":[{"name":"ALLOC_MB","value":"300"}]}]}}}}'
 
 echo "[c] Waiting for the new payments-worker pod to be OOMKilled..."
 for i in $(seq 1 90); do
