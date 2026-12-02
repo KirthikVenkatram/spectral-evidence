@@ -232,6 +232,34 @@ importers:
         specifier: ^2.8.0
         version: 2.9.1
 
+  packages/investigator:
+    dependencies:
+      '@spectral/classifier':
+        specifier: workspace:*
+        version: link:../classifier
+      '@spectral/collector':
+        specifier: workspace:*
+        version: link:../collector
+      '@spectral/schema':
+        specifier: workspace:*
+        version: link:../schema
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.0
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(yaml@2.9.1))
+
   packages/schema:
     dependencies:
       '@noble/hashes':

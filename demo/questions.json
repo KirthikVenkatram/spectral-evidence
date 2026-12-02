@@ -1,0 +1,24 @@
+{
+  "bundles": [
+    {
+      "bundle": "fixtures/captured/grimstone-payments-worker.json",
+      "questions": ["Was release v2.4.0 responsible?"]
+    },
+    {
+      "bundle": "fixtures/captured/grimstone-deleted-pod.json",
+      "questions": ["Was release v2.4.0 responsible?"]
+    },
+    {
+      "bundle": "fixtures/captured/probe-ghost.json",
+      "questions": ["Why does this container keep restarting, and is the node healthy?"]
+    },
+    {
+      "bundle": "fixtures/captured/image-ghost.json",
+      "questions": ["Why is this pod stuck and not starting, and what logs exist?"]
+    },
+    {
+      "bundle": "fixtures/captured/oom-ghost.json",
+      "questions": ["Was this container OOM-killed, or was the node under memory pressure?"]
+    }
+  ]
+}

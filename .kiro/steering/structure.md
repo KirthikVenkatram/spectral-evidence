@@ -7,7 +7,7 @@ inclusion: always
 - `packages/schema`: Zod evidence-bundle and claim schemas (the shared contract).
 - `packages/collector`: CLI that writes incident bundles.
 - `packages/classifier`: deterministic rules producing cited findings.
-- `packages/investigator`: Lambda handler, Bedrock call, claim validator.
+- `packages/investigator`: Node CLI and library. OpenAI-compatible LLM client (see tech.md), prompt builder, claim validator, level cap, precompute.
 - `apps/morgue`: the React UI.
 - `fixtures/`: synthetic incident bundles only.
 - `demo/`: kind cluster manifests and the demo incident script.
