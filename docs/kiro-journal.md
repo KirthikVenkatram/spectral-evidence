@@ -60,3 +60,7 @@ Fixtures are synthetic. No secrets or real cluster data are involved.
 - Rules are listed as named rules in `src/rules/registry.ts` (`RULES`), and `classify` calls `classifyWith(bundle, RULES)`.
 - Only rule execution is caught. `Findings.parse` errors still surface to the caller.
 - This supersedes the earlier statement that `classify` returns an empty `UNKNOWN` result on any throw.
+## 2026-12-02: node-memory quote names the condition
+- The node-memory quote now names the `MemoryPressure` condition instead of quoting a bare status. A bare status quote (for example `"status": "True"`) also matches other node conditions, so it did not prove that MemoryPressure was the one cited.
+- `design.md` now describes `src/rules/registry.ts` as built.
+- Checkpoint 16: `pnpm -r build`, `typecheck` and `test` all pass.

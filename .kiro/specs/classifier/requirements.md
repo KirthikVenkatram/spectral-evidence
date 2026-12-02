@@ -43,6 +43,7 @@ Out of scope: the LLM, the Investigator, the UI, and any change to the Collector
 - **Verdict**: A string that is exactly one of `OOM`, `PROBE`, `IMAGE`, `ROLLOUT`, `DELETED`, `UNKNOWN`.
 - **Rule**: One of the six evidence rules: `oom`, `probe`, `image`, `rollout`, `node-memory`, `deleted`. The claim ID of a Rule is its name.
 - **Category_Rule**: A Rule that maps to a Verdict: `oom` to `OOM`, `probe` to `PROBE`, `image` to `IMAGE`, `rollout` to `ROLLOUT`, `deleted` to `DELETED`. The `node-memory` Rule maps to no Verdict.
+- **Condition_Quote**: A Verbatim_Quote of a `node_condition` item that starts at the `"type": "MemoryPressure"` text and ends at the end of the `"status"` text of that same condition, for example `"type": "MemoryPressure",\n      "status": "False"` in the pretty-printed content of fixture item E010. It contains both the condition type and its status.
 - **Verbatim_Quote**: A Citation `quote` that is a character-for-character, case-sensitive substring of the cited Evidence_Item `content`, with no normalization.
 - **Citation_Validator**: The function `validateCitations(bundle, claims)` in `packages/schema`.
 - **Citation_Result**: The return type of the Citation_Validator: `{ ok: true }` or `{ ok: false, issues }`.
@@ -192,10 +193,13 @@ Out of scope: the LLM, the Investigator, the UI, and any change to the Collector
 
 #### Acceptance Criteria
 
-1. WHEN a `node_condition` item has a condition with `type` equal to `MemoryPressure` and `status` equal to `False`, THE Classifier SHALL produce a Claim with ID `node-memory`, Level `confirmed`, with text "node was not under memory pressure", citing a Verbatim_Quote of that condition status.
-2. WHEN a `node_condition` item has a condition with `type` equal to `MemoryPressure` and `status` equal to `True`, THE Classifier SHALL produce a Claim with ID `node-memory`, Level `probable`, whose text names node memory pressure as a contributing factor, citing a Verbatim_Quote of that condition status.
+1. WHEN a `node_condition` item has a condition with `type` equal to `MemoryPressure` and `status` equal to `False`, THE Classifier SHALL produce a Claim with ID `node-memory`, Level `confirmed`, with text "node was not under memory pressure", citing a Condition_Quote of that condition.
+2. WHEN a `node_condition` item has a condition with `type` equal to `MemoryPressure` and `status` equal to `True`, THE Classifier SHALL produce a Claim with ID `node-memory`, Level `probable`, whose text names node memory pressure as a contributing factor, citing a Condition_Quote of that condition.
 3. IF two `node_condition` items disagree on `MemoryPressure`, THEN THE Classifier SHALL use the item with the first `id` in ascending code-unit order.
 4. THE Classifier SHALL NOT map the `node-memory` Claim to a Verdict.
+5. THE Classifier SHALL take the Condition_Quote from the raw `content` of the cited item as the substring that starts at the `"type": "MemoryPressure"` text and ends at the end of the `"status": "<value>"` text of the same condition object, so that the quote contains both `MemoryPressure` and its status.
+6. THE Classifier SHALL NOT cite a quote for the `node-memory` Claim that consists of a status text alone, because a status text such as `"status": "False"` also matches other conditions in the same item.
+7. WHEN the `node-memory` Claim is produced, THE Classifier SHALL give its Citation a `quote` that contains the text `MemoryPressure`.
 
 ### Requirement 10: Deleted pod rule
 
@@ -284,7 +288,7 @@ Out of scope: the LLM, the Investigator, the UI, and any change to the Collector
 
 #### Acceptance Criteria
 
-1. WHEN `classify` runs on `grimstone-payments-worker`, THE Classifier SHALL return Verdict `OOM`, a `confirmed` Claim `oom`, a `probable` Claim `rollout` whose text is "failures followed release v2.4.0 within 33 seconds", that cites E009 (quoting the owning ReplicaSet `payments-worker-744897fb67` and its `changeCause`), E001, E006 and E007, and that does not quote ReplicaSet `payments-worker-df9bb4dff`, a `confirmed` Claim `node-memory`, no `probe` Claim, and a `cannotEstablish` entry for each of `current_logs` and `previous_logs`.
+1. WHEN `classify` runs on `grimstone-payments-worker`, THE Classifier SHALL return Verdict `OOM`, a `confirmed` Claim `oom`, a `probable` Claim `rollout` whose text is "failures followed release v2.4.0 within 33 seconds", that cites E009 (quoting the owning ReplicaSet `payments-worker-744897fb67` and its `changeCause`), E001, E006 and E007, and that does not quote ReplicaSet `payments-worker-df9bb4dff`, a `confirmed` Claim `node-memory` that cites E010 with a Condition_Quote that contains `MemoryPressure` and `"status": "False"`, no `probe` Claim, and a `cannotEstablish` entry for each of `current_logs` and `previous_logs`.
 2. WHEN `classify` runs on `grimstone-deleted-pod`, THE Classifier SHALL return Verdict `DELETED`, no `oom` Claim, a `probable` Claim `rollout` whose text is "failures followed release v2.4.0 within 0 seconds" and that cites E007 (quoting the owning ReplicaSet `payments-worker-744897fb67`, derived from the pod name `payments-worker-744897fb67-p29tq`, and its `changeCause`), E005 and E006, no `rollout ownership could not be established` entry, and `cannotEstablish` entries for `container_status`, `current_logs`, `previous_logs`, `pod_spec` and `node_condition`.
 3. WHEN `classify` runs on `probe-ghost`, THE Classifier SHALL return Verdict `PROBE`, a `confirmed` Claim `probe`, no `rollout` Claim, and a `cannotEstablish` entry for `rollout`.
 4. WHEN `withoutEvidence` removes both the `Unhealthy` event and the `Killing` event from `probe-ghost`, THE Classifier SHALL return a `probable` Claim `probe` citing a `kube-probe` log line.
@@ -315,6 +319,7 @@ Out of scope: the LLM, the Investigator, the UI, and any change to the Collector
 9. THE `packages/schema` test suite SHALL include the properties of Requirement 3 acceptance criteria 11 and 12 and a property that a quote altered by one appended character yields `quote_not_found`.
 10. THE Classifier test suite SHALL include a property that, FOR ALL generated Bundles, the release named in the `rollout` Claim, WHEN present, is the Owning_ReplicaSet, and never a decoy ReplicaSet.
 11. THE Classifier test suite SHALL include a unit test that injects a throwing Rule through an internal, non-exported entry point and verifies Requirement 13 acceptance criteria 6 to 8.
+12. THE Classifier test suite SHALL include a test that the `node-memory` Claim quote contains `MemoryPressure`, and a check that the Claim passes the Citation_Validator, for the `grimstone-payments-worker` fixture and for generated `node_condition` items that hold several conditions.
 
 ### Requirement 18: Package layout and conventions
 

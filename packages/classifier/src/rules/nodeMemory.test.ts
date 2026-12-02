@@ -35,7 +35,7 @@ describe("nodeMemoryRule", () => {
       id: "node-memory",
       level: "confirmed",
       text: "node was not under memory pressure",
-      citations: [{ evidenceId: "E005", quote: '"status":"False"' }],
+      citations: [{ evidenceId: "E005", quote: '"type":"MemoryPressure","status":"False"' }],
     });
     expect(item.content).toContain(result!.citations[0]!.quote);
     expect(result!.category).toBeUndefined();
@@ -55,7 +55,7 @@ describe("nodeMemoryRule", () => {
     expect(result?.level).toBe("probable");
     expect(result?.text).toMatch(/memory pressure/);
     expect(result?.text).toMatch(/contributing factor/);
-    expect(result?.citations).toEqual([{ evidenceId: "E005", quote: '"status":"True"' }]);
+    expect(result?.citations).toEqual([{ evidenceId: "E005", quote: '"type":"MemoryPressure","status":"True"' }]);
     expect(item.content).toContain(result!.citations[0]!.quote);
   });
 

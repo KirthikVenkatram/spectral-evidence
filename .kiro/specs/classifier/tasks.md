@@ -296,6 +296,28 @@ All test tasks are required deliverables (Requirement 17.1). None are optional. 
   - Report the actual `classify` output (verdict, claim texts, cited evidence IDs, `cannotEstablish`) for `grimstone-payments-worker` and `grimstone-deleted-pod`, with and without E006 (and E005 for the deleted pod), so it can be compared with Requirement 16.
   - _Requirements: 16.1, 16.2, 16.9, 16.10, 16.11, 16.12_
 
+- [x] 15. Node-memory quote names the condition
+  - [x] 15.1 Implement the Condition_Quote in `rules/nodeMemory.ts`
+    - Change the cited quote from the bare `"status": "<value>"` text to the substring of the raw `content` that starts at `"type": "MemoryPressure"` and ends at the end of the `"status": "<value>"` text of the same condition object. For E010 this is `"type": "MemoryPressure",\n      "status": "False"`.
+    - Keep returning `RuleResult | undefined` with no `category`. Return no Claim when the substring cannot be located in the raw content.
+    - _Requirements: 9.1, 9.2, 9.5, 9.6, 9.7, 4.2_
+
+  - [x] 15.2 Update `rules/nodeMemory.test.ts`
+    - Update the existing expectations for the new quote.
+    - Add a test that the quote contains `MemoryPressure` and its status, is a substring of the raw content, and is not a bare `"status": "False"`.
+    - Add a unit or property check, over generated `node_condition` items with several conditions, that the Claim passes `validateCitations` and its quote contains `MemoryPressure`.
+    - _Requirements: 9.5, 9.6, 9.7, 17.12_
+
+  - [x] 15.3 Update the fixture tests
+    - In `src/fixtures.test.ts`, assert that the `node-memory` Claim for `grimstone-payments-worker` cites E010 with a quote that contains `MemoryPressure` and `"status": "False"`, and that `validateCitations` still returns `{ ok: true }` for every fixture.
+    - Check other tests that assert the old node-memory quote (for example `classify.test.ts`) and update them.
+    - _Requirements: 16.1, 16.7, 17.12_
+
+- [x] 16. Final checkpoint - run pnpm -r test and report totals
+  - Run `pnpm -r test --run`. Ensure all tests pass, ask the user if questions arise.
+  - Report the test file and test totals for each package.
+  - _Requirements: 9.5, 16.1, 17.12_
+
 ## Notes
 
 - Tasks 12 and 13 are change requests on the completed work. Task 13.1 changes the Rule output shape after task 12.2, so the two are not run in parallel.
@@ -330,7 +352,10 @@ All test tasks are required deliverables (Requirement 17.1). None are optional. 
     { "id": 18, "tasks": ["13.1"] },
     { "id": 19, "tasks": ["12.4", "13.2"] },
     { "id": 20, "tasks": ["12.5", "13.3"] },
-    { "id": 21, "tasks": ["14"] }
+    { "id": 21, "tasks": ["14"] },
+    { "id": 22, "tasks": ["15.1"] },
+    { "id": 23, "tasks": ["15.2", "15.3"] },
+    { "id": 24, "tasks": ["16"] }
   ]
 }
 ```

@@ -12,20 +12,23 @@ const STATUS_PATTERN = /"status"\s*:\s*"(True|False)"/;
 const TYPE_PATTERN = /"type"\s*:\s*"MemoryPressure"/;
 
 /**
- * Finds the status text of the MemoryPressure condition in the raw content.
- * Looks inside the same JSON object as the `type` key (no nested braces in a condition).
- * Returns a substring of `content`, or undefined when it cannot be located.
+ * Finds the Condition_Quote: the raw substring from `"type": "MemoryPressure"` through
+ * the `"status": "<value>"` text of the same condition (no nested braces in a condition).
+ * Whitespace between tokens is preserved as found (pretty-printed or compact).
+ * Returns undefined when it cannot be located.
  */
 function findStatusQuote(content: string, status: Status): string | undefined {
   const typeMatch = TYPE_PATTERN.exec(content);
   if (!typeMatch) return undefined;
-  const open = content.lastIndexOf("{", typeMatch.index);
-  const closeIdx = content.indexOf("}", typeMatch.index);
-  if (open < 0 || closeIdx < 0) return undefined;
-  const span = content.slice(open, closeIdx + 1);
-  const statusMatch = STATUS_PATTERN.exec(span);
+  const start = typeMatch.index;
+  const closeIdx = content.indexOf("}", start);
+  if (closeIdx < 0) return undefined;
+  // Tail of the same condition object, from the `type` text to its closing brace.
+  const tail = content.slice(start, closeIdx);
+  const statusMatch = STATUS_PATTERN.exec(tail);
   if (!statusMatch || statusMatch[1] !== status) return undefined;
-  return statusMatch[0];
+  const quote = tail.slice(0, statusMatch.index + statusMatch[0].length);
+  return content.includes(quote) ? quote : undefined;
 }
 
 export function nodeMemoryRule(bundle: EvidenceBundle): RuleResult | undefined {

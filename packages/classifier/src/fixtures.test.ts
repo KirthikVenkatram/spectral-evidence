@@ -58,6 +58,12 @@ describe("fixture bundles (Req 16)", () => {
     expect(quotes(f, "rollout")).toContain("payments-worker-744897fb67");
     expect(quotes(f, "rollout")).not.toContain(DECOY);
     expect(claimOf(f, "node-memory")?.level).toBe("confirmed");
+    expect(citedIds(f, "node-memory")).toEqual(["E010"]);
+    const nodeMemoryQuotes = (claimOf(f, "node-memory")?.citations ?? []).map((c) => c.quote);
+    expect(nodeMemoryQuotes).toHaveLength(1);
+    expect(nodeMemoryQuotes[0]).toContain("MemoryPressure");
+    expect(nodeMemoryQuotes[0]).toContain('"status": "False"');
+    expect(quotes(f, "node-memory")).toContain("MemoryPressure");
     expect(claimOf(f, "probe")).toBeUndefined();
     expect(hasEntry(f, "current_logs")).toBe(true);
     expect(hasEntry(f, "previous_logs")).toBe(true);

@@ -31,9 +31,9 @@ flowchart TD
     A --> F
 ```
 
-Each Rule is a small pure function `(bundle: EvidenceBundle) => RuleOutput`. `classify` runs all six Rules independently and in isolation: each Rule call is wrapped on its own, so a throwing Rule loses only its own output (Requirement 13.6 to 13.8). There is no catch around the whole classification. No Rule result may depend on the *absence* of an item, only on the presence of supporting items (Requirement 15.5). `classify` then:
+Each Rule is a small pure function of the Bundle. The six Rule modules keep their own return shapes (see "Rule modules and the registry"). `src/rules/registry.ts` wraps each one into a `NamedRule` whose `run` returns the uniform `RuleOutput`. `classify` runs all six `NamedRule`s independently and in isolation: each `run` call is wrapped on its own, so a throwing Rule loses only its own output (Requirement 13.6 to 13.8). There is no catch around the whole classification. No Rule result may depend on the *absence* of an item, only on the presence of supporting items (Requirement 15.5). `classify` then:
 
-1. Collects the Claims of the Rules that did not throw into Claims, each tagged with its Rule's `id`.
+1. Collects the Claims of the Rules that did not throw, each tagged with its Rule's `id`.
 2. Derives the Verdict from the Category_Rule Claims and the `DELETED` candidate of the Rules that did not throw (Requirement 12).
 3. Builds `cannotEstablish` from `missingEvidence`, Challenge_Removals, deleted-pod gaps, the rollout notes, and one `rule <name> could not be evaluated` entry per Rule that threw (Requirements 8, 10, 11, 13).
 4. Sorts `claims` by Level then `id`, and sorts/dedupes `cannotEstablish` (Requirements 1.6, 11.4).
@@ -44,9 +44,9 @@ No Rule reads another Rule's output. This keeps Requirement 14 (determinism / or
 
 ```
 packages/classifier/src/
-  index.ts                 # public API: classify, Findings, RuleId, VERDICT_* re-exports if needed
-  findings.ts               # Findings zod schema + type
-  classify.ts                # classify(bundle): Findings — orchestration only
+  index.ts                 # public API: classify, Findings (and its type) only
+  findings.ts               # Findings zod schema + type, Verdict type
+  classify.ts                # classify(bundle) and internal classifyWith(bundle, rules)
   content/
     containerStatus.ts       # zod schema + safe parse for container_status content
     event.ts                 # zod schema + safe parse for event content (reuses schema's EventContent shape via duck-typed fields it needs)
@@ -59,9 +59,10 @@ packages/classifier/src/
     rollout.ts
     nodeMemory.ts
     deleted.ts
-    types.ts                 # RuleResult, RuleId shared types
-  cannotEstablish.ts         # missingEvidence + deleted-pod gap assembly, dedupe + sort
-  verdict.ts                 # deriveVerdict(ruleResults, trigger): Verdict
+    registry.ts              # RULES: NamedRule[], wrappers adapting each Rule to RuleOutput
+    types.ts                 # RuleId, RuleResult, VerdictCandidate, RuleOutput, NamedRule, DeletedRuleResult
+  cannotEstablish.ts         # buildCannotEstablish(bundle, { notes?, failedRules? }), note constants
+  verdict.ts                 # deriveVerdict(candidates: VerdictCandidate[]): Verdict
   time.ts                    # strict ISO-8601 UTC parse (reject non-parsing timestamps per 13.5)
   index.test.ts, rules/*.test.ts, rules/*.property.test.ts, ...
 ```
@@ -75,31 +76,41 @@ Each test file sits next to the source file it covers (structure steering), e.g.
 ```ts
 export type RuleId = "oom" | "probe" | "image" | "rollout" | "node-memory" | "deleted";
 
-// Uniform output of every Rule. Internal, not exported from index.ts.
+export type VerdictCandidate = { category: Verdict; level: ClaimLevel };
+
+// Uniform output of every NamedRule. Internal, not exported from index.ts.
 export type RuleOutput = {
-  claim?: RuleResult;                                  // at most one Claim per Rule
-  verdictCandidate?: { category: Verdict; level: ClaimLevel };  // Category_Rules and `deleted`
-  notes?: string[];                                    // cannotEstablish entries owned by the Rule (rollout notes)
+  claim?: RuleResult;                    // at most one Claim per Rule
+  verdictCandidate?: VerdictCandidate;   // Category_Rules and `deleted`; never `node-memory`
+  notes?: string[];                      // cannotEstablish entries owned by the Rule (rollout notes)
 };
 export type NamedRule = { readonly name: RuleId; readonly run: (bundle: EvidenceBundle) => RuleOutput };
 
-export const RULES: readonly NamedRule[] = [oomRule, probeRule, imageRule, rolloutRule, nodeMemoryRule, deletedRule];
+// src/rules/registry.ts: oom, probe, image, rollout, node-memory, deleted wrappers
+export const RULES: readonly NamedRule[];
 
-// Internal, parameterized by the Rule list. Exported from classify.ts for tests only, NOT from index.ts.
+// src/classify.ts. Internal, parameterized by the Rule list. Not exported from index.ts.
 export function classifyWith(bundle: EvidenceBundle, rules: readonly NamedRule[]): Findings {
   const outputs: RuleOutput[] = [];
-  const failed: string[] = [];
+  const failedRules: string[] = [];
   for (const rule of rules) {
+    let output: RuleOutput;
     try {
-      outputs.push(rule.run(bundle));
+      output = rule.run(bundle);
     } catch {
-      failed.push(`rule ${rule.name} could not be evaluated`); // output of this Rule is dropped entirely
+      failedRules.push(rule.name); // output of this Rule is dropped entirely
+      continue;
     }
+    outputs.push(output);
   }
-  const claims = outputs.flatMap((o) => (o.claim ? [o.claim] : []));
-  const verdict = deriveVerdict(outputs.flatMap((o) => (o.verdictCandidate ? [o.verdictCandidate] : [])));
-  const cannotEstablish = buildCannotEstablish(bundle, outputs.flatMap((o) => o.notes ?? []), failed);
-  return Findings.parse({ verdict, claims: sortClaims(claims), cannotEstablish });
+  const claims = outputs.flatMap((o) => (o.claim ? [toClaim(o.claim)] : [])).sort(byLevelThenId);
+  const candidates = outputs.flatMap((o) => (o.verdictCandidate ? [o.verdictCandidate] : []));
+  const notes = outputs.flatMap((o) => o.notes ?? []);
+  return Findings.parse({
+    verdict: deriveVerdict(candidates),
+    claims,
+    cannotEstablish: buildCannotEstablish(bundle, { notes, failedRules }),
+  });
 }
 
 export function classify(bundle: EvidenceBundle): Findings {
@@ -111,24 +122,42 @@ Isolation details:
 
 - The `try`/`catch` wraps exactly one `rule.run(bundle)` call. There is no `try`/`catch` around `classifyWith` as a whole. `Findings.parse` stays outside any catch, so a bug in assembly or a schema violation surfaces as a thrown error in tests instead of being hidden.
 - A Rule that throws contributes nothing: no Claim, no Verdict candidate, no notes. The `deleted` Rule's `verdictCandidate` is part of its `RuleOutput`, so a `deleted` failure drops the `DELETED` candidate with it (Requirement 13.8).
-- `failed` entries have the exact form `rule <name> could not be evaluated`, where `<name>` is `NamedRule.name`. They pass through the same dedupe and sort as every other `cannotEstablish` entry (Requirement 11.4).
+- `failedRules` holds the bare Rule names. `buildCannotEstablish` turns each into `rule <name> could not be evaluated`, where `<name>` is `NamedRule.name`, and the entry passes through the same dedupe and sort as every other `cannotEstablish` entry (Requirement 11.4).
 - For every valid Bundle, no Rule throws, so no such entry appears (Requirement 13.9, Property 1).
 - `classifyWith` and `NamedRule` are internal. `index.ts` exports only `classify` and `Findings` (Requirement 13.10, 18.3). Tests import `classifyWith` from `./classify.js` and inject a Rule whose `run` throws.
 
 `bundle` is never mutated: every Rule reads `bundle.pod` / `bundle.evidence` / `bundle.missingEvidence` / `bundle.trigger` only, and `classifyWith` builds new arrays/objects for its output (Requirement 1.7).
 
-### `RuleResult` (internal, not exported)
+### Rule modules and the registry
+
+The six Rule modules keep their own return shapes. `src/rules/registry.ts` adapts each to `RuleOutput` and exports `RULES` (`NamedRule[]`). None of these types is exported from `index.ts`.
 
 ```ts
 export type RuleResult = {
   id: RuleId;
   level: ClaimLevel;
   text: string;
-  citations: Citation[];      // non-empty
+  citations: Citation[];      // always non-empty
+  category?: Verdict;         // set by Category_Rules only; absent for node-memory
 };
 ```
 
-A Rule leaves `claim` undefined when it has nothing to claim (Requirements 5.4 with no evidence, 7.4, 8.7, 10.6). `RuleResult.citations` is always non-empty, satisfying Requirement 4.1 structurally. A Rule that would produce an empty citation set must instead leave `claim` undefined. `verdictCandidate` carries the category mapping (`oom` to `OOM`, `probe` to `PROBE`, `image` to `IMAGE`, `rollout` to `ROLLOUT`, `deleted` to `DELETED`) and is absent for `node-memory`.
+| Module | Function | Returns | Registry wrapper |
+|---|---|---|---|
+| `rules/oom.ts` | `oomRule(bundle)` | `RuleResult \| undefined` | `fromResult` |
+| `rules/probe.ts` | `probeRule(bundle)` | `RuleResult \| undefined` | `fromResult` |
+| `rules/image.ts` | `imageRule(bundle)` | `RuleResult \| undefined` | `fromResult` |
+| `rules/rollout.ts` | `rolloutRule(bundle)` | `{ result?: RuleResult, noChangeCause: boolean, ownershipUnestablished: boolean }` | `fromResult(result)` plus `notes` |
+| `rules/nodeMemory.ts` | `nodeMemoryRule(bundle)` | `RuleResult \| undefined` | `fromResult` |
+| `rules/deleted.ts` | `deletedRule(bundle)` | `{ claim?: RuleResult, verdictCandidate: boolean }` | custom |
+
+The wrappers in `registry.ts`:
+
+- `fromResult(r)` returns `{}` for `undefined`. Otherwise it returns `{ claim: r }` and adds `verdictCandidate: { category: r.category, level: r.level }` when `r.category` is set. `node-memory` sets no `category`, so it yields a Claim and no Verdict candidate (Requirements 9.4, 12.1).
+- The `rollout` wrapper spreads `fromResult(o.result)` and sets `notes`: `NO_CHANGE_CAUSE_ENTRY` (`rollout: no release change cause recorded`) when `noChangeCause` is true, and `OWNERSHIP_UNESTABLISHED_ENTRY` (`rollout ownership could not be established`) when `ownershipUnestablished` is true. Both constants live in `cannotEstablish.ts`.
+- The `deleted` wrapper sets `claim` when the Rule returned one, and sets `verdictCandidate: { category: "DELETED", level: "confirmed" }` when `verdictCandidate` is true or a Claim exists.
+
+A Rule returns no Claim when it has nothing to claim (Requirements 5.4 with no evidence, 7.4, 8.7, 10.6). `RuleResult.citations` is always non-empty, which satisfies Requirement 4.1 structurally.
 
 ### Content parsers (`content/*.ts`)
 
@@ -149,25 +178,25 @@ export function safeParseContainerStatus(content: string): ContainerStatusConten
 
 ### Rules (`rules/*.ts`)
 
-Each Rule has the signature `(bundle: EvidenceBundle) => RuleOutput`.
+Each Rule function takes the `EvidenceBundle`. Return shapes are listed in "Rule modules and the registry".
 
 - **`oom.ts`** — scans `container_status` items. For each, parses content; checks `lastState.terminated` then `state.terminated` for `reason === "OOMKilled"` (confirmed) else `exitCode === 137` (probable). Across all qualifying items, keeps the highest Level (Requirement 5.6) and cites the item with lexicographically first `id` among those supporting that Level (Requirement 4.6).
 - **`probe.ts`** — scans `event` items for a liveness `Unhealthy` (`message` starts with `"Liveness probe failed"`, excluding `"Readiness probe failed"` per 6.5) and a `Killing` event whose `message` mentions the failed liveness probe (6.7). Also scans `current_logs`/`previous_logs` for `kube-probe` + `404` lines. Combines per 6.1–6.4, never emitting `confirmed` from logs alone (6.6).
 - **`image.ts`** — scans `container_status.waiting.reason` for `ErrImagePull`/`ImagePullBackOff`, and `event.message` containing `"Failed to pull image"`. Cites both when both are present (7.3); treats `reason: "Failed"` with unrelated message as no match (7.5).
 - **`rollout.ts`** (the most complex) — see below.
-- **`nodeMemory.ts`** — scans `node_condition` items for a `MemoryPressure` condition; on disagreement picks the item whose `id` sorts first (9.3). Never contributes a `category` (9.4).
-- **`deleted.ts`** — checks `bundle.trigger === "pod_deleted"`. Looks for an Evidence_Item whose content states the pod no longer exists (e.g., an `event` with a message naming deletion); if none is found, leaves `claim` undefined even though the Verdict candidate from Requirement 10.1 still applies. The Verdict candidate and the Claim are separate fields of this Rule's `RuleOutput`, so that `DELETED` can win the Verdict (10.1) without requiring a cited Claim to exist (10.6) — see "Deleted verdict vs. deleted claim" below.
+- **`nodeMemory.ts`** — scans `node_condition` items for a `MemoryPressure` condition; on disagreement picks the item whose `id` sorts first (9.3). Never sets a `category`, so it yields no Verdict candidate (9.4). The Citation quote is the Condition_Quote (9.5 to 9.7): the substring of the raw `content` from the `"type": "MemoryPressure"` text through the `"status": "<value>"` text of the same condition. In the real E010 content this is `"type": "MemoryPressure",\n      "status": "False"`, which excludes the `DiskPressure`, `PIDPressure` and `Ready` conditions. A bare `"status": "False"` is never used, because it also matches those other conditions. The Rule finds the `type` key with a regex, takes the span up to the closing `}` of that condition object, and matches the `status` key inside it. If the substring cannot be located in the raw content, the item supplies no evidence.
+- **`deleted.ts`** — returns `{ claim?, verdictCandidate }`, where `verdictCandidate` is `bundle.trigger === "pod_deleted"`. Looks for an Evidence_Item whose content states the pod no longer exists (e.g., an `event` with a message naming deletion); if none is found, leaves `claim` undefined even though the Verdict candidate from Requirement 10.1 still applies. The candidate and the Claim are separate fields of the result, so that `DELETED` can win the Verdict (10.1) without requiring a cited Claim to exist (10.6) — see "Deleted verdict vs. deleted claim" below.
 
 #### Deleted verdict vs. deleted claim
 
-Requirement 10.1 says the Verdict candidate `DELETED` is set from the trigger alone; Requirement 10.6 says no `deleted` *Claim* is produced without supporting text. These are different things from the same Rule, so `deleted.ts` fills two separate fields of `RuleOutput`:
+Requirement 10.1 says the Verdict candidate `DELETED` is set from the trigger alone; Requirement 10.6 says no `deleted` *Claim* is produced without supporting text. These are different things from the same Rule, so `deletedRule` returns two separate fields, which the registry wrapper maps to `RuleOutput`:
 
 ```ts
-// trigger === "pod_deleted"  ->  verdictCandidate = { category: "DELETED", level: "confirmed" }
-// supporting text found      ->  claim = { id: "deleted", ... }
+// deletedRule:      verdictCandidate = (trigger === "pod_deleted");  claim = { id: "deleted", ... } when supporting text exists
+// registry wrapper: claim passes through; verdictCandidate = { category: "DELETED", level: "confirmed" } when either is present
 ```
 
-`deriveVerdict` reads only the `verdictCandidate` fields. `classifyWith` only collects `claim` when it exists. If the `deleted` Rule throws, both fields are lost together (Requirement 13.8).
+`deriveVerdict` reads only `VerdictCandidate` values. `classifyWith` only collects `claim` when it exists. If the `deleted` Rule throws, both fields are lost together (Requirement 13.8).
 
 #### Rollout rule detail
 
@@ -199,6 +228,8 @@ Expected results on the fixtures (Requirement 16):
 | same, E005 removed | same | same | E006 | failures followed release v2.4.0 within 2 seconds | E007, E006 |
 | same, E005 and E006 removed | same | same | none | no `rollout` Claim | none |
 
+The `node-memory` Claim on `grimstone-payments-worker` is `confirmed` and cites E010 with the Condition_Quote `"type": "MemoryPressure",\n      "status": "False"` (Requirements 9.5, 16.1). The quote contains `MemoryPressure`, so it does not also match the `DiskPressure`, `PIDPressure` or `Ready` conditions of E010.
+
 In both bundles the other ReplicaSet `payments-worker-df9bb4dff` (v2.3.0, created 09:42:55Z) is a decoy. It never becomes a Release_Item.
 
 ### `verdict.ts`
@@ -213,16 +244,16 @@ export function deriveVerdict(candidates: readonly { category: Verdict; level: C
 }
 ```
 
-`node-memory` never produces a candidate (12.1). The candidates come from the `verdictCandidate` fields of the Rules that did not throw. The function reads only those, never `evidence`/`missingEvidence` order (12.5).
+`deriveVerdict` takes `VerdictCandidate[]` (`{ category, level }`). `node-memory` produces no candidate (12.1). The candidates come from the `verdictCandidate` fields of the Rules that did not throw. The function reads only those, never `evidence`/`missingEvidence` order (12.5).
 
 ### `cannotEstablish.ts`
 
-Builds entries from four sources, then dedupes and sorts (11.4):
+`buildCannotEstablish(bundle, opts?: { notes?: readonly string[]; failedRules?: readonly string[] }): string[]` builds entries from four sources, then dedupes and sorts (11.4):
 
 1. `bundle.missingEvidence` records whose `kind` is in the Requirement 11.1 allow-list (conditionally including `pod_spec` only when `trigger === "pod_deleted"`), formatted as `` `${kind}: ${reason}` `` (11.2). This naturally includes Challenge_Removal entries, since `withoutEvidence` appends a `missingEvidence` record with the `REMOVED_REASON` reason and the removed item's `kind` (11.3, 15.3).
 2. Deleted-pod gaps (10.2, 10.3): when `trigger === "pod_deleted"`, one entry per missing `container_status`/`previous_logs`/`current_logs`/`pod_spec` kind not already captured, plus an "exit code/termination reason cannot be established" entry when `container_status` is absent.
-3. The rollout notes: "no release change cause recorded" (8.11) and `rollout ownership could not be established` (8.14). These originate from the rollout Rule, not from `missingEvidence`, so `rollout.ts` returns them in `RuleOutput.notes`. The missing-`rollout`-item entry (8.12) comes from `missingEvidence`.
-4. One `rule <name> could not be evaluated` entry for each Rule that threw (13.7), passed in by `classifyWith`.
+3. `opts.notes`, the rollout notes `rollout: no release change cause recorded` (8.11) and `rollout ownership could not be established` (8.14). These originate from the rollout Rule, not from `missingEvidence`, so the registry wrapper returns them in `RuleOutput.notes` and `classifyWith` passes them here. The missing-`rollout`-item entry (8.12) comes from `missingEvidence`.
+4. `opts.failedRules`, the names of Rules that threw. Each becomes `rule <name> could not be evaluated` (13.7).
 
 `neighbor_pod` and non-deleted-trigger `pod_spec` records are filtered out (11.6).
 
@@ -483,6 +514,7 @@ The Classifier has no error channel: `classify` returns a `Findings` value for e
 - One `*.test.ts` per Rule module covering each acceptance-criterion example from Requirements 5–10 (e.g., OOMKilled confirmed vs. bare-137 probable, readiness vs. liveness Unhealthy, both/either of liveness+Killing, image pull via waiting-reason vs. event-message, node condition disagreement tie-break, deleted-pod gap listing).
 - `classify.test.ts` includes an isolation test built on the internal `classifyWith(bundle, rules)`: it passes the real Rules plus one `NamedRule` whose `run` throws (and, in a second case, a throwing `deleted` Rule on a `pod_deleted` Bundle), and checks that the throwing Rule's Claim and Verdict candidate are gone, that the other Rules' Claims are unchanged, that `cannotEstablish` contains `rule <name> could not be evaluated`, and that `classify` itself is unchanged for the same Bundle. `classifyWith` is imported from `./classify.js` and is not exported from `index.ts`.
 - `rules/rollout.test.ts` covers ownership: owner from `ownerReferences`, owner from the pod-name prefix for `pod_deleted`, a decoy ReplicaSet with an earlier creation and higher revision that is never used, unestablished ownership (note, no Claim), a failure at exactly `creation` and `creation + 600` (counted) and at `creation - 1` and `creation + 601` (not counted).
+- `rules/nodeMemory.test.ts` covers the Condition_Quote: it contains `MemoryPressure` and its status, is a substring of the raw content, is not a bare `"status": "False"`, and passes `validateCitations`. A check on generated `node_condition` items with several conditions asserts the same (Requirement 17.12).
 - `cannotEstablish.test.ts` for Requirement 11's formatting, dedupe, sort and kind allow-list.
 - `verdict.test.ts` for Requirement 12's priority tie-break table.
 - `index.test.ts` / `fixtures.test.ts` loading each of the five `fixtures/captured/*.json` files with `parseBundle` and asserting the exact Verdict, Claim set, Levels, citation IDs and `cannotEstablish` entries listed in Requirement 16, including the two `withoutEvidence` fixture scenarios (16.4, 16.9, 16.10).
