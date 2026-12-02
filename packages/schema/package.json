@@ -10,6 +10,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
     }
   },
   "files": [
@@ -23,6 +27,14 @@
   "dependencies": {
     "@noble/hashes": "^2.4.0",
     "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "fast-check": "^4.11.0"
+  },
+  "peerDependenciesMeta": {
+    "fast-check": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
