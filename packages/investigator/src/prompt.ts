@@ -62,7 +62,11 @@ const SYSTEM_PROMPT = [
   "- Label every claim confirmed, probable or hypothesis. Never present a hypothesis as confirmed.",
   "- Use the classifier verdict given in the user message as verdict.",
   "- List evidence that is unavailable or missing in cannotEstablish.",
+  "- The first claim must directly answer the question in your own words, combining the evidence it relies on, and must cite every evidence item it uses.",
+  "- Later claims may state supporting facts, each with its own citations.",
+  "- Do not copy classifier claim text. Do not reuse classifier claim ids. Give your claims new ids: a1, a2, a3 and so on.",
   "- Write claim text in plain language.",
+  "- Write each cannotEstablish entry as one plain sentence about one kind of missing evidence. Do not use bare kind names.",
   "- If the evidence cannot support any claim, set silent to true, verdict to SILENT and claims to an empty array.",
 ].join("\n");
 

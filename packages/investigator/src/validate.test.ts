@@ -96,9 +96,37 @@ describe("validateAttempt unit tests", () => {
     expect(r.ok && r.answer.question).toBe("the real question");
   });
 
-  it("merges cannotEstablish with model entries first, adding only missing ones", () => {
-    const r = run(answer({ cannotEstablish: ["b", "a"] }), findings({ cannotEstablish: ["a", "c", "b", "d"] }));
-    expect(r.ok && r.answer.cannotEstablish).toEqual(["b", "a", "c", "d"]);
+  it("merges cannotEstablish into one sentence per kind, keeping the most specific reason", () => {
+    const r = run(
+      answer({ cannotEstablish: ["previous_logs", "rollout: unknown"] }),
+      findings({
+        cannotEstablish: [
+          "previous_logs: container worker produced no output",
+          "previous_logs: container worker produced no output",
+          "rollout: no release change cause recorded",
+          "rule foo could not be evaluated",
+        ],
+      }),
+    );
+    expect(r.ok && r.answer.cannotEstablish).toEqual([
+      "Previous container logs could not be established: container worker produced no output.",
+      "Rollout history could not be established: no release change cause recorded.",
+      "Rule foo could not be evaluated.",
+    ]);
+  });
+
+  it("rejects a claim that reuses a classifier claim id", () => {
+    const classifierClaim: Claim = { ...good, id: "k1", text: "classifier text" };
+    const msgs = messagesOf(run(answer({ claims: [{ ...good, id: "k1", text: "mine" }] }), findings({ claims: [classifierClaim] })));
+    expect(msgs.join("\n")).toContain("k1");
+  });
+
+  it("rejects a claim whose text duplicates a classifier claim, ignoring case and spacing", () => {
+    const classifierClaim: Claim = { ...good, id: "k1", text: "The container was OOMKilled." };
+    const copy = { ...good, id: "a1", text: "  the container was   oomkilled. " };
+    const msgs = messagesOf(run(answer({ claims: [copy] }), findings({ claims: [classifierClaim] })));
+    expect(msgs.join("\n")).toContain("a1");
+    expect(run(answer({ claims: [{ ...good, id: "a1", text: "Own words." }] }), findings({ claims: [classifierClaim] })).ok).toBe(true);
   });
 });
 

@@ -1,5 +1,6 @@
 import { validateCitations, type Answer, type CitationIssue, type EvidenceBundle } from "@spectral/schema";
 import type { Findings } from "@spectral/classifier";
+import { normalizeCannotEstablish } from "./cannotEstablish.js";
 
 export interface ValidationInput {
   /** Parsed model answer. */
@@ -25,6 +26,24 @@ function describeIssue(issue: CitationIssue): string {
   }
 }
 
+const normalizeText = (t: string): string => t.trim().replace(/\s+/g, " ").toLowerCase();
+
+/** Rejects model claims whose id or text duplicates a Classifier_Claim. */
+function duplicateClassifierMessages(parsed: Answer, findings: Findings): string[] {
+  const ids = new Set(findings.claims.map((c) => c.id));
+  const texts = new Set(findings.claims.map((c) => normalizeText(c.text)));
+  const messages: string[] = [];
+  for (const claim of parsed.claims) {
+    if (ids.has(claim.id)) {
+      messages.push(`Claim ${claim.id} reuses a classifier claim id. Use a new id such as a1, a2.`);
+    }
+    if (texts.has(normalizeText(claim.text))) {
+      messages.push(`Claim ${claim.id} copies the text of a classifier claim. Write it in your own words.`);
+    }
+  }
+  return messages;
+}
+
 /**
  * Validates one parsed attempt against the bundle and the Classifier's findings.
  * Any failure fails the whole attempt; individual claims are never dropped.
@@ -35,6 +54,8 @@ export function validateAttempt(input: ValidationInput): ValidationOutcome {
 
   const citations = validateCitations(bundle, parsed.claims);
   if (!citations.ok) messages.push(...citations.issues.map(describeIssue));
+
+  messages.push(...duplicateClassifierMessages(parsed, findings));
 
   if (!parsed.silent && parsed.claims.length === 0) {
     messages.push("A non-silent answer must contain at least one claim.");
@@ -48,14 +69,7 @@ export function validateAttempt(input: ValidationInput): ValidationOutcome {
 
   if (messages.length > 0) return { ok: false, messages };
 
-  const seen = new Set(parsed.cannotEstablish);
-  const cannotEstablish = [...parsed.cannotEstablish];
-  for (const entry of findings.cannotEstablish) {
-    if (!seen.has(entry)) {
-      seen.add(entry);
-      cannotEstablish.push(entry);
-    }
-  }
+  const cannotEstablish = normalizeCannotEstablish([...parsed.cannotEstablish, ...findings.cannotEstablish]);
 
   return { ok: true, answer: { ...parsed, question, cannotEstablish } };
 }

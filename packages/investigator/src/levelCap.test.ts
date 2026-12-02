@@ -67,6 +67,22 @@ describe("Feature: investigator, Property 11: No claim's level ever exceeds its 
     );
   });
 
+  it("weakest link: the cap equals the lowest of the per-ID highest classifier levels", () => {
+    fc.assert(
+      fc.property(claimArb("m"), classifierArb, (modelClaim, classifier) => {
+        const perId = [...new Set(modelClaim.citations.map((c) => c.evidenceId))].map((id) => {
+          let best = 0;
+          for (const cc of classifier) {
+            if (cc.citations.some((c) => c.evidenceId === id)) best = Math.max(best, RANK[cc.level]);
+          }
+          return best;
+        });
+        expect(RANK[computeLevelCap(modelClaim, classifier)]).toBe(Math.min(...perId));
+      }),
+      { numRuns: 200 },
+    );
+  });
+
   it("caps every claim at hypothesis when there are no Classifier_Claims", () => {
     fc.assert(
       fc.property(answerArb, (answer) => {
@@ -123,14 +139,25 @@ describe("computeLevelCap", () => {
     );
   });
 
-  it("returns the highest level among claims sharing an evidence ID", () => {
+  it("takes the highest classifier level per evidence ID, then the lowest across IDs", () => {
     const classifier = [
       claim("c1", "probable", "ev-a"),
-      claim("c2", "confirmed", "ev-b"),
-      claim("c3", "confirmed", "ev-z"),
+      claim("c2", "confirmed", "ev-a"),
+      claim("c3", "confirmed", "ev-b"),
+      claim("c4", "probable", "ev-c"),
     ];
     expect(computeLevelCap(claim("m1", "confirmed", "ev-a", "ev-b"), classifier)).toBe("confirmed");
-    expect(computeLevelCap(claim("m1", "confirmed", "ev-a"), classifier)).toBe("probable");
+    expect(computeLevelCap(claim("m1", "confirmed", "ev-a", "ev-c"), classifier)).toBe("probable");
+    expect(computeLevelCap(claim("m1", "confirmed", "ev-b", "ev-unknown"), classifier)).toBe("hypothesis");
+  });
+
+  it("caps a claim citing E001 (oom, confirmed) and E009 (rollout, probable) at probable", () => {
+    const classifier = [claim("oom", "confirmed", "E001"), claim("rollout", "probable", "E009")];
+    const answer = answerOf([claim("a1", "confirmed", "E001", "E009")]);
+    expect(computeLevelCap(answer.claims[0]!, classifier)).toBe("probable");
+    const { answer: capped, changed } = applyLevelCap(answer, classifier);
+    expect(capped.claims[0]!.level).toBe("probable");
+    expect(changed).toBe(true);
   });
 });
 
@@ -174,7 +201,7 @@ describe("applyLevelCap", () => {
   it("changes no field other than level and does not mutate the input", () => {
     const answer = answerOf([claim("m1", "confirmed", "ev-a", "ev-b"), claim("m2", "confirmed", "ev-c")]);
     const snapshot = structuredClone(answer);
-    const { answer: capped } = applyLevelCap(answer, [claim("c1", "probable", "ev-a")]);
+    const { answer: capped } = applyLevelCap(answer, [claim("c1", "probable", "ev-a"), claim("c2", "probable", "ev-b")]);
 
     expect(answer).toEqual(snapshot);
     const { claims: cappedClaims, ...cappedRest } = capped;

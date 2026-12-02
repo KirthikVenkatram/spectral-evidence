@@ -1,5 +1,6 @@
 import { classify } from "@spectral/classifier";
 import type { Answer, EvidenceBundle } from "@spectral/schema";
+import { normalizeCannotEstablish } from "./cannotEstablish.js";
 import { loadLlmConfig, readDotEnv } from "./config.js";
 import { applyLevelCap } from "./levelCap.js";
 import { parseModelOutput } from "./parser.js";
@@ -92,7 +93,7 @@ export async function investigate(
     question,
     verdict: "SILENT",
     claims: [],
-    cannotEstablish: [SILENT_NOTICE, ...findings.cannotEstablish],
+    cannotEstablish: [SILENT_NOTICE, ...normalizeCannotEstablish(findings.cannotEstablish)],
     silent: true,
   };
   return finish(silent, 2, false);

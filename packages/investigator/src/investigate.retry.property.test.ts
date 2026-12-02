@@ -26,7 +26,7 @@ const validAnswer: Answer = {
   question: QUESTION,
   verdict: findings.verdict,
   silent: false,
-  claims: findings.claims,
+  claims: findings.claims.map((c, i) => ({ ...c, id: `a${i + 1}`, text: `Model view: ${c.text}` })),
   cannotEstablish: [],
 };
 

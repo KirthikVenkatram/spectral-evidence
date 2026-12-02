@@ -7,18 +7,27 @@ const RANK: Record<ClaimLevel, number> = {
 };
 
 /**
- * Highest level among Classifier_Claims that share at least one cited evidence ID
- * with `claim`. "hypothesis" when none share an ID (including no Classifier_Claims).
+ * Weakest-link cap. For each evidence ID the claim cites, take the highest level among
+ * Classifier_Claims that cite that ID ("hypothesis" when none do). The cap is the lowest of
+ * those per-ID values. A claim with no citations is capped at "hypothesis".
  */
 export function computeLevelCap(
   claim: Claim,
   classifierClaims: readonly Claim[],
 ): ClaimLevel {
-  const cited = new Set(claim.citations.map((c) => c.evidenceId));
-  let cap: ClaimLevel = "hypothesis";
+  const best = new Map<string, ClaimLevel>();
   for (const cc of classifierClaims) {
-    if (RANK[cc.level] <= RANK[cap]) continue;
-    if (cc.citations.some((c) => cited.has(c.evidenceId))) cap = cc.level;
+    for (const { evidenceId } of cc.citations) {
+      const current = best.get(evidenceId) ?? "hypothesis";
+      if (RANK[cc.level] > RANK[current]) best.set(evidenceId, cc.level);
+    }
+  }
+  const cited = new Set(claim.citations.map((c) => c.evidenceId));
+  if (cited.size === 0) return "hypothesis";
+  let cap: ClaimLevel = "confirmed";
+  for (const id of cited) {
+    const level = best.get(id) ?? "hypothesis";
+    if (RANK[level] < RANK[cap]) cap = level;
   }
   return cap;
 }

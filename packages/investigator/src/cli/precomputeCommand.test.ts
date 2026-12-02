@@ -237,7 +237,7 @@ describe("precompute silent answers", () => {
   it("writes silent answers and counts them", async () => {
     // First request gets a non-silent answer built from the classifier's own findings; the rest are silent.
     const findings = classify(bundle);
-    const good = JSON.stringify({ question: Q1, verdict: findings.verdict, claims: findings.claims, cannotEstablish: [], silent: false });
+    const good = JSON.stringify({ question: Q1, verdict: findings.verdict, claims: findings.claims.map((c, i) => ({ ...c, id: `a${i + 1}`, text: `Model view: ${c.text}` })), cannotEstablish: [], silent: false });
     const mock = createMockProvider((_r, i) => (i === 0 ? okStep(good) : okStep(silentBody(Q1))));
     const code = await run(args(), deps(mock));
     expect(code).toBe(0);

@@ -97,7 +97,7 @@ Implementation is in TypeScript (strict), as in the design. The plan builds `pac
     - The whole attempt fails on any citation issue. Never drop individual claims.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9_
   - [x] 8.2 Implement `src/levelCap.ts`
-    - Implement `computeLevelCap` (highest Level among Classifier_Claims sharing a cited evidence ID, else `hypothesis`, including the empty-claims case) and `applyLevelCap` (returns a new Answer changing only `level`, plus a `changed` flag).
+    - Implement `computeLevelCap` as a weakest-link cap (per cited ID, the highest Classifier_Claim level citing it, else `hypothesis`; the cap is the lowest of those, including the empty-claims case) and `applyLevelCap` (returns a new Answer changing only `level`, plus a `changed` flag).
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7_
   - [x] 8.3 Write property and unit tests in `src/validate.test.ts`
     - **Property 9: No claim without a fully valid citation survives into the returned Answer** (validator level: unknown evidence ID, non-substring quote and missing citations each fail the whole attempt)
@@ -107,6 +107,11 @@ Implementation is in TypeScript (strict), as in the design. The plan builds `pac
     - **Property 11: No claim's level ever exceeds its Level_Cap** (function level, including empty Classifier_Claims and claims with no shared evidence)
     - Add unit tests for lowering, leaving unchanged, `changed` flag and that no field other than `level` changes.
     - **Validates: Requirements 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 17.4**
+  - [x] 8.5 Weakest-link cap, duplicate-claim rule and cannotEstablish sentences
+    - Make `computeLevelCap` weakest-link and add the property test and the E001 (`oom`, `confirmed`) plus E009 (`rollout`, `probable`) unit test, capped at `probable`.
+    - Update the prompt (first claim answers the question, new ids, no copied text, sentence-style `cannotEstablish`). Reject model claims whose id or text duplicates a Classifier_Claim in `validateAttempt`.
+    - Add `src/cannotEstablish.ts` (`normalizeCannotEstablish`) with tests, and use it in `validateAttempt` and the silent answer.
+    - _Requirements: 7.6, 9.7, 9.7a, 10.1, 10.4, 17.4_
 
 - [x] 9. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
