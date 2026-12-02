@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "1.0.0",
+  "bundleId": "3d1d5659-33a0-421a-a836-b87fb8b87056",
+  "collectedAt": "2026-12-02T09:44:17Z",
+  "cluster": "kind-spectral-evidence",
+  "namespace": "tenant-ravenbank",
+  "pod": {
+    "name": "payments-worker-744897fb67-p29tq",
+    "uid": "1420984a-5a9f-4e60-b72b-271d9e430e6a",
+    "node": null,
+    "labels": {},
+    "ownerReferences": []
+  },
+  "trigger": "pod_deleted",
+  "evidence": [
+    {
+      "id": "E001",
+      "kind": "event",
+      "source": "events in namespace tenant-ravenbank involvedObject Pod/payments-worker-744897fb67-p29tq event/payments-worker-744897fb67-p29tq.18ed668c17e4f673",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "unknown",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Scheduled\",\"message\":\"Successfully assigned tenant-ravenbank/payments-worker-744897fb67-p29tq to spectral-evidence-control-plane\",\"firstTimestamp\":\"2026-12-02T09:42:58Z\",\"lastTimestamp\":\"2026-12-02T09:42:58Z\",\"eventTime\":null,\"count\":1}"
+    },
+    {
+      "id": "E002",
+      "kind": "event",
+      "source": "events in namespace tenant-ravenbank involvedObject Pod/payments-worker-744897fb67-p29tq event/payments-worker-744897fb67-p29tq.18ed668c2e3d6258",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "unknown",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Pulled\",\"message\":\"Container image \\\"python:3.12-alpine\\\" already present on machine and can be accessed by the pod\",\"firstTimestamp\":\"2026-12-02T09:42:58Z\",\"lastTimestamp\":\"2026-12-02T09:43:12Z\",\"eventTime\":null,\"count\":3}"
+    },
+    {
+      "id": "E003",
+      "kind": "event",
+      "source": "events in namespace tenant-ravenbank involvedObject Pod/payments-worker-744897fb67-p29tq event/payments-worker-744897fb67-p29tq.18ed668c2ea1aa62",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "unknown",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Created\",\"message\":\"Container created\",\"firstTimestamp\":\"2026-12-02T09:42:58Z\",\"lastTimestamp\":\"2026-12-02T09:43:12Z\",\"eventTime\":null,\"count\":3}"
+    },
+    {
+      "id": "E004",
+      "kind": "event",
+      "source": "events in namespace tenant-ravenbank involvedObject Pod/payments-worker-744897fb67-p29tq event/payments-worker-744897fb67-p29tq.18ed668c301c17fd",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "unknown",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Started\",\"message\":\"Container started\",\"firstTimestamp\":\"2026-12-02T09:42:58Z\",\"lastTimestamp\":\"2026-12-02T09:43:12Z\",\"eventTime\":null,\"count\":3}"
+    },
+    {
+      "id": "E005",
+      "kind": "event",
+      "source": "events in namespace tenant-ravenbank involvedObject Pod/payments-worker-744897fb67-p29tq event/payments-worker-744897fb67-p29tq.18ed668c30363971",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "unknown",
+      "content": "{\"type\":\"Warning\",\"reason\":\"Unhealthy\",\"message\":\"Readiness probe failed: Get \\\"http://10.244.0.37:8080/\\\": dial tcp 10.244.0.37:8080: connect: connection refused\",\"firstTimestamp\":\"2026-12-02T09:42:58Z\",\"lastTimestamp\":\"2026-12-02T09:43:12Z\",\"eventTime\":null,\"count\":3}"
+    },
+    {
+      "id": "E006",
+      "kind": "event",
+      "source": "events in namespace tenant-ravenbank involvedObject Pod/payments-worker-744897fb67-p29tq event/payments-worker-744897fb67-p29tq.18ed668c867f3634",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "unknown",
+      "content": "{\"type\":\"Warning\",\"reason\":\"BackOff\",\"message\":\"Back-off restarting failed container worker in pod payments-worker-744897fb67-p29tq_tenant-ravenbank(1420984a-5a9f-4e60-b72b-271d9e430e6a)\",\"firstTimestamp\":\"2026-12-02T09:43:00Z\",\"lastTimestamp\":\"2026-12-02T09:43:14Z\",\"eventTime\":null,\"count\":4}"
+    },
+    {
+      "id": "E007",
+      "kind": "rollout",
+      "source": "deployments/payments-worker replicasets",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "unknown",
+      "content": "{\n  \"deployment\": \"payments-worker\",\n  \"replicaSets\": [\n    {\n      \"name\": \"payments-worker-744897fb67\",\n      \"revision\": 2,\n      \"changeCause\": \"release v2.4.0\",\n      \"creationTimestamp\": \"2026-12-02T09:42:58Z\"\n    },\n    {\n      \"name\": \"payments-worker-df9bb4dff\",\n      \"revision\": 1,\n      \"changeCause\": \"release v2.3.0\",\n      \"creationTimestamp\": \"2026-12-02T09:42:55Z\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E008",
+      "kind": "neighbor_pod",
+      "source": "pods/checkout-api-84bc5bc8f-hspsf status",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "unknown",
+      "content": "{\n  \"name\": \"checkout-api-84bc5bc8f-hspsf\",\n  \"phase\": \"Running\",\n  \"containers\": [\n    {\n      \"name\": \"api\",\n      \"ready\": true,\n      \"restartCount\": 0,\n      \"reason\": null\n    }\n  ]\n}"
+    },
+    {
+      "id": "E009",
+      "kind": "neighbor_pod",
+      "source": "pods/payments-worker-744897fb67-rqszf status",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "unknown",
+      "content": "{\n  \"name\": \"payments-worker-744897fb67-rqszf\",\n  \"phase\": \"Running\",\n  \"containers\": [\n    {\n      \"name\": \"worker\",\n      \"ready\": false,\n      \"restartCount\": 3,\n      \"reason\": \"CrashLoopBackOff\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E010",
+      "kind": "neighbor_pod",
+      "source": "pods/payments-worker-df9bb4dff-s6w4j status",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "unknown",
+      "content": "{\n  \"name\": \"payments-worker-df9bb4dff-s6w4j\",\n  \"phase\": \"Running\",\n  \"containers\": [\n    {\n      \"name\": \"worker\",\n      \"ready\": true,\n      \"restartCount\": 0,\n      \"reason\": null\n    }\n  ]\n}"
+    }
+  ],
+  "missingEvidence": [
+    {
+      "kind": "container_status",
+      "reason": "pod no longer exists"
+    },
+    {
+      "kind": "current_logs",
+      "reason": "pod no longer exists"
+    },
+    {
+      "kind": "previous_logs",
+      "reason": "pod no longer exists"
+    },
+    {
+      "kind": "pod_spec",
+      "reason": "pod no longer exists"
+    },
+    {
+      "kind": "node_condition",
+      "reason": "pod no longer exists"
+    }
+  ],
+  "manifest": {
+    "algorithm": "sha256",
+    "entries": [
+      {
+        "evidenceId": "E001",
+        "sha256": "0472fd394405105d6ca8263114f37eeee4e6f69cf891ea431a8dcfecad9f7c2b"
+      },
+      {
+        "evidenceId": "E002",
+        "sha256": "24d05385147d0c62988747a90e42f6fe7ba0f2ebd11ea58dba33d7d404b2ec69"
+      },
+      {
+        "evidenceId": "E003",
+        "sha256": "b381c712e3a080df3acaf28690f59c5f5431646fec9ecaf219b635067de6c0d2"
+      },
+      {
+        "evidenceId": "E004",
+        "sha256": "ac82b368887a44c0037b2dc622ac2ff6cb2d17e7dd531c4be75100f07b6b421a"
+      },
+      {
+        "evidenceId": "E005",
+        "sha256": "174aabc48bac565d24f570de9f21ea4194ca4ba330f88b295432ef585c4aacfe"
+      },
+      {
+        "evidenceId": "E006",
+        "sha256": "a000a79a30ccaff493fd416cbc9e6ad6171ced418912ff4a915a2e65345b8dfc"
+      },
+      {
+        "evidenceId": "E007",
+        "sha256": "959e4f57566e57d79bc68d0f1d942f467151df9e0a6a9254e8bc32f960ca471c"
+      },
+      {
+        "evidenceId": "E008",
+        "sha256": "9da4a50de0945dd09082bda2b171e1f315b6f09542a9b1d6172f5a6a022d161c"
+      },
+      {
+        "evidenceId": "E009",
+        "sha256": "129e7f9588cc07264911cb194207bcd50a4af61419737d6e85e2c4df75c9d3b3"
+      },
+      {
+        "evidenceId": "E010",
+        "sha256": "f666bcd7c8f98fe9ed0ae087ce1ee54f9d84e20071c50d980e066ea1b62d540b"
+      }
+    ]
+  },
+  "redaction": {
+    "rulesVersion": "1",
+    "redactedCount": 0
+  }
+}

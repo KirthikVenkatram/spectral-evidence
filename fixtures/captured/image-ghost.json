@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "1.0.0",
+  "bundleId": "52a5ccdb-37cd-4fe6-b6f4-2181dbedcf4d",
+  "collectedAt": "2026-12-02T09:44:18Z",
+  "cluster": "kind-spectral-evidence",
+  "namespace": "haunted",
+  "pod": {
+    "name": "image-ghost",
+    "uid": "bf8c6feb-a62f-4245-8600-c23cdec78233",
+    "node": "spectral-evidence-control-plane",
+    "labels": {},
+    "ownerReferences": []
+  },
+  "trigger": "image_pull_failure",
+  "evidence": [
+    {
+      "id": "E001",
+      "kind": "container_status",
+      "source": "pods/image-ghost status.containerStatuses[app]",
+      "capturedAt": "2026-12-02T09:44:18Z",
+      "timing": "unknown",
+      "content": "{\n  \"name\": \"app\",\n  \"state\": {\n    \"waiting\": {\n      \"reason\": \"ErrImagePull\",\n      \"message\": \"rpc error: code = NotFound desc = failed to pull and unpack image \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": failed to resolve reference \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": docker.io/library/nginx:this-tag-does-not-exist: not found\"\n    }\n  },\n  \"lastState\": null,\n  \"restartCount\": 0,\n  \"termination\": \"no termination exists for this container\"\n}"
+    },
+    {
+      "id": "E002",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/image-ghost event/image-ghost.18ed668189af5ef0",
+      "capturedAt": "2026-12-02T09:44:18Z",
+      "timing": "unknown",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Scheduled\",\"message\":\"Successfully assigned haunted/image-ghost to spectral-evidence-control-plane\",\"firstTimestamp\":\"2026-12-02T09:42:12Z\",\"lastTimestamp\":\"2026-12-02T09:42:12Z\",\"eventTime\":null,\"count\":1}"
+    },
+    {
+      "id": "E003",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/image-ghost event/image-ghost.18ed66819f83e5dd",
+      "capturedAt": "2026-12-02T09:44:18Z",
+      "timing": "unknown",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Pulling\",\"message\":\"Pulling image \\\"nginx:this-tag-does-not-exist\\\"\",\"firstTimestamp\":\"2026-12-02T09:42:13Z\",\"lastTimestamp\":\"2026-12-02T09:43:50Z\",\"eventTime\":null,\"count\":4}"
+    },
+    {
+      "id": "E004",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/image-ghost event/image-ghost.18ed6681fe6fded6",
+      "capturedAt": "2026-12-02T09:44:18Z",
+      "timing": "unknown",
+      "content": "{\"type\":\"Warning\",\"reason\":\"Failed\",\"message\":\"Failed to pull image \\\"nginx:this-tag-does-not-exist\\\": rpc error: code = NotFound desc = failed to pull and unpack image \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": failed to resolve reference \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": docker.io/library/nginx:this-tag-does-not-exist: not found\",\"firstTimestamp\":\"2026-12-02T09:42:14Z\",\"lastTimestamp\":\"2026-12-02T09:43:51Z\",\"eventTime\":null,\"count\":4}"
+    },
+    {
+      "id": "E005",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/image-ghost event/image-ghost.18ed6681fe746727",
+      "capturedAt": "2026-12-02T09:44:18Z",
+      "timing": "unknown",
+      "content": "{\"type\":\"Warning\",\"reason\":\"Failed\",\"message\":\"Error: ErrImagePull\",\"firstTimestamp\":\"2026-12-02T09:42:14Z\",\"lastTimestamp\":\"2026-12-02T09:43:51Z\",\"eventTime\":null,\"count\":4}"
+    },
+    {
+      "id": "E006",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/image-ghost event/image-ghost.18ed668200f6f575",
+      "capturedAt": "2026-12-02T09:44:18Z",
+      "timing": "unknown",
+      "content": "{\"type\":\"Normal\",\"reason\":\"BackOff\",\"message\":\"Back-off pulling image \\\"nginx:this-tag-does-not-exist\\\"\",\"firstTimestamp\":\"2026-12-02T09:42:14Z\",\"lastTimestamp\":\"2026-12-02T09:44:05Z\",\"eventTime\":null,\"count\":6}"
+    },
+    {
+      "id": "E007",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/image-ghost event/image-ghost.18ed668200f87b45",
+      "capturedAt": "2026-12-02T09:44:18Z",
+      "timing": "unknown",
+      "content": "{\"type\":\"Warning\",\"reason\":\"Failed\",\"message\":\"Error: ImagePullBackOff\",\"firstTimestamp\":\"2026-12-02T09:42:14Z\",\"lastTimestamp\":\"2026-12-02T09:44:05Z\",\"eventTime\":null,\"count\":6}"
+    },
+    {
+      "id": "E008",
+      "kind": "pod_spec",
+      "source": "pods/image-ghost spec",
+      "capturedAt": "2026-12-02T09:44:18Z",
+      "timing": "unknown",
+      "content": "{\n  \"restartPolicy\": \"Always\",\n  \"nodeName\": \"spectral-evidence-control-plane\",\n  \"containers\": [\n    {\n      \"name\": \"app\",\n      \"image\": \"nginx:this-tag-does-not-exist\",\n      \"resources\": {\n        \"requests\": {},\n        \"limits\": {}\n      },\n      \"envNames\": [],\n      \"livenessProbe\": null,\n      \"readinessProbe\": null,\n      \"startupProbe\": null\n    }\n  ],\n  \"initContainers\": [],\n  \"volumes\": [\n    {\n      \"name\": \"kube-api-access-cvxpq\",\n      \"type\": \"projected\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E009",
+      "kind": "node_condition",
+      "source": "nodes/spectral-evidence-control-plane status.conditions",
+      "capturedAt": "2026-12-02T09:44:18Z",
+      "timing": "unknown",
+      "content": "{\n  \"node\": \"spectral-evidence-control-plane\",\n  \"conditions\": [\n    {\n      \"type\": \"MemoryPressure\",\n      \"status\": \"False\",\n      \"reason\": \"KubeletHasSufficientMemory\",\n      \"message\": \"kubelet has sufficient memory available\",\n      \"lastTransitionTime\": \"2026-12-01T17:38:51Z\"\n    },\n    {\n      \"type\": \"DiskPressure\",\n      \"status\": \"False\",\n      \"reason\": \"KubeletHasNoDiskPressure\",\n      \"message\": \"kubelet has no disk pressure\",\n      \"lastTransitionTime\": \"2026-12-01T17:38:51Z\"\n    },\n    {\n      \"type\": \"PIDPressure\",\n      \"status\": \"False\",\n      \"reason\": \"KubeletHasSufficientPID\",\n      \"message\": \"kubelet has sufficient PID available\",\n      \"lastTransitionTime\": \"2026-12-01T17:38:51Z\"\n    },\n    {\n      \"type\": \"Ready\",\n      \"status\": \"True\",\n      \"reason\": \"KubeletReady\",\n      \"message\": \"kubelet is posting ready status\",\n      \"lastTransitionTime\": \"2026-12-01T17:39:12Z\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E010",
+      "kind": "neighbor_pod",
+      "source": "pods/oom-ghost status",
+      "capturedAt": "2026-12-02T09:44:18Z",
+      "timing": "unknown",
+      "content": "{\n  \"name\": \"oom-ghost\",\n  \"phase\": \"Running\",\n  \"containers\": [\n    {\n      \"name\": \"hog\",\n      \"ready\": false,\n      \"restartCount\": 4,\n      \"reason\": \"OOMKilled\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E011",
+      "kind": "neighbor_pod",
+      "source": "pods/probe-ghost status",
+      "capturedAt": "2026-12-02T09:44:18Z",
+      "timing": "unknown",
+      "content": "{\n  \"name\": \"probe-ghost\",\n  \"phase\": \"Running\",\n  \"containers\": [\n    {\n      \"name\": \"web\",\n      \"ready\": false,\n      \"restartCount\": 4,\n      \"reason\": \"CrashLoopBackOff\"\n    }\n  ]\n}"
+    }
+  ],
+  "missingEvidence": [
+    {
+      "kind": "current_logs",
+      "reason": "logs unavailable for container app: container \"app\" in pod \"image-ghost\" is waiting to start: image can't be pulled"
+    },
+    {
+      "kind": "previous_logs",
+      "reason": "logs unavailable for container app: previous terminated container \"app\" in pod \"image-ghost\" not found"
+    },
+    {
+      "kind": "rollout",
+      "reason": "pod image-ghost has no controller owner, so no Deployment can be resolved"
+    }
+  ],
+  "manifest": {
+    "algorithm": "sha256",
+    "entries": [
+      {
+        "evidenceId": "E001",
+        "sha256": "68ad64007945ea816a54509078e925379bf6e521e39f39e3099fdada50f32686"
+      },
+      {
+        "evidenceId": "E002",
+        "sha256": "b684342bab7461964c139a64a2d2fff7eaa6fd1b800fa6c2cb96e68b3e08bb17"
+      },
+      {
+        "evidenceId": "E003",
+        "sha256": "99e26830a037a87a43f9add7d92330e23cb11f0164203a6c4aebf1dc3f06184c"
+      },
+      {
+        "evidenceId": "E004",
+        "sha256": "793a7b68c3c3cd631c6e192c0e3f51b4f2040231da9f03f4bd0ad7f7717290d2"
+      },
+      {
+        "evidenceId": "E005",
+        "sha256": "7cc653d728b4087c8b7ebb27b8493bf069772250497daa696bc3e7a51baf3cd7"
+      },
+      {
+        "evidenceId": "E006",
+        "sha256": "feef0ad0feddd05dcd51879c203c2ca7963c86afa444e47761d54144a953742c"
+      },
+      {
+        "evidenceId": "E007",
+        "sha256": "1023bd673fb88990d960bda9aad0b15ae5e168aa3b6f7c0f3a1a22fc6d42f3bd"
+      },
+      {
+        "evidenceId": "E008",
+        "sha256": "5e00a51ef6fd983da6a016aa0c5d895049d7ba52226c576e2184367ff7f465e5"
+      },
+      {
+        "evidenceId": "E009",
+        "sha256": "63fe0aa5f31604ce20434cc10d1d6d3a74b1debde75bc7a3b97c46166388d5b0"
+      },
+      {
+        "evidenceId": "E010",
+        "sha256": "a39c716d734a74c809ac448b958ae49825c6fe37add6bed847736463f90565b9"
+      },
+      {
+        "evidenceId": "E011",
+        "sha256": "fe2e378025ff663079d0b1f7ba6de0e1b4068f8b0aa0e7e365b8aabe32a3a894"
+      }
+    ]
+  },
+  "redaction": {
+    "rulesVersion": "1",
+    "redactedCount": 0
+  }
+}

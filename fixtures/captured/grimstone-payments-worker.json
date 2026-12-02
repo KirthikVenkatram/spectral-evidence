@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "1.0.0",
+  "bundleId": "dd7bede6-0750-4f8e-a084-adda0482ef0c",
+  "collectedAt": "2026-12-02T09:44:16Z",
+  "cluster": "kind-spectral-evidence",
+  "namespace": "tenant-ravenbank",
+  "pod": {
+    "name": "payments-worker-744897fb67-rqszf",
+    "uid": "9fd1b6cf-76b7-4a11-aa9a-277a4d751429",
+    "node": "spectral-evidence-control-plane",
+    "labels": {
+      "app": "payments-worker",
+      "pod-template-hash": "744897fb67"
+    },
+    "ownerReferences": [
+      {
+        "apiVersion": "apps/v1",
+        "kind": "ReplicaSet",
+        "name": "payments-worker-744897fb67",
+        "uid": "1b5f39ae-a0d8-47b8-83ea-b6862a72da94"
+      }
+    ]
+  },
+  "trigger": "container_terminated",
+  "evidence": [
+    {
+      "id": "E001",
+      "kind": "container_status",
+      "source": "pods/payments-worker-744897fb67-rqszf status.containerStatuses[worker]",
+      "capturedAt": "2026-12-02T09:44:16Z",
+      "timing": "after_termination",
+      "content": "{\n  \"name\": \"worker\",\n  \"state\": {\n    \"waiting\": {\n      \"reason\": \"CrashLoopBackOff\",\n      \"message\": \"back-off 40s restarting failed container=worker pod=payments-worker-744897fb67-rqszf_tenant-ravenbank(9fd1b6cf-76b7-4a11-aa9a-277a4d751429)\"\n    }\n  },\n  \"lastState\": {\n    \"terminated\": {\n      \"exitCode\": 137,\n      \"reason\": \"OOMKilled\",\n      \"startedAt\": \"2026-12-02T09:44:07Z\",\n      \"finishedAt\": \"2026-12-02T09:44:07Z\"\n    }\n  },\n  \"restartCount\": 3\n}"
+    },
+    {
+      "id": "E002",
+      "kind": "event",
+      "source": "events in namespace tenant-ravenbank involvedObject Pod/payments-worker-744897fb67-rqszf event/payments-worker-744897fb67-rqszf.18ed6693a3570016",
+      "capturedAt": "2026-12-02T09:44:16Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Scheduled\",\"message\":\"Successfully assigned tenant-ravenbank/payments-worker-744897fb67-rqszf to spectral-evidence-control-plane\",\"firstTimestamp\":\"2026-12-02T09:43:30Z\",\"lastTimestamp\":\"2026-12-02T09:43:30Z\",\"eventTime\":null,\"count\":1}"
+    },
+    {
+      "id": "E003",
+      "kind": "event",
+      "source": "events in namespace tenant-ravenbank involvedObject Pod/payments-worker-744897fb67-rqszf event/payments-worker-744897fb67-rqszf.18ed6693b91746c4",
+      "capturedAt": "2026-12-02T09:44:16Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Pulled\",\"message\":\"Container image \\\"python:3.12-alpine\\\" already present on machine and can be accessed by the pod\",\"firstTimestamp\":\"2026-12-02T09:43:31Z\",\"lastTimestamp\":\"2026-12-02T09:44:07Z\",\"eventTime\":null,\"count\":4}"
+    },
+    {
+      "id": "E004",
+      "kind": "event",
+      "source": "events in namespace tenant-ravenbank involvedObject Pod/payments-worker-744897fb67-rqszf event/payments-worker-744897fb67-rqszf.18ed6693b986b4f9",
+      "capturedAt": "2026-12-02T09:44:16Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Created\",\"message\":\"Container created\",\"firstTimestamp\":\"2026-12-02T09:43:31Z\",\"lastTimestamp\":\"2026-12-02T09:44:07Z\",\"eventTime\":null,\"count\":4}"
+    },
+    {
+      "id": "E005",
+      "kind": "event",
+      "source": "events in namespace tenant-ravenbank involvedObject Pod/payments-worker-744897fb67-rqszf event/payments-worker-744897fb67-rqszf.18ed6693bbd18089",
+      "capturedAt": "2026-12-02T09:44:16Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Started\",\"message\":\"Container started\",\"firstTimestamp\":\"2026-12-02T09:43:31Z\",\"lastTimestamp\":\"2026-12-02T09:44:07Z\",\"eventTime\":null,\"count\":4}"
+    },
+    {
+      "id": "E006",
+      "kind": "event",
+      "source": "events in namespace tenant-ravenbank involvedObject Pod/payments-worker-744897fb67-rqszf event/payments-worker-744897fb67-rqszf.18ed6693bbea857c",
+      "capturedAt": "2026-12-02T09:44:16Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Warning\",\"reason\":\"Unhealthy\",\"message\":\"Readiness probe failed: Get \\\"http://10.244.0.38:8080/\\\": dial tcp 10.244.0.38:8080: connect: connection refused\",\"firstTimestamp\":\"2026-12-02T09:43:31Z\",\"lastTimestamp\":\"2026-12-02T09:44:07Z\",\"eventTime\":null,\"count\":5}"
+    },
+    {
+      "id": "E007",
+      "kind": "event",
+      "source": "events in namespace tenant-ravenbank involvedObject Pod/payments-worker-744897fb67-rqszf event/payments-worker-744897fb67-rqszf.18ed66943ebcfaf1",
+      "capturedAt": "2026-12-02T09:44:16Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Warning\",\"reason\":\"BackOff\",\"message\":\"Back-off restarting failed container worker in pod payments-worker-744897fb67-rqszf_tenant-ravenbank(9fd1b6cf-76b7-4a11-aa9a-277a4d751429)\",\"firstTimestamp\":\"2026-12-02T09:43:33Z\",\"lastTimestamp\":\"2026-12-02T09:44:09Z\",\"eventTime\":null,\"count\":6}"
+    },
+    {
+      "id": "E008",
+      "kind": "pod_spec",
+      "source": "pods/payments-worker-744897fb67-rqszf spec",
+      "capturedAt": "2026-12-02T09:44:16Z",
+      "timing": "after_termination",
+      "content": "{\n  \"restartPolicy\": \"Always\",\n  \"nodeName\": \"spectral-evidence-control-plane\",\n  \"containers\": [\n    {\n      \"name\": \"worker\",\n      \"image\": \"python:3.12-alpine\",\n      \"resources\": {\n        \"requests\": {\n          \"memory\": \"128Mi\"\n        },\n        \"limits\": {\n          \"memory\": \"128Mi\"\n        }\n      },\n      \"envNames\": [\n        \"ALLOC_MB\"\n      ],\n      \"livenessProbe\": null,\n      \"readinessProbe\": {\n        \"failureThreshold\": 3,\n        \"httpGet\": {\n          \"path\": \"/\",\n          \"port\": 8080,\n          \"scheme\": \"HTTP\"\n        },\n        \"periodSeconds\": 2,\n        \"successThreshold\": 1,\n        \"timeoutSeconds\": 1\n      },\n      \"startupProbe\": null\n    }\n  ],\n  \"initContainers\": [],\n  \"volumes\": [\n    {\n      \"name\": \"kube-api-access-pj6qx\",\n      \"type\": \"projected\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E009",
+      "kind": "rollout",
+      "source": "deployments/payments-worker replicasets",
+      "capturedAt": "2026-12-02T09:44:16Z",
+      "timing": "after_termination",
+      "content": "{\n  \"deployment\": \"payments-worker\",\n  \"replicaSets\": [\n    {\n      \"name\": \"payments-worker-744897fb67\",\n      \"revision\": 2,\n      \"changeCause\": \"release v2.4.0\",\n      \"creationTimestamp\": \"2026-12-02T09:42:58Z\"\n    },\n    {\n      \"name\": \"payments-worker-df9bb4dff\",\n      \"revision\": 1,\n      \"changeCause\": \"release v2.3.0\",\n      \"creationTimestamp\": \"2026-12-02T09:42:55Z\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E010",
+      "kind": "node_condition",
+      "source": "nodes/spectral-evidence-control-plane status.conditions",
+      "capturedAt": "2026-12-02T09:44:16Z",
+      "timing": "after_termination",
+      "content": "{\n  \"node\": \"spectral-evidence-control-plane\",\n  \"conditions\": [\n    {\n      \"type\": \"MemoryPressure\",\n      \"status\": \"False\",\n      \"reason\": \"KubeletHasSufficientMemory\",\n      \"message\": \"kubelet has sufficient memory available\",\n      \"lastTransitionTime\": \"2026-12-01T17:38:51Z\"\n    },\n    {\n      \"type\": \"DiskPressure\",\n      \"status\": \"False\",\n      \"reason\": \"KubeletHasNoDiskPressure\",\n      \"message\": \"kubelet has no disk pressure\",\n      \"lastTransitionTime\": \"2026-12-01T17:38:51Z\"\n    },\n    {\n      \"type\": \"PIDPressure\",\n      \"status\": \"False\",\n      \"reason\": \"KubeletHasSufficientPID\",\n      \"message\": \"kubelet has sufficient PID available\",\n      \"lastTransitionTime\": \"2026-12-01T17:38:51Z\"\n    },\n    {\n      \"type\": \"Ready\",\n      \"status\": \"True\",\n      \"reason\": \"KubeletReady\",\n      \"message\": \"kubelet is posting ready status\",\n      \"lastTransitionTime\": \"2026-12-01T17:39:12Z\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E011",
+      "kind": "neighbor_pod",
+      "source": "pods/checkout-api-84bc5bc8f-hspsf status",
+      "capturedAt": "2026-12-02T09:44:16Z",
+      "timing": "after_termination",
+      "content": "{\n  \"name\": \"checkout-api-84bc5bc8f-hspsf\",\n  \"phase\": \"Running\",\n  \"containers\": [\n    {\n      \"name\": \"api\",\n      \"ready\": true,\n      \"restartCount\": 0,\n      \"reason\": null\n    }\n  ]\n}"
+    },
+    {
+      "id": "E012",
+      "kind": "neighbor_pod",
+      "source": "pods/payments-worker-df9bb4dff-s6w4j status",
+      "capturedAt": "2026-12-02T09:44:16Z",
+      "timing": "after_termination",
+      "content": "{\n  \"name\": \"payments-worker-df9bb4dff-s6w4j\",\n  \"phase\": \"Running\",\n  \"containers\": [\n    {\n      \"name\": \"worker\",\n      \"ready\": true,\n      \"restartCount\": 0,\n      \"reason\": null\n    }\n  ]\n}"
+    }
+  ],
+  "missingEvidence": [
+    {
+      "kind": "current_logs",
+      "reason": "container worker produced no output"
+    },
+    {
+      "kind": "previous_logs",
+      "reason": "container worker produced no output"
+    }
+  ],
+  "manifest": {
+    "algorithm": "sha256",
+    "entries": [
+      {
+        "evidenceId": "E001",
+        "sha256": "b6965db3579801a63bb20abc53c4c3b529b7d2ec67091d87a04cd6641a462da0"
+      },
+      {
+        "evidenceId": "E002",
+        "sha256": "2e329aed9beb28e5581fb5bf4bddf8d44480c66afbaa2a3903ad1ad83cb9dd24"
+      },
+      {
+        "evidenceId": "E003",
+        "sha256": "92c5c08a0277fb4824813b630594d32297175264d890d76467af9c8c949ee6e7"
+      },
+      {
+        "evidenceId": "E004",
+        "sha256": "ef002f192ce8078b092c93891295e3ecf0664419854c23bb7c314b1965dd70b1"
+      },
+      {
+        "evidenceId": "E005",
+        "sha256": "9fd312dfb9a205c46e7f2c8bc791615b31c3ab318a7bdbebfe49197383054211"
+      },
+      {
+        "evidenceId": "E006",
+        "sha256": "53dbbacc900ab6d2e66e7b958c43947975ccf1e7a15c95c720cc83afb5cf9262"
+      },
+      {
+        "evidenceId": "E007",
+        "sha256": "4783124d778954bf018962381de277619055998fe787eb79aae4565c9c3525e3"
+      },
+      {
+        "evidenceId": "E008",
+        "sha256": "05200efddf412d5127e519940307c31c66346237eb95d38a8117d4986a5c825e"
+      },
+      {
+        "evidenceId": "E009",
+        "sha256": "959e4f57566e57d79bc68d0f1d942f467151df9e0a6a9254e8bc32f960ca471c"
+      },
+      {
+        "evidenceId": "E010",
+        "sha256": "63fe0aa5f31604ce20434cc10d1d6d3a74b1debde75bc7a3b97c46166388d5b0"
+      },
+      {
+        "evidenceId": "E011",
+        "sha256": "9da4a50de0945dd09082bda2b171e1f315b6f09542a9b1d6172f5a6a022d161c"
+      },
+      {
+        "evidenceId": "E012",
+        "sha256": "f666bcd7c8f98fe9ed0ae087ce1ee54f9d84e20071c50d980e066ea1b62d540b"
+      }
+    ]
+  },
+  "redaction": {
+    "rulesVersion": "1",
+    "redactedCount": 0
+  }
+}

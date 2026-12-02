@@ -1,0 +1,176 @@
+{
+  "schemaVersion": "1.0.0",
+  "bundleId": "31e8a3d1-75ef-418f-8d44-97624c523d15",
+  "collectedAt": "2026-12-02T09:44:17Z",
+  "cluster": "kind-spectral-evidence",
+  "namespace": "haunted",
+  "pod": {
+    "name": "oom-ghost",
+    "uid": "739fbcdb-0cc7-4837-adb4-3b79eeb63224",
+    "node": "spectral-evidence-control-plane",
+    "labels": {},
+    "ownerReferences": []
+  },
+  "trigger": "container_terminated",
+  "evidence": [
+    {
+      "id": "E001",
+      "kind": "container_status",
+      "source": "pods/oom-ghost status.containerStatuses[hog]",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\n  \"name\": \"hog\",\n  \"state\": {\n    \"terminated\": {\n      \"exitCode\": 137,\n      \"reason\": \"OOMKilled\",\n      \"startedAt\": \"2026-12-02T09:43:46Z\",\n      \"finishedAt\": \"2026-12-02T09:43:46Z\"\n    }\n  },\n  \"lastState\": {\n    \"terminated\": {\n      \"exitCode\": 137,\n      \"reason\": \"OOMKilled\",\n      \"startedAt\": \"2026-12-02T09:42:54Z\",\n      \"finishedAt\": \"2026-12-02T09:42:54Z\"\n    }\n  },\n  \"restartCount\": 4\n}"
+    },
+    {
+      "id": "E002",
+      "kind": "current_logs",
+      "source": "pods/oom-ghost/log container=hog",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "allocating\n"
+    },
+    {
+      "id": "E003",
+      "kind": "previous_logs",
+      "source": "pods/oom-ghost/log container=hog previous=true",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "unable to retrieve container logs for containerd://a82663aeaf1b8911fa5df8f88dcc78645955a35ec3e92c761af8dc1e14441a9b"
+    },
+    {
+      "id": "E004",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/oom-ghost event/oom-ghost.18ed6681888387d3",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Scheduled\",\"message\":\"Successfully assigned haunted/oom-ghost to spectral-evidence-control-plane\",\"firstTimestamp\":\"2026-12-02T09:42:12Z\",\"lastTimestamp\":\"2026-12-02T09:42:12Z\",\"eventTime\":null,\"count\":1}"
+    },
+    {
+      "id": "E005",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/oom-ghost event/oom-ghost.18ed66819f742e96",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Pulled\",\"message\":\"Container image \\\"python:3.12-alpine\\\" already present on machine and can be accessed by the pod\",\"firstTimestamp\":\"2026-12-02T09:42:13Z\",\"lastTimestamp\":\"2026-12-02T09:43:46Z\",\"eventTime\":null,\"count\":5}"
+    },
+    {
+      "id": "E006",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/oom-ghost event/oom-ghost.18ed66819ffe76fa",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Created\",\"message\":\"Container created\",\"firstTimestamp\":\"2026-12-02T09:42:13Z\",\"lastTimestamp\":\"2026-12-02T09:43:46Z\",\"eventTime\":null,\"count\":5}"
+    },
+    {
+      "id": "E007",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/oom-ghost event/oom-ghost.18ed6681a1a5b8a8",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Started\",\"message\":\"Container started\",\"firstTimestamp\":\"2026-12-02T09:42:13Z\",\"lastTimestamp\":\"2026-12-02T09:43:46Z\",\"eventTime\":null,\"count\":5}"
+    },
+    {
+      "id": "E008",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/oom-ghost event/oom-ghost.18ed668200ece3a8",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Warning\",\"reason\":\"BackOff\",\"message\":\"Back-off restarting failed container hog in pod oom-ghost_haunted(739fbcdb-0cc7-4837-adb4-3b79eeb63224)\",\"firstTimestamp\":\"2026-12-02T09:42:14Z\",\"lastTimestamp\":\"2026-12-02T09:43:47Z\",\"eventTime\":null,\"count\":4}"
+    },
+    {
+      "id": "E009",
+      "kind": "pod_spec",
+      "source": "pods/oom-ghost spec",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\n  \"restartPolicy\": \"Always\",\n  \"nodeName\": \"spectral-evidence-control-plane\",\n  \"containers\": [\n    {\n      \"name\": \"hog\",\n      \"image\": \"python:3.12-alpine\",\n      \"resources\": {\n        \"requests\": {\n          \"memory\": \"128Mi\"\n        },\n        \"limits\": {\n          \"memory\": \"128Mi\"\n        }\n      },\n      \"envNames\": [],\n      \"livenessProbe\": null,\n      \"readinessProbe\": null,\n      \"startupProbe\": null\n    }\n  ],\n  \"initContainers\": [],\n  \"volumes\": [\n    {\n      \"name\": \"kube-api-access-r2649\",\n      \"type\": \"projected\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E010",
+      "kind": "node_condition",
+      "source": "nodes/spectral-evidence-control-plane status.conditions",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\n  \"node\": \"spectral-evidence-control-plane\",\n  \"conditions\": [\n    {\n      \"type\": \"MemoryPressure\",\n      \"status\": \"False\",\n      \"reason\": \"KubeletHasSufficientMemory\",\n      \"message\": \"kubelet has sufficient memory available\",\n      \"lastTransitionTime\": \"2026-12-01T17:38:51Z\"\n    },\n    {\n      \"type\": \"DiskPressure\",\n      \"status\": \"False\",\n      \"reason\": \"KubeletHasNoDiskPressure\",\n      \"message\": \"kubelet has no disk pressure\",\n      \"lastTransitionTime\": \"2026-12-01T17:38:51Z\"\n    },\n    {\n      \"type\": \"PIDPressure\",\n      \"status\": \"False\",\n      \"reason\": \"KubeletHasSufficientPID\",\n      \"message\": \"kubelet has sufficient PID available\",\n      \"lastTransitionTime\": \"2026-12-01T17:38:51Z\"\n    },\n    {\n      \"type\": \"Ready\",\n      \"status\": \"True\",\n      \"reason\": \"KubeletReady\",\n      \"message\": \"kubelet is posting ready status\",\n      \"lastTransitionTime\": \"2026-12-01T17:39:12Z\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E011",
+      "kind": "neighbor_pod",
+      "source": "pods/image-ghost status",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\n  \"name\": \"image-ghost\",\n  \"phase\": \"Pending\",\n  \"containers\": [\n    {\n      \"name\": \"app\",\n      \"ready\": false,\n      \"restartCount\": 0,\n      \"reason\": \"ErrImagePull\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E012",
+      "kind": "neighbor_pod",
+      "source": "pods/probe-ghost status",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\n  \"name\": \"probe-ghost\",\n  \"phase\": \"Running\",\n  \"containers\": [\n    {\n      \"name\": \"web\",\n      \"ready\": false,\n      \"restartCount\": 4,\n      \"reason\": \"CrashLoopBackOff\"\n    }\n  ]\n}"
+    }
+  ],
+  "missingEvidence": [
+    {
+      "kind": "rollout",
+      "reason": "pod oom-ghost has no controller owner, so no Deployment can be resolved"
+    }
+  ],
+  "manifest": {
+    "algorithm": "sha256",
+    "entries": [
+      {
+        "evidenceId": "E001",
+        "sha256": "3c3fb0505b7d2b983e0e7bd86d8905e758a76ff00db9eb84e9acb85295fe112d"
+      },
+      {
+        "evidenceId": "E002",
+        "sha256": "bafa32dbd490f58553e809173fecdc82030ed15f9a5e1532a3ed2eda14438cf8"
+      },
+      {
+        "evidenceId": "E003",
+        "sha256": "e1cb9697f897eec8a3e608ab08d274761fd943b3b60bd66160ce08a1b8e328f0"
+      },
+      {
+        "evidenceId": "E004",
+        "sha256": "c56a8aa497b096cdb631f40eab5521912fd8de2d3814cdab840541f07b5ce93b"
+      },
+      {
+        "evidenceId": "E005",
+        "sha256": "405deb0c89841e93962a0e7e8c55a0cbf7cb3396c963b9758c114b23dcd0ce05"
+      },
+      {
+        "evidenceId": "E006",
+        "sha256": "3da7ed49c4dde1edd1935a6a8fd29e60245550a80d16f494f417de0fb7585ae2"
+      },
+      {
+        "evidenceId": "E007",
+        "sha256": "84bae1c828508b9529efeff468b8f1affd8cade23ab5ef7c7152fabcf0625d68"
+      },
+      {
+        "evidenceId": "E008",
+        "sha256": "48dcc25ee3b47267f7ec6f92a0a956e835f6d9f12e367ec5d9484e722eca4ce9"
+      },
+      {
+        "evidenceId": "E009",
+        "sha256": "2308cf0b952c5c667cc6806d298d4a88dc094900070be181ff7e42ecabc4e7de"
+      },
+      {
+        "evidenceId": "E010",
+        "sha256": "63fe0aa5f31604ce20434cc10d1d6d3a74b1debde75bc7a3b97c46166388d5b0"
+      },
+      {
+        "evidenceId": "E011",
+        "sha256": "b32f75b5004a15578dca9bbe0c176f5d6466a08232cc05babaa0274627ff9fb3"
+      },
+      {
+        "evidenceId": "E012",
+        "sha256": "fe2e378025ff663079d0b1f7ba6de0e1b4068f8b0aa0e7e365b8aabe32a3a894"
+      }
+    ]
+  },
+  "redaction": {
+    "rulesVersion": "1",
+    "redactedCount": 0
+  }
+}

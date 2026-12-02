@@ -1,0 +1,200 @@
+{
+  "schemaVersion": "1.0.0",
+  "bundleId": "c5dbdefb-f826-4a5c-b1ae-b61208d6c2f9",
+  "collectedAt": "2026-12-02T09:44:17Z",
+  "cluster": "kind-spectral-evidence",
+  "namespace": "haunted",
+  "pod": {
+    "name": "probe-ghost",
+    "uid": "2635a21f-d5a5-4adb-9722-827f0b00936c",
+    "node": "spectral-evidence-control-plane",
+    "labels": {},
+    "ownerReferences": []
+  },
+  "trigger": "container_terminated",
+  "evidence": [
+    {
+      "id": "E001",
+      "kind": "container_status",
+      "source": "pods/probe-ghost status.containerStatuses[web]",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\n  \"name\": \"web\",\n  \"state\": {\n    \"waiting\": {\n      \"reason\": \"CrashLoopBackOff\",\n      \"message\": \"back-off 40s restarting failed container=web pod=probe-ghost_haunted(2635a21f-d5a5-4adb-9722-827f0b00936c)\"\n    }\n  },\n  \"lastState\": {\n    \"terminated\": {\n      \"exitCode\": 0,\n      \"reason\": \"Completed\",\n      \"startedAt\": \"2026-12-02T09:43:15Z\",\n      \"finishedAt\": \"2026-12-02T09:43:28Z\"\n    }\n  },\n  \"restartCount\": 4\n}"
+    },
+    {
+      "id": "E002",
+      "kind": "current_logs",
+      "source": "pods/probe-ghost/log container=web",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n2026/12/02 09:43:15 [notice] 1#1: using the \"epoll\" event method\n2026/12/02 09:43:15 [notice] 1#1: nginx/1.27.5\n2026/12/02 09:43:15 [notice] 1#1: built by gcc 12.2.0 (Debian 12.2.0-14) \n2026/12/02 09:43:15 [notice] 1#1: OS: Linux 7.0.14-linuxkit\n2026/12/02 09:43:15 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1073741816:1073741816\n2026/12/02 09:43:15 [notice] 1#1: start worker processes\n2026/12/02 09:43:15 [notice] 1#1: start worker process 33\n2026/12/02 09:43:15 [notice] 1#1: start worker process 34\n2026/12/02 09:43:15 [notice] 1#1: start worker process 35\n2026/12/02 09:43:15 [notice] 1#1: start worker process 36\n2026/12/02 09:43:15 [notice] 1#1: start worker process 37\n2026/12/02 09:43:15 [notice] 1#1: start worker process 38\n2026/12/02 09:43:15 [notice] 1#1: start worker process 39\n2026/12/02 09:43:15 [notice] 1#1: start worker process 40\n2026/12/02 09:43:15 [notice] 1#1: start worker process 41\n2026/12/02 09:43:15 [notice] 1#1: start worker process 42\n10.244.0.1 - - [02/Dec/2026:09:43:23 +0000] \"GET /nope HTTP/1.1\" 404 153 \"-\" \"kube-probe/1.37\" \"-\"\n2026/12/02 09:43:23 [error] 33#33: *1 open() \"/usr/share/nginx/html/nope\" failed (2: No such file or directory), client: 10.244.0.1, server: localhost, request: \"GET /nope HTTP/1.1\", host: \"10.244.0.33:80\"\n2026/12/02 09:43:28 [error] 34#34: *2 open() \"/usr/share/nginx/html/nope\" failed (2: No such file or directory), client: 10.244.0.1, server: localhost, request: \"GET /nope HTTP/1.1\", host: \"10.244.0.33:80\"\n10.244.0.1 - - [02/Dec/2026:09:43:28 +0000] \"GET /nope HTTP/1.1\" 404 153 \"-\" \"kube-probe/1.37\" \"-\"\n2026/12/02 09:43:28 [notice] 1#1: signal 3 (SIGQUIT) received, shutting down\n2026/12/02 09:43:28 [notice] 34#34: gracefully shutting down\n2026/12/02 09:43:28 [notice] 33#33: gracefully shutting down\n2026/12/02 09:43:28 [notice] 35#35: gracefully shutting down\n2026/12/02 09:43:28 [notice] 34#34: exiting\n2026/12/02 09:43:28 [notice] 36#36: gracefully shutting down\n2026/12/02 09:43:28 [notice] 37#37: gracefully shutting down\n2026/12/02 09:43:28 [notice] 39#39: gracefully shutting down\n2026/12/02 09:43:28 [notice] 38#38: gracefully shutting down\n2026/12/02 09:43:28 [notice] 40#40: gracefully shutting down\n2026/12/02 09:43:28 [notice] 34#34: exit\n2026/12/02 09:43:28 [notice] 35#35: exiting\n2026/12/02 09:43:28 [notice] 36#36: exiting\n2026/12/02 09:43:28 [notice] 40#40: exiting\n2026/12/02 09:43:28 [notice] 35#35: exit\n2026/12/02 09:43:28 [notice] 37#37: exiting\n2026/12/02 09:43:28 [notice] 39#39: exiting\n2026/12/02 09:43:28 [notice] 38#38: exiting\n2026/12/02 09:43:28 [notice] 40#40: exit\n2026/12/02 09:43:28 [notice] 37#37: exit\n2026/12/02 09:43:28 [notice] 39#39: exit\n2026/12/02 09:43:28 [notice] 36#36: exit\n2026/12/02 09:43:28 [notice] 38#38: exit\n2026/12/02 09:43:28 [notice] 33#33: exiting\n2026/12/02 09:43:28 [notice] 33#33: exit\n2026/12/02 09:43:28 [notice] 41#41: gracefully shutting down\n2026/12/02 09:43:28 [notice] 41#41: exiting\n2026/12/02 09:43:28 [notice] 41#41: exit\n2026/12/02 09:43:28 [notice] 42#42: gracefully shutting down\n2026/12/02 09:43:28 [notice] 42#42: exiting\n2026/12/02 09:43:28 [notice] 42#42: exit\n2026/12/02 09:43:28 [notice] 1#1: signal 17 (SIGCHLD) received from 34\n2026/12/02 09:43:28 [notice] 1#1: worker process 34 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: signal 29 (SIGIO) received\n2026/12/02 09:43:28 [notice] 1#1: signal 17 (SIGCHLD) received from 42\n2026/12/02 09:43:28 [notice] 1#1: worker process 42 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: worker process 36 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: worker process 35 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: signal 29 (SIGIO) received\n2026/12/02 09:43:28 [notice] 1#1: signal 17 (SIGCHLD) received from 36\n2026/12/02 09:43:28 [notice] 1#1: worker process 37 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: signal 29 (SIGIO) received\n2026/12/02 09:43:28 [notice] 1#1: signal 17 (SIGCHLD) received from 39\n2026/12/02 09:43:28 [notice] 1#1: worker process 39 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: worker process 40 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: signal 29 (SIGIO) received\n2026/12/02 09:43:28 [notice] 1#1: signal 17 (SIGCHLD) received from 41\n2026/12/02 09:43:28 [notice] 1#1: worker process 33 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: worker process 41 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: signal 29 (SIGIO) received\n2026/12/02 09:43:28 [notice] 1#1: signal 17 (SIGCHLD) received from 38\n2026/12/02 09:43:28 [notice] 1#1: worker process 38 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: exit\n"
+    },
+    {
+      "id": "E003",
+      "kind": "previous_logs",
+      "source": "pods/probe-ghost/log container=web previous=true",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration\n/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh\n10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf\n10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf\n/docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh\n/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh\n/docker-entrypoint.sh: Configuration complete; ready for start up\n2026/12/02 09:43:15 [notice] 1#1: using the \"epoll\" event method\n2026/12/02 09:43:15 [notice] 1#1: nginx/1.27.5\n2026/12/02 09:43:15 [notice] 1#1: built by gcc 12.2.0 (Debian 12.2.0-14) \n2026/12/02 09:43:15 [notice] 1#1: OS: Linux 7.0.14-linuxkit\n2026/12/02 09:43:15 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1073741816:1073741816\n2026/12/02 09:43:15 [notice] 1#1: start worker processes\n2026/12/02 09:43:15 [notice] 1#1: start worker process 33\n2026/12/02 09:43:15 [notice] 1#1: start worker process 34\n2026/12/02 09:43:15 [notice] 1#1: start worker process 35\n2026/12/02 09:43:15 [notice] 1#1: start worker process 36\n2026/12/02 09:43:15 [notice] 1#1: start worker process 37\n2026/12/02 09:43:15 [notice] 1#1: start worker process 38\n2026/12/02 09:43:15 [notice] 1#1: start worker process 39\n2026/12/02 09:43:15 [notice] 1#1: start worker process 40\n2026/12/02 09:43:15 [notice] 1#1: start worker process 41\n2026/12/02 09:43:15 [notice] 1#1: start worker process 42\n10.244.0.1 - - [02/Dec/2026:09:43:23 +0000] \"GET /nope HTTP/1.1\" 404 153 \"-\" \"kube-probe/1.37\" \"-\"\n2026/12/02 09:43:23 [error] 33#33: *1 open() \"/usr/share/nginx/html/nope\" failed (2: No such file or directory), client: 10.244.0.1, server: localhost, request: \"GET /nope HTTP/1.1\", host: \"10.244.0.33:80\"\n2026/12/02 09:43:28 [error] 34#34: *2 open() \"/usr/share/nginx/html/nope\" failed (2: No such file or directory), client: 10.244.0.1, server: localhost, request: \"GET /nope HTTP/1.1\", host: \"10.244.0.33:80\"\n10.244.0.1 - - [02/Dec/2026:09:43:28 +0000] \"GET /nope HTTP/1.1\" 404 153 \"-\" \"kube-probe/1.37\" \"-\"\n2026/12/02 09:43:28 [notice] 1#1: signal 3 (SIGQUIT) received, shutting down\n2026/12/02 09:43:28 [notice] 34#34: gracefully shutting down\n2026/12/02 09:43:28 [notice] 33#33: gracefully shutting down\n2026/12/02 09:43:28 [notice] 35#35: gracefully shutting down\n2026/12/02 09:43:28 [notice] 34#34: exiting\n2026/12/02 09:43:28 [notice] 36#36: gracefully shutting down\n2026/12/02 09:43:28 [notice] 37#37: gracefully shutting down\n2026/12/02 09:43:28 [notice] 39#39: gracefully shutting down\n2026/12/02 09:43:28 [notice] 38#38: gracefully shutting down\n2026/12/02 09:43:28 [notice] 40#40: gracefully shutting down\n2026/12/02 09:43:28 [notice] 34#34: exit\n2026/12/02 09:43:28 [notice] 35#35: exiting\n2026/12/02 09:43:28 [notice] 36#36: exiting\n2026/12/02 09:43:28 [notice] 40#40: exiting\n2026/12/02 09:43:28 [notice] 35#35: exit\n2026/12/02 09:43:28 [notice] 37#37: exiting\n2026/12/02 09:43:28 [notice] 39#39: exiting\n2026/12/02 09:43:28 [notice] 38#38: exiting\n2026/12/02 09:43:28 [notice] 40#40: exit\n2026/12/02 09:43:28 [notice] 37#37: exit\n2026/12/02 09:43:28 [notice] 39#39: exit\n2026/12/02 09:43:28 [notice] 36#36: exit\n2026/12/02 09:43:28 [notice] 38#38: exit\n2026/12/02 09:43:28 [notice] 33#33: exiting\n2026/12/02 09:43:28 [notice] 33#33: exit\n2026/12/02 09:43:28 [notice] 41#41: gracefully shutting down\n2026/12/02 09:43:28 [notice] 41#41: exiting\n2026/12/02 09:43:28 [notice] 41#41: exit\n2026/12/02 09:43:28 [notice] 42#42: gracefully shutting down\n2026/12/02 09:43:28 [notice] 42#42: exiting\n2026/12/02 09:43:28 [notice] 42#42: exit\n2026/12/02 09:43:28 [notice] 1#1: signal 17 (SIGCHLD) received from 34\n2026/12/02 09:43:28 [notice] 1#1: worker process 34 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: signal 29 (SIGIO) received\n2026/12/02 09:43:28 [notice] 1#1: signal 17 (SIGCHLD) received from 42\n2026/12/02 09:43:28 [notice] 1#1: worker process 42 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: worker process 36 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: worker process 35 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: signal 29 (SIGIO) received\n2026/12/02 09:43:28 [notice] 1#1: signal 17 (SIGCHLD) received from 36\n2026/12/02 09:43:28 [notice] 1#1: worker process 37 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: signal 29 (SIGIO) received\n2026/12/02 09:43:28 [notice] 1#1: signal 17 (SIGCHLD) received from 39\n2026/12/02 09:43:28 [notice] 1#1: worker process 39 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: worker process 40 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: signal 29 (SIGIO) received\n2026/12/02 09:43:28 [notice] 1#1: signal 17 (SIGCHLD) received from 41\n2026/12/02 09:43:28 [notice] 1#1: worker process 33 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: worker process 41 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: signal 29 (SIGIO) received\n2026/12/02 09:43:28 [notice] 1#1: signal 17 (SIGCHLD) received from 38\n2026/12/02 09:43:28 [notice] 1#1: worker process 38 exited with code 0\n2026/12/02 09:43:28 [notice] 1#1: exit\n"
+    },
+    {
+      "id": "E004",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/probe-ghost event/probe-ghost.18ed668188f50000",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Scheduled\",\"message\":\"Successfully assigned haunted/probe-ghost to spectral-evidence-control-plane\",\"firstTimestamp\":\"2026-12-02T09:42:12Z\",\"lastTimestamp\":\"2026-12-02T09:42:12Z\",\"eventTime\":null,\"count\":1}"
+    },
+    {
+      "id": "E005",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/probe-ghost event/probe-ghost.18ed6681b063b3fb",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Pulled\",\"message\":\"Container image \\\"nginx:1.27\\\" already present on machine and can be accessed by the pod\",\"firstTimestamp\":\"2026-12-02T09:42:13Z\",\"lastTimestamp\":\"2026-12-02T09:43:15Z\",\"eventTime\":null,\"count\":5}"
+    },
+    {
+      "id": "E006",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/probe-ghost event/probe-ghost.18ed6681b0d80f41",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Created\",\"message\":\"Container created\",\"firstTimestamp\":\"2026-12-02T09:42:13Z\",\"lastTimestamp\":\"2026-12-02T09:43:15Z\",\"eventTime\":null,\"count\":5}"
+    },
+    {
+      "id": "E007",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/probe-ghost event/probe-ghost.18ed6681b28c14ff",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Started\",\"message\":\"Container started\",\"firstTimestamp\":\"2026-12-02T09:42:13Z\",\"lastTimestamp\":\"2026-12-02T09:43:15Z\",\"eventTime\":null,\"count\":5}"
+    },
+    {
+      "id": "E008",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/probe-ghost event/probe-ghost.18ed6682d8690009",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Warning\",\"reason\":\"Unhealthy\",\"message\":\"Liveness probe failed: HTTP probe failed with statuscode: 404\",\"firstTimestamp\":\"2026-12-02T09:42:18Z\",\"lastTimestamp\":\"2026-12-02T09:43:28Z\",\"eventTime\":null,\"count\":10}"
+    },
+    {
+      "id": "E009",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/probe-ghost event/probe-ghost.18ed668401f8a893",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Normal\",\"reason\":\"Killing\",\"message\":\"Container web failed liveness probe, will be restarted\",\"firstTimestamp\":\"2026-12-02T09:42:23Z\",\"lastTimestamp\":\"2026-12-02T09:43:28Z\",\"eventTime\":null,\"count\":5}"
+    },
+    {
+      "id": "E010",
+      "kind": "event",
+      "source": "events in namespace haunted involvedObject Pod/probe-ghost event/probe-ghost.18ed668b018e601f",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\"type\":\"Warning\",\"reason\":\"BackOff\",\"message\":\"Back-off restarting failed container web in pod probe-ghost_haunted(2635a21f-d5a5-4adb-9722-827f0b00936c)\",\"firstTimestamp\":\"2026-12-02T09:42:53Z\",\"lastTimestamp\":\"2026-12-02T09:43:29Z\",\"eventTime\":null,\"count\":4}"
+    },
+    {
+      "id": "E011",
+      "kind": "pod_spec",
+      "source": "pods/probe-ghost spec",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\n  \"restartPolicy\": \"Always\",\n  \"nodeName\": \"spectral-evidence-control-plane\",\n  \"containers\": [\n    {\n      \"name\": \"web\",\n      \"image\": \"nginx:1.27\",\n      \"resources\": {\n        \"requests\": {},\n        \"limits\": {}\n      },\n      \"envNames\": [],\n      \"livenessProbe\": {\n        \"failureThreshold\": 2,\n        \"httpGet\": {\n          \"path\": \"/nope\",\n          \"port\": 80,\n          \"scheme\": \"HTTP\"\n        },\n        \"initialDelaySeconds\": 5,\n        \"periodSeconds\": 5,\n        \"successThreshold\": 1,\n        \"timeoutSeconds\": 1\n      },\n      \"readinessProbe\": null,\n      \"startupProbe\": null\n    }\n  ],\n  \"initContainers\": [],\n  \"volumes\": [\n    {\n      \"name\": \"kube-api-access-zfmtv\",\n      \"type\": \"projected\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E012",
+      "kind": "node_condition",
+      "source": "nodes/spectral-evidence-control-plane status.conditions",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\n  \"node\": \"spectral-evidence-control-plane\",\n  \"conditions\": [\n    {\n      \"type\": \"MemoryPressure\",\n      \"status\": \"False\",\n      \"reason\": \"KubeletHasSufficientMemory\",\n      \"message\": \"kubelet has sufficient memory available\",\n      \"lastTransitionTime\": \"2026-12-01T17:38:51Z\"\n    },\n    {\n      \"type\": \"DiskPressure\",\n      \"status\": \"False\",\n      \"reason\": \"KubeletHasNoDiskPressure\",\n      \"message\": \"kubelet has no disk pressure\",\n      \"lastTransitionTime\": \"2026-12-01T17:38:51Z\"\n    },\n    {\n      \"type\": \"PIDPressure\",\n      \"status\": \"False\",\n      \"reason\": \"KubeletHasSufficientPID\",\n      \"message\": \"kubelet has sufficient PID available\",\n      \"lastTransitionTime\": \"2026-12-01T17:38:51Z\"\n    },\n    {\n      \"type\": \"Ready\",\n      \"status\": \"True\",\n      \"reason\": \"KubeletReady\",\n      \"message\": \"kubelet is posting ready status\",\n      \"lastTransitionTime\": \"2026-12-01T17:39:12Z\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E013",
+      "kind": "neighbor_pod",
+      "source": "pods/image-ghost status",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\n  \"name\": \"image-ghost\",\n  \"phase\": \"Pending\",\n  \"containers\": [\n    {\n      \"name\": \"app\",\n      \"ready\": false,\n      \"restartCount\": 0,\n      \"reason\": \"ErrImagePull\"\n    }\n  ]\n}"
+    },
+    {
+      "id": "E014",
+      "kind": "neighbor_pod",
+      "source": "pods/oom-ghost status",
+      "capturedAt": "2026-12-02T09:44:17Z",
+      "timing": "after_termination",
+      "content": "{\n  \"name\": \"oom-ghost\",\n  \"phase\": \"Running\",\n  \"containers\": [\n    {\n      \"name\": \"hog\",\n      \"ready\": false,\n      \"restartCount\": 4,\n      \"reason\": \"OOMKilled\"\n    }\n  ]\n}"
+    }
+  ],
+  "missingEvidence": [
+    {
+      "kind": "rollout",
+      "reason": "pod probe-ghost has no controller owner, so no Deployment can be resolved"
+    }
+  ],
+  "manifest": {
+    "algorithm": "sha256",
+    "entries": [
+      {
+        "evidenceId": "E001",
+        "sha256": "9bbfe96af3c27f61d39701fbd8f12c2fad882281e9ebd3374511d8121370a0a9"
+      },
+      {
+        "evidenceId": "E002",
+        "sha256": "cb57f471721b1fe7aeda3ac6de01f70926c14dd387b4c761476431c6e1db2231"
+      },
+      {
+        "evidenceId": "E003",
+        "sha256": "cb57f471721b1fe7aeda3ac6de01f70926c14dd387b4c761476431c6e1db2231"
+      },
+      {
+        "evidenceId": "E004",
+        "sha256": "814fc513adfed6c6fe8ba88cceb0c2f86b2de5c09755b381b8ea8438e81c7101"
+      },
+      {
+        "evidenceId": "E005",
+        "sha256": "4fa92f723605056bd7a45822dcf1cb66ee49dd4e6377396fe2bc84ccca7404ef"
+      },
+      {
+        "evidenceId": "E006",
+        "sha256": "d5c698ccfe1e27cfa3c0c375ce7e8033a555b77194556c1c86c1841946ee07b3"
+      },
+      {
+        "evidenceId": "E007",
+        "sha256": "ab4649c8ff9e60548428e611777601f4639087525817b8fe00457c873c6b140a"
+      },
+      {
+        "evidenceId": "E008",
+        "sha256": "5edcc0c73479226230900e308782f4a6ca98a9bdf48c8fd78e99f337dc20e14d"
+      },
+      {
+        "evidenceId": "E009",
+        "sha256": "ea3a962fa2f8baef3b20f1ddb00fbdb8e037c691c799ae1dfb0e5337ecf665a4"
+      },
+      {
+        "evidenceId": "E010",
+        "sha256": "262f5d91d590b47478ed21d16aec6f3b1c41028b3ce4f0f0b6b0d36a3a58392d"
+      },
+      {
+        "evidenceId": "E011",
+        "sha256": "4d4afa449c8eb61055b0e19d111192b73121bc25e1bb61a4978a67ea82957b85"
+      },
+      {
+        "evidenceId": "E012",
+        "sha256": "63fe0aa5f31604ce20434cc10d1d6d3a74b1debde75bc7a3b97c46166388d5b0"
+      },
+      {
+        "evidenceId": "E013",
+        "sha256": "b32f75b5004a15578dca9bbe0c176f5d6466a08232cc05babaa0274627ff9fb3"
+      },
+      {
+        "evidenceId": "E014",
+        "sha256": "a39c716d734a74c809ac448b958ae49825c6fe37add6bed847736463f90565b9"
+      }
+    ]
+  },
+  "redaction": {
+    "rulesVersion": "1",
+    "redactedCount": 0
+  }
+}
