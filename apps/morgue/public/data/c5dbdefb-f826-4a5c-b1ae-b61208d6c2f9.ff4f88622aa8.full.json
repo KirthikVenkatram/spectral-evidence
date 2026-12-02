@@ -8,55 +8,67 @@
     "claims": [
       {
         "id": "a1",
-        "text": "The container restarts because its liveness probe fails (HTTP 404), so the kubelet kills and restarts it, resulting in a CrashLoopBackOff.",
-        "level": "hypothesis",
+        "text": "The container keeps restarting because its liveness probe fails, causing the kubelet to kill and restart it.",
+        "level": "confirmed",
         "citations": [
           {
             "evidenceId": "E008",
-            "quote": "\"message\":\"Liveness probe failed: HTTP probe failed with statuscode: 404\""
+            "quote": "Liveness probe failed: HTTP probe failed with statuscode: 404"
           },
           {
             "evidenceId": "E009",
-            "quote": "\"message\":\"Container web failed liveness probe, will be restarted\""
-          },
-          {
-            "evidenceId": "E001",
-            "quote": "\"reason\": \"CrashLoopBackOff\""
+            "quote": "Container web failed liveness probe, will be restarted"
           }
         ]
       },
       {
         "id": "a2",
-        "text": "The node is healthy: it has no memory, disk, or PID pressure and its Ready condition is true.",
+        "text": "The node is healthy: it shows no memory, disk, or PID pressure and is in Ready state.",
         "level": "confirmed",
         "citations": [
           {
             "evidenceId": "E012",
-            "quote": "\"type\": \"MemoryPressure\","
+            "quote": "\"status\": \"False\""
           },
           {
             "evidenceId": "E012",
             "quote": "\"status\": \"True\""
           }
         ]
+      },
+      {
+        "id": "a3",
+        "text": "Other pods on the same node experience issues like OOMKilled, but this does not appear to cause the current container's restarts.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E014",
+            "quote": "\"reason\": \"OOMKilled\""
+          }
+        ]
       }
     ],
     "cannotEstablish": [
       "Rollout history could not be established: pod probe-ghost has no controller owner, so no Deployment can be resolved.",
-      "The rollout information for the pod could not be established because the pod has no controller owner."
+      "Evidence about the pod's controller owner and deployment is missing."
     ],
     "silent": false
   },
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T18:11:03.444Z",
-    "attempts": 1,
+    "timestamp": "2026-12-02T19:00:28.056Z",
+    "attempts": 2,
     "levelCapChanged": true,
     "promptTrimmed": true,
     "trimmedEvidenceIds": [
+      "E001",
       "E002",
-      "E003"
+      "E003",
+      "E004",
+      "E005",
+      "E010",
+      "E011"
     ],
     "failureReasons": [],
     "quotesSnapped": 0

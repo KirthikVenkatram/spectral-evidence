@@ -18,15 +18,18 @@
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T18:12:33.454Z",
+    "timestamp": "2026-12-02T19:08:42.998Z",
     "attempts": 2,
     "levelCapChanged": false,
-    "promptTrimmed": false,
-    "trimmedEvidenceIds": [],
+    "promptTrimmed": true,
+    "trimmedEvidenceIds": [
+      "E002",
+      "E006",
+      "E008"
+    ],
     "failureReasons": [
-      "attempt 1: Claim a2 cites evidence E003 with a quote that does not appear verbatim in that evidence.",
-      "attempt 1: Claim a2 cites evidence E006 with a quote that does not appear verbatim in that evidence.",
-      "attempt 2: Schema issue at cannotEstablish: Invalid input: expected array, received undefined"
+      "attempt 1: Claim a2 cites evidence E004 with a quote that does not appear verbatim in that evidence.",
+      "attempt 2: Claim a1 cites evidence E004 with a quote that does not appear verbatim in that evidence."
     ],
     "quotesSnapped": 0
   }

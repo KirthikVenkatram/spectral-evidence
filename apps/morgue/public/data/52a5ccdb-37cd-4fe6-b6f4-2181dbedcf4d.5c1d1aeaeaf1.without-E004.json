@@ -8,8 +8,8 @@
     "claims": [
       {
         "id": "a1",
-        "text": "The pod is stuck because the container image cannot be pulled, as shown by the container being in a waiting state with reason ErrImagePull and by ImagePullBackOff events.",
-        "level": "hypothesis",
+        "text": "The pod cannot start because the container image pull fails, showing an ErrImagePull reason.",
+        "level": "confirmed",
         "citations": [
           {
             "evidenceId": "E001",
@@ -18,48 +18,6 @@
           {
             "evidenceId": "E005",
             "quote": "\"message\":\"Error: ErrImagePull\""
-          },
-          {
-            "evidenceId": "E006",
-            "quote": "\"message\":\"Back-off pulling image \\\"nginx:this-tag-does-not-exist\\\"\""
-          },
-          {
-            "evidenceId": "E007",
-            "quote": "\"message\":\"Error: ImagePullBackOff\""
-          }
-        ]
-      },
-      {
-        "id": "a2",
-        "text": "Logs for the pod are available as Kubernetes events that record the image pull attempts and failures.",
-        "level": "hypothesis",
-        "citations": [
-          {
-            "evidenceId": "E003",
-            "quote": "\"message\":\"Pulling image \\\"nginx:this-tag-does-not-exist\\\"\""
-          },
-          {
-            "evidenceId": "E005",
-            "quote": "\"message\":\"Error: ErrImagePull\""
-          },
-          {
-            "evidenceId": "E006",
-            "quote": "\"message\":\"Back-off pulling image \\\"nginx:this-tag-does-not-exist\\\"\""
-          },
-          {
-            "evidenceId": "E007",
-            "quote": "\"message\":\"Error: ImagePullBackOff\""
-          }
-        ]
-      },
-      {
-        "id": "a3",
-        "text": "The node is healthy and not under memory pressure, so node resource issues are not causing the pod to be stuck.",
-        "level": "confirmed",
-        "citations": [
-          {
-            "evidenceId": "E009",
-            "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
           }
         ]
       }
@@ -69,19 +27,26 @@
       "Cluster events could not be established: removed in Evidence Challenge.",
       "Previous container logs could not be established: logs unavailable for container app: previous terminated container \"app\" in pod \"image-ghost\" not found.",
       "Rollout history could not be established: pod image-ghost has no controller owner, so no Deployment can be resolved.",
-      "Rollout information is unavailable because the pod has no controller owner.",
-      "Event evidence was removed and cannot be cited."
+      "No log entries are available for the container \"app\" in this pod."
     ],
     "silent": false
   },
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T16:37:29.352Z",
-    "attempts": 1,
-    "levelCapChanged": true,
-    "promptTrimmed": false,
-    "trimmedEvidenceIds": [],
-    "failureReasons": []
+    "timestamp": "2026-12-02T19:07:12.418Z",
+    "attempts": 2,
+    "levelCapChanged": false,
+    "promptTrimmed": true,
+    "trimmedEvidenceIds": [
+      "E002",
+      "E003",
+      "E006",
+      "E007",
+      "E008",
+      "E011"
+    ],
+    "failureReasons": [],
+    "quotesSnapped": 0
   }
 }

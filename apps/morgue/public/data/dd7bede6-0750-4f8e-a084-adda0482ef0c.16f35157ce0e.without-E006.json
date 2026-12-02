@@ -8,26 +8,22 @@
     "claims": [
       {
         "id": "a1",
-        "text": "Release v2.4.0 probably caused the pod failure.",
+        "text": "The failures occurred shortly after release v2.4.0 was applied, so the release is likely responsible.",
         "level": "probable",
         "citations": [
           {
             "evidenceId": "E009",
-            "quote": "\"changeCause\": \"release v2.4.0\""
+            "quote": "\"release v2.4.0\""
           },
           {
-            "evidenceId": "E001",
-            "quote": "\"finishedAt\": \"2026-12-02T09:44:07Z\""
-          },
-          {
-            "evidenceId": "E007",
-            "quote": "\"firstTimestamp\":\"2026-12-02T09:43:33Z\""
+            "evidenceId": "E009",
+            "quote": "\"payments-worker-744897fb67\""
           }
         ]
       },
       {
         "id": "a2",
-        "text": "The container was terminated because it was OOMKilled.",
+        "text": "The container was terminated with reason OOMKilled.",
         "level": "confirmed",
         "citations": [
           {
@@ -46,33 +42,33 @@
             "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
           }
         ]
-      },
-      {
-        "id": "a4",
-        "text": "The deployment rollout shows that revision 2 was created by release v2.4.0.",
-        "level": "probable",
-        "citations": [
-          {
-            "evidenceId": "E009",
-            "quote": "\"changeCause\": \"release v2.4.0\""
-          }
-        ]
       }
     ],
     "cannotEstablish": [
       "Current container logs could not be established: container worker produced no output.",
       "Cluster events could not be established: removed in Evidence Challenge.",
       "Previous container logs could not be established: container worker produced no output.",
-      "No logs from the worker container are available.",
-      "The relevant event evidence was removed and cannot be examined."
+      "The event evidence E006 is not available."
     ],
     "silent": false
   },
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T15:53:27.451Z",
-    "attempts": 1,
-    "levelCapChanged": true
+    "timestamp": "2026-12-02T18:52:12.953Z",
+    "attempts": 2,
+    "levelCapChanged": false,
+    "promptTrimmed": true,
+    "trimmedEvidenceIds": [
+      "E002",
+      "E003",
+      "E004",
+      "E005",
+      "E008",
+      "E011",
+      "E012"
+    ],
+    "failureReasons": [],
+    "quotesSnapped": 1
   }
 }

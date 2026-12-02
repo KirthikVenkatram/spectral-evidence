@@ -8,22 +8,18 @@
     "claims": [
       {
         "id": "a1",
-        "text": "The container keeps restarting because its liveness probe fails, causing the pod to enter CrashLoopBackOff and be back‑off restarted.",
-        "level": "hypothesis",
+        "text": "The container keeps restarting because its liveness probe is failing, causing the pod to be killed and restarted.",
+        "level": "probable",
         "citations": [
           {
             "evidenceId": "E008",
-            "quote": "Liveness probe failed: HTTP probe failed with statuscode: 404"
-          },
-          {
-            "evidenceId": "E010",
-            "quote": "Back-off restarting failed container web"
+            "quote": "\"message\":\"Liveness probe failed: HTTP probe failed with statuscode: 404\""
           }
         ]
       },
       {
         "id": "a2",
-        "text": "The node \"spectral-evidence-control-plane\" is healthy, with no memory, disk, or PID pressure and is marked Ready.",
+        "text": "The node is healthy: it has no memory, disk, or PID pressure and is in Ready state.",
         "level": "confirmed",
         "citations": [
           {
@@ -32,22 +28,15 @@
           },
           {
             "evidenceId": "E012",
-            "quote": "\"type\": \"Ready\",\n      \"status\": \"True\""
-          }
-        ]
-      },
-      {
-        "id": "a3",
-        "text": "The pod is currently in a CrashLoopBackOff state with a restart count of 4.",
-        "level": "hypothesis",
-        "citations": [
-          {
-            "evidenceId": "E001",
-            "quote": "\"reason\": \"CrashLoopBackOff\""
+            "quote": "\"type\": \"DiskPressure\",\n      \"status\": \"False\""
           },
           {
-            "evidenceId": "E001",
-            "quote": "\"restartCount\": 4"
+            "evidenceId": "E012",
+            "quote": "\"type\": \"PIDPressure\",\n      \"status\": \"False\""
+          },
+          {
+            "evidenceId": "E012",
+            "quote": "\"type\": \"Ready\",\n      \"status\": \"True\""
           }
         ]
       }
@@ -55,22 +44,27 @@
     "cannotEstablish": [
       "Cluster events could not be established: removed in Evidence Challenge.",
       "Rollout history could not be established: pod probe-ghost has no controller owner, so no Deployment can be resolved.",
-      "Rollout information is missing because the pod has no controller owner, so no Deployment can be resolved.",
-      "Event evidence E009 is missing because it was removed from the bundle."
+      "No evidence was provided about the pod's controller rollout information.",
+      "The event evidence E009 was removed and cannot be consulted."
     ],
     "silent": false
   },
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T16:33:42.491Z",
+    "timestamp": "2026-12-02T19:02:44.411Z",
     "attempts": 1,
     "levelCapChanged": true,
     "promptTrimmed": true,
     "trimmedEvidenceIds": [
+      "E001",
       "E002",
-      "E003"
+      "E003",
+      "E005",
+      "E010",
+      "E011"
     ],
-    "failureReasons": []
+    "failureReasons": [],
+    "quotesSnapped": 4
   }
 }

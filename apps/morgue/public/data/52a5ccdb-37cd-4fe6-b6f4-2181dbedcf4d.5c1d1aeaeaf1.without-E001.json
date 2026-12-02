@@ -4,65 +4,39 @@
   "removedEvidenceId": "E001",
   "answer": {
     "question": "Why is this pod stuck and not starting, and what logs exist?",
-    "verdict": "IMAGE",
-    "claims": [
-      {
-        "id": "a1",
-        "text": "The pod cannot start because the specified image \"nginx:this-tag-does-not-exist\" does not exist, causing repeated pull failures and an ImagePullBackOff, and the only logs we have are the event messages documenting the pull attempts and errors.",
-        "level": "hypothesis",
-        "citations": [
-          {
-            "evidenceId": "E008",
-            "quote": "\"image\": \"nginx:this-tag-does-not-exist\""
-          },
-          {
-            "evidenceId": "E003",
-            "quote": "\"message\":\"Pulling image \\\"nginx:this-tag-does-not-exist\\\"\""
-          },
-          {
-            "evidenceId": "E004",
-            "quote": "\"message\":\"Failed to pull image \\\"nginx:this-tag-does-not-exist\\\": rpc error: code = NotFound desc = failed to pull and unpack image \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": failed to resolve reference \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": docker.io/library/nginx:this-tag-does-not-exist: not found\""
-          },
-          {
-            "evidenceId": "E006",
-            "quote": "\"message\":\"Back-off pulling image \\\"nginx:this-tag-does-not-exist\\\"\""
-          },
-          {
-            "evidenceId": "E007",
-            "quote": "\"message\":\"Error: ImagePullBackOff\""
-          }
-        ]
-      },
-      {
-        "id": "a2",
-        "text": "The node \"spectral-evidence-control-plane\" reports no memory pressure, so the pod failure is not due to node memory constraints.",
-        "level": "confirmed",
-        "citations": [
-          {
-            "evidenceId": "E009",
-            "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
-          }
-        ]
-      }
-    ],
+    "verdict": "SILENT",
+    "claims": [],
     "cannotEstablish": [
+      "The answer could not be validated against the evidence after one retry.",
       "Container status could not be established: removed in Evidence Challenge.",
       "Current container logs could not be established: logs unavailable for container app: container \"app\" in pod \"image-ghost\" is waiting to start: image can't be pulled.",
       "Previous container logs could not be established: logs unavailable for container app: previous terminated container \"app\" in pod \"image-ghost\" not found.",
-      "Rollout history could not be established: pod image-ghost has no controller owner, so no Deployment can be resolved.",
-      "No previous terminated container logs are available for the app container in pod \"image-ghost\".",
-      "No rollout information is available because the pod has no controller owner and a Deployment cannot be resolved."
+      "Rollout history could not be established: pod image-ghost has no controller owner, so no Deployment can be resolved."
     ],
-    "silent": false
+    "silent": true
   },
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T16:36:42.187Z",
-    "attempts": 1,
-    "levelCapChanged": true,
-    "promptTrimmed": false,
-    "trimmedEvidenceIds": [],
-    "failureReasons": []
+    "timestamp": "2026-12-02T19:05:43.507Z",
+    "attempts": 2,
+    "levelCapChanged": false,
+    "promptTrimmed": true,
+    "trimmedEvidenceIds": [
+      "E002",
+      "E003",
+      "E006",
+      "E007",
+      "E008",
+      "E010",
+      "E011"
+    ],
+    "failureReasons": [
+      "attempt 1: Claim a1 cites evidence E004 with a quote that does not appear verbatim in that evidence.",
+      "attempt 1: Claim a2 cites evidence E004 with a quote that does not appear verbatim in that evidence.",
+      "attempt 2: Claim a1 cites evidence E004 with a quote that does not appear verbatim in that evidence.",
+      "attempt 2: Claim a2 cites evidence E009 with a quote that does not appear verbatim in that evidence."
+    ],
+    "quotesSnapped": 0
   }
 }

@@ -8,7 +8,7 @@
     "claims": [
       {
         "id": "a1",
-        "text": "The container was OOM‑killed and the node was not under memory pressure.",
+        "text": "The container was OOM-killed and the node was not under memory pressure",
         "level": "confirmed",
         "citations": [
           {
@@ -23,41 +23,44 @@
       },
       {
         "id": "a2",
-        "text": "The container exited with code 137, which is typical for OOM termination.",
+        "text": "The container termination reason is OOMKilled",
         "level": "confirmed",
         "citations": [
           {
             "evidenceId": "E001",
-            "quote": "\"exitCode\": 137"
+            "quote": "\"reason\": \"OOMKilled\""
           }
         ]
       },
       {
         "id": "a3",
-        "text": "The pod’s memory request and limit were both 128Mi, so the container had a strict memory cap.",
-        "level": "hypothesis",
+        "text": "The node reports no memory pressure",
+        "level": "confirmed",
         "citations": [
           {
-            "evidenceId": "E009",
-            "quote": "\"memory\": \"128Mi\""
+            "evidenceId": "E010",
+            "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
           }
         ]
       }
     ],
     "cannotEstablish": [
       "Rollout history could not be established: pod oom-ghost has no controller owner, so no Deployment can be resolved.",
-      "The rollout information for pod oom-ghost is missing, so no controller owner can be resolved."
+      "Missing evidence about the pod's controller owner prevents establishing rollout information."
     ],
     "silent": false
   },
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T16:39:40.872Z",
+    "timestamp": "2026-12-02T19:09:28.317Z",
     "attempts": 1,
-    "levelCapChanged": true,
-    "promptTrimmed": false,
-    "trimmedEvidenceIds": [],
-    "failureReasons": []
+    "levelCapChanged": false,
+    "promptTrimmed": true,
+    "trimmedEvidenceIds": [
+      "E009"
+    ],
+    "failureReasons": [],
+    "quotesSnapped": 2
   }
 }

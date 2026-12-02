@@ -8,22 +8,22 @@
     "claims": [
       {
         "id": "a1",
-        "text": "The failing pod belongs to the replica set created by release v2.4.0, so the release is a probable cause of the failure.",
-        "level": "probable",
+        "text": "The failure may be linked to release v2.4.0, which was applied shortly before the container was OOM‑killed.",
+        "level": "hypothesis",
         "citations": [
           {
             "evidenceId": "E009",
-            "quote": "\"name\": \"payments-worker-744897fb67\""
+            "quote": "release v2.4.0"
           },
           {
-            "evidenceId": "E009",
-            "quote": "\"changeCause\": \"release v2.4.0\""
+            "evidenceId": "E001",
+            "quote": "\"startedAt\": \"2026-12-02T09:44:07Z\""
           }
         ]
       },
       {
         "id": "a2",
-        "text": "The container was terminated because it was OOMKilled.",
+        "text": "The worker container was terminated because it was OOM‑killed.",
         "level": "confirmed",
         "citations": [
           {
@@ -34,7 +34,7 @@
       },
       {
         "id": "a3",
-        "text": "After being OOMKilled the pod entered a CrashLoopBackOff state.",
+        "text": "After the OOM kill the pod entered a CrashLoopBackOff state.",
         "level": "confirmed",
         "citations": [
           {
@@ -54,8 +54,16 @@
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T15:54:30.107Z",
+    "timestamp": "2026-12-02T18:55:57.308Z",
     "attempts": 1,
-    "levelCapChanged": false
+    "levelCapChanged": false,
+    "promptTrimmed": true,
+    "trimmedEvidenceIds": [
+      "E002",
+      "E003",
+      "E008"
+    ],
+    "failureReasons": [],
+    "quotesSnapped": 0
   }
 }

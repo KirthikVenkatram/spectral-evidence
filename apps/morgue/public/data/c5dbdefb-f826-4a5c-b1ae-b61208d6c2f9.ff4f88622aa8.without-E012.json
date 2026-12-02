@@ -8,8 +8,8 @@
     "claims": [
       {
         "id": "a1",
-        "text": "The container keeps restarting because its liveness probe fails with HTTP 404, causing the pod to enter CrashLoopBackOff and be repeatedly restarted.",
-        "level": "hypothesis",
+        "text": "The container keeps restarting because its liveness probe fails, causing the pod to be killed and placed in CrashLoopBackOff with multiple restarts",
+        "level": "confirmed",
         "citations": [
           {
             "evidenceId": "E008",
@@ -20,8 +20,8 @@
             "quote": "Container web failed liveness probe, will be restarted"
           },
           {
-            "evidenceId": "E010",
-            "quote": "Back-off restarting failed container web"
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"CrashLoopBackOff\""
           }
         ]
       }
@@ -35,14 +35,16 @@
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T16:34:29.021Z",
+    "timestamp": "2026-12-02T19:03:27.671Z",
     "attempts": 1,
-    "levelCapChanged": true,
+    "levelCapChanged": false,
     "promptTrimmed": true,
     "trimmedEvidenceIds": [
       "E002",
-      "E003"
+      "E003",
+      "E011"
     ],
-    "failureReasons": []
+    "failureReasons": [],
+    "quotesSnapped": 0
   }
 }

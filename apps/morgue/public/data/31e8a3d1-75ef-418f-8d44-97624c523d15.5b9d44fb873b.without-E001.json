@@ -8,22 +8,22 @@
     "claims": [
       {
         "id": "a1",
-        "text": "The node was not under memory pressure, and there is no evidence that the container was OOM‑killed.",
-        "level": "hypothesis",
+        "text": "The container was not OOM‑killed and the node was not under memory pressure.",
+        "level": "probable",
         "citations": [
           {
             "evidenceId": "E010",
             "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
           },
           {
-            "evidenceId": "E002",
-            "quote": "allocating"
+            "evidenceId": "E008",
+            "quote": "\"reason\":\"BackOff\",\"message\":\"Back-off restarting failed container hog"
           }
         ]
       },
       {
         "id": "a2",
-        "text": "The node was not under memory pressure.",
+        "text": "The node reported no memory pressure at the time.",
         "level": "confirmed",
         "citations": [
           {
@@ -34,12 +34,12 @@
       },
       {
         "id": "a3",
-        "text": "The container logs do not show an OOM kill.",
+        "text": "There is no evidence that the container was OOM‑killed.",
         "level": "hypothesis",
         "citations": [
           {
-            "evidenceId": "E002",
-            "quote": "allocating"
+            "evidenceId": "E008",
+            "quote": "\"reason\":\"BackOff\",\"message\":\"Back-off restarting failed container hog"
           }
         ]
       }
@@ -47,18 +47,21 @@
     "cannotEstablish": [
       "Container status could not be established: removed in Evidence Challenge.",
       "Rollout history could not be established: pod oom-ghost has no controller owner, so no Deployment can be resolved.",
-      "Evidence of an OOM kill event is missing."
+      "No rollout/controller information is available for the pod."
     ],
     "silent": false
   },
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T16:40:27.054Z",
+    "timestamp": "2026-12-02T19:10:13.404Z",
     "attempts": 1,
-    "levelCapChanged": true,
-    "promptTrimmed": false,
-    "trimmedEvidenceIds": [],
-    "failureReasons": []
+    "levelCapChanged": false,
+    "promptTrimmed": true,
+    "trimmedEvidenceIds": [
+      "E009"
+    ],
+    "failureReasons": [],
+    "quotesSnapped": 0
   }
 }

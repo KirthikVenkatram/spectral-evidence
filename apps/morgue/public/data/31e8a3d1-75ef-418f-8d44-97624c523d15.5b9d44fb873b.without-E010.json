@@ -8,7 +8,7 @@
     "claims": [
       {
         "id": "a1",
-        "text": "The container was OOM‑killed, as shown by its termination reason \"OOMKilled\".",
+        "text": "The container was terminated because it was OOMKilled.",
         "level": "confirmed",
         "citations": [
           {
@@ -16,23 +16,35 @@
             "quote": "\"reason\": \"OOMKilled\""
           }
         ]
+      },
+      {
+        "id": "a2",
+        "text": "There is no evidence showing the node was under memory pressure.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E001",
+            "quote": "\"exitCode\": 137"
+          }
+        ]
       }
     ],
     "cannotEstablish": [
       "Node conditions could not be established: removed in Evidence Challenge.",
       "Rollout history could not be established: pod oom-ghost has no controller owner, so no Deployment can be resolved.",
-      "Rollout information is unavailable, so controller context cannot be determined."
+      "No evidence about node memory pressure is available."
     ],
     "silent": false
   },
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T16:41:10.637Z",
-    "attempts": 1,
+    "timestamp": "2026-12-02T19:11:42.793Z",
+    "attempts": 2,
     "levelCapChanged": false,
     "promptTrimmed": false,
     "trimmedEvidenceIds": [],
-    "failureReasons": []
+    "failureReasons": [],
+    "quotesSnapped": 0
   }
 }

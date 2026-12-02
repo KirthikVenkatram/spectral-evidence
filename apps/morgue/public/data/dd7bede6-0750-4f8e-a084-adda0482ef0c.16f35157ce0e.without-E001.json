@@ -8,7 +8,7 @@
     "claims": [
       {
         "id": "a1",
-        "text": "Release v2.4.0 was likely responsible for the pod failures that occurred shortly after it was rolled out.",
+        "text": "The failures occurred shortly after release v2.4.0 was applied, so the release is probably responsible.",
         "level": "probable",
         "citations": [
           {
@@ -27,27 +27,27 @@
       },
       {
         "id": "a2",
-        "text": "The deployment was rolled out to revision 2 with change cause release v2.4.0.",
-        "level": "probable",
+        "text": "The node was not under memory pressure at the time of the incident.",
+        "level": "confirmed",
         "citations": [
           {
-            "evidenceId": "E009",
-            "quote": "\"changeCause\": \"release v2.4.0\""
+            "evidenceId": "E010",
+            "quote": "\"type\": \"MemoryPressure\""
+          },
+          {
+            "evidenceId": "E010",
+            "quote": "\"status\": \"False\""
           }
         ]
       },
       {
         "id": "a3",
-        "text": "Readiness probe failures and a back‑off restart of the worker container began within seconds of the rollout.",
+        "text": "The pod experienced BackOff restart failures for the worker container.",
         "level": "probable",
         "citations": [
           {
-            "evidenceId": "E006",
-            "quote": "\"firstTimestamp\":\"2026-12-02T09:43:31Z\""
-          },
-          {
             "evidenceId": "E007",
-            "quote": "\"firstTimestamp\":\"2026-12-02T09:43:33Z\""
+            "quote": "\"reason\":\"BackOff\""
           }
         ]
       }
@@ -62,11 +62,20 @@
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T16:28:52.772Z",
+    "timestamp": "2026-12-02T18:50:43.243Z",
     "attempts": 2,
     "levelCapChanged": true,
-    "promptTrimmed": false,
-    "trimmedEvidenceIds": [],
-    "failureReasons": []
+    "promptTrimmed": true,
+    "trimmedEvidenceIds": [
+      "E002",
+      "E003",
+      "E004",
+      "E005",
+      "E008",
+      "E011",
+      "E012"
+    ],
+    "failureReasons": [],
+    "quotesSnapped": 0
   }
 }

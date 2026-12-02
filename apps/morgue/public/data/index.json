@@ -52,8 +52,8 @@
     "bundleId": "3d1d5659-33a0-421a-a836-b87fb8b87056",
     "question": "Was release v2.4.0 responsible?",
     "removedEvidenceId": "E007",
-    "verdict": "DELETED",
-    "silent": false
+    "verdict": "SILENT",
+    "silent": true
   },
   {
     "file": "52a5ccdb-37cd-4fe6-b6f4-2181dbedcf4d.5c1d1aeaeaf1.full.json",
@@ -68,8 +68,8 @@
     "bundleId": "52a5ccdb-37cd-4fe6-b6f4-2181dbedcf4d",
     "question": "Why is this pod stuck and not starting, and what logs exist?",
     "removedEvidenceId": "E001",
-    "verdict": "IMAGE",
-    "silent": false
+    "verdict": "SILENT",
+    "silent": true
   },
   {
     "file": "52a5ccdb-37cd-4fe6-b6f4-2181dbedcf4d.5c1d1aeaeaf1.without-E004.json",

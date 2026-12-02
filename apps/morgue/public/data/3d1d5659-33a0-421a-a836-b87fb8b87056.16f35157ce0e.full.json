@@ -8,46 +8,35 @@
     "claims": [
       {
         "id": "a1",
-        "text": "The failures of the payments-worker pod occurred after the rollout of release v2.4.0, making the release probably responsible.",
+        "text": "The failures of the payments-worker pod occurred after the rollout that introduced release v2.4.0, so the release is a probable cause of the problem.",
         "level": "probable",
         "citations": [
           {
             "evidenceId": "E007",
-            "quote": "\"changeCause\": \"release v2.4.0\""
+            "quote": "release v2.4.0"
           },
           {
             "evidenceId": "E005",
-            "quote": "\"message\":\"Readiness probe failed: Get \\\"http://10.244.0.37:8080/\\\": dial tcp 10.244.0.37:8080: connect: connection refused\""
+            "quote": "Readiness probe failed"
           },
           {
             "evidenceId": "E006",
-            "quote": "\"message\":\"Back-off restarting failed container worker in pod payments-worker-744897fb67-p29tq_tenant-ravenbank(1420984a-5a9f-4e60-b72b-271d9e430e6a)\""
+            "quote": "Back-off restarting failed container"
           }
         ]
       },
       {
         "id": "a2",
-        "text": "The pod reported readiness probe failures and entered a BackOff state, indicating it was unhealthy.",
+        "text": "The pod showed readiness probe failures and entered a CrashLoopBackOff state shortly after starting.",
         "level": "probable",
         "citations": [
           {
             "evidenceId": "E005",
-            "quote": "\"message\":\"Readiness probe failed: Get \\\"http://10.244.0.37:8080/\\\": dial tcp 10.244.0.37:8080: connect: connection refused\""
+            "quote": "Readiness probe failed"
           },
           {
             "evidenceId": "E006",
-            "quote": "\"message\":\"Back-off restarting failed container worker in pod payments-worker-744897fb67-p29tq_tenant-ravenbank(1420984a-5a9f-4e60-b72b-271d9e430e6a)\""
-          }
-        ]
-      },
-      {
-        "id": "a3",
-        "text": "Release v2.4.0 was deployed at 2026-12-02T09:42:58Z, which matches the timestamps of the failure events.",
-        "level": "probable",
-        "citations": [
-          {
-            "evidenceId": "E007",
-            "quote": "\"creationTimestamp\": \"2026-12-02T09:42:58Z\""
+            "quote": "Back-off restarting failed container"
           }
         ]
       }
@@ -64,8 +53,12 @@
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T15:55:05.549Z",
-    "attempts": 2,
-    "levelCapChanged": true
+    "timestamp": "2026-12-02T18:56:42.978Z",
+    "attempts": 1,
+    "levelCapChanged": true,
+    "promptTrimmed": false,
+    "trimmedEvidenceIds": [],
+    "failureReasons": [],
+    "quotesSnapped": 0
   }
 }

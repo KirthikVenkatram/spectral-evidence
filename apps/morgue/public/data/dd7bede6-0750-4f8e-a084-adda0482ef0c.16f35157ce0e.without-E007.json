@@ -8,13 +8,9 @@
     "claims": [
       {
         "id": "a1",
-        "text": "Release v2.4.0 is a probable cause of the OOMKilled failure of the worker pod.",
-        "level": "probable",
+        "text": "The worker container was terminated because it was OOMKilled.",
+        "level": "confirmed",
         "citations": [
-          {
-            "evidenceId": "E009",
-            "quote": "\"changeCause\": \"release v2.4.0\""
-          },
           {
             "evidenceId": "E001",
             "quote": "\"reason\": \"OOMKilled\""
@@ -23,23 +19,27 @@
       },
       {
         "id": "a2",
-        "text": "The worker container was terminated with reason OOMKilled, indicating it ran out of memory.",
-        "level": "confirmed",
+        "text": "The pod belongs to the replica set created by release v2.4.0.",
+        "level": "probable",
         "citations": [
           {
-            "evidenceId": "E001",
-            "quote": "\"reason\": \"OOMKilled\""
+            "evidenceId": "E009",
+            "quote": "\"changeCause\": \"release v2.4.0\""
           }
         ]
       },
       {
         "id": "a3",
-        "text": "The node reported no memory pressure, so the OOM was not caused by node‑level memory shortage.",
-        "level": "confirmed",
+        "text": "There is no direct evidence that release v2.4.0 caused the OOM kill.",
+        "level": "hypothesis",
         "citations": [
           {
-            "evidenceId": "E010",
-            "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"OOMKilled\""
+          },
+          {
+            "evidenceId": "E009",
+            "quote": "\"changeCause\": \"release v2.4.0\""
           }
         ]
       }
@@ -48,15 +48,27 @@
       "Current container logs could not be established: container worker produced no output.",
       "Cluster events could not be established: removed in Evidence Challenge.",
       "Previous container logs could not be established: container worker produced no output.",
-      "Event evidence that might show additional failure details was removed."
+      "No event evidence is available because evidence E007 was removed."
     ],
     "silent": false
   },
   "provenance": {
     "model": "openai/gpt-oss-120b",
     "providerHost": "api.groq.com",
-    "timestamp": "2026-12-02T15:53:50.879Z",
-    "attempts": 1,
-    "levelCapChanged": false
+    "timestamp": "2026-12-02T18:53:43.311Z",
+    "attempts": 2,
+    "levelCapChanged": true,
+    "promptTrimmed": true,
+    "trimmedEvidenceIds": [
+      "E002",
+      "E003",
+      "E004",
+      "E005",
+      "E008",
+      "E011",
+      "E012"
+    ],
+    "failureReasons": [],
+    "quotesSnapped": 0
   }
 }
