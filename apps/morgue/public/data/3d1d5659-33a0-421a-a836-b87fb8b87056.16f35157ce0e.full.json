@@ -1,0 +1,71 @@
+{
+  "bundleId": "3d1d5659-33a0-421a-a836-b87fb8b87056",
+  "question": "Was release v2.4.0 responsible?",
+  "removedEvidenceId": null,
+  "answer": {
+    "question": "Was release v2.4.0 responsible?",
+    "verdict": "DELETED",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "The failures of the payments-worker pod occurred after the rollout of release v2.4.0, making the release probably responsible.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E007",
+            "quote": "\"changeCause\": \"release v2.4.0\""
+          },
+          {
+            "evidenceId": "E005",
+            "quote": "\"message\":\"Readiness probe failed: Get \\\"http://10.244.0.37:8080/\\\": dial tcp 10.244.0.37:8080: connect: connection refused\""
+          },
+          {
+            "evidenceId": "E006",
+            "quote": "\"message\":\"Back-off restarting failed container worker in pod payments-worker-744897fb67-p29tq_tenant-ravenbank(1420984a-5a9f-4e60-b72b-271d9e430e6a)\""
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The pod reported readiness probe failures and entered a BackOff state, indicating it was unhealthy.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E005",
+            "quote": "\"message\":\"Readiness probe failed: Get \\\"http://10.244.0.37:8080/\\\": dial tcp 10.244.0.37:8080: connect: connection refused\""
+          },
+          {
+            "evidenceId": "E006",
+            "quote": "\"message\":\"Back-off restarting failed container worker in pod payments-worker-744897fb67-p29tq_tenant-ravenbank(1420984a-5a9f-4e60-b72b-271d9e430e6a)\""
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Release v2.4.0 was deployed at 2026-12-02T09:42:58Z, which matches the timestamps of the failure events.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E007",
+            "quote": "\"creationTimestamp\": \"2026-12-02T09:42:58Z\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Container status could not be established: termination reason and exit code cannot be established.",
+      "Current container logs could not be established: cannot be established without container evidence.",
+      "Node conditions could not be established: pod no longer exists.",
+      "Pod spec could not be established: cannot be established without container evidence.",
+      "Previous container logs could not be established: cannot be established without container evidence."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T15:55:05.549Z",
+    "attempts": 2,
+    "levelCapChanged": true
+  }
+}

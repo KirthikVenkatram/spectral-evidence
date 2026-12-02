@@ -1,0 +1,64 @@
+{
+  "bundleId": "31e8a3d1-75ef-418f-8d44-97624c523d15",
+  "question": "Was this container OOM-killed, or was the node under memory pressure?",
+  "removedEvidenceId": "E001",
+  "answer": {
+    "question": "Was this container OOM-killed, or was the node under memory pressure?",
+    "verdict": "UNKNOWN",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "The node was not under memory pressure, and there is no evidence that the container was OOM‑killed.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E010",
+            "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
+          },
+          {
+            "evidenceId": "E002",
+            "quote": "allocating"
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The node was not under memory pressure.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E010",
+            "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The container logs do not show an OOM kill.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E002",
+            "quote": "allocating"
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Container status could not be established: removed in Evidence Challenge.",
+      "Rollout history could not be established: pod oom-ghost has no controller owner, so no Deployment can be resolved.",
+      "Evidence of an OOM kill event is missing."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T16:40:27.054Z",
+    "attempts": 1,
+    "levelCapChanged": true,
+    "promptTrimmed": false,
+    "trimmedEvidenceIds": [],
+    "failureReasons": []
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "bundleId": "dd7bede6-0750-4f8e-a084-adda0482ef0c",
+  "question": "Was release v2.4.0 responsible?",
+  "removedEvidenceId": "E007",
+  "answer": {
+    "question": "Was release v2.4.0 responsible?",
+    "verdict": "OOM",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "Release v2.4.0 is a probable cause of the OOMKilled failure of the worker pod.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E009",
+            "quote": "\"changeCause\": \"release v2.4.0\""
+          },
+          {
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"OOMKilled\""
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The worker container was terminated with reason OOMKilled, indicating it ran out of memory.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"OOMKilled\""
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The node reported no memory pressure, so the OOM was not caused by node‑level memory shortage.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E010",
+            "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Current container logs could not be established: container worker produced no output.",
+      "Cluster events could not be established: removed in Evidence Challenge.",
+      "Previous container logs could not be established: container worker produced no output.",
+      "Event evidence that might show additional failure details was removed."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T15:53:50.879Z",
+    "attempts": 1,
+    "levelCapChanged": false
+  }
+}

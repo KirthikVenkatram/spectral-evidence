@@ -1,0 +1,78 @@
+{
+  "bundleId": "dd7bede6-0750-4f8e-a084-adda0482ef0c",
+  "question": "Was release v2.4.0 responsible?",
+  "removedEvidenceId": "E006",
+  "answer": {
+    "question": "Was release v2.4.0 responsible?",
+    "verdict": "OOM",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "Release v2.4.0 probably caused the pod failure.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E009",
+            "quote": "\"changeCause\": \"release v2.4.0\""
+          },
+          {
+            "evidenceId": "E001",
+            "quote": "\"finishedAt\": \"2026-12-02T09:44:07Z\""
+          },
+          {
+            "evidenceId": "E007",
+            "quote": "\"firstTimestamp\":\"2026-12-02T09:43:33Z\""
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The container was terminated because it was OOMKilled.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"OOMKilled\""
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The node was not under memory pressure at the time.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E010",
+            "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
+          }
+        ]
+      },
+      {
+        "id": "a4",
+        "text": "The deployment rollout shows that revision 2 was created by release v2.4.0.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E009",
+            "quote": "\"changeCause\": \"release v2.4.0\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Current container logs could not be established: container worker produced no output.",
+      "Cluster events could not be established: removed in Evidence Challenge.",
+      "Previous container logs could not be established: container worker produced no output.",
+      "No logs from the worker container are available.",
+      "The relevant event evidence was removed and cannot be examined."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T15:53:27.451Z",
+    "attempts": 1,
+    "levelCapChanged": true
+  }
+}

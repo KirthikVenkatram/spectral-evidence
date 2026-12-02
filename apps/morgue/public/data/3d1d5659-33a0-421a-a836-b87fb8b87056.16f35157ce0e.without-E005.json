@@ -1,0 +1,69 @@
+{
+  "bundleId": "3d1d5659-33a0-421a-a836-b87fb8b87056",
+  "question": "Was release v2.4.0 responsible?",
+  "removedEvidenceId": "E005",
+  "answer": {
+    "question": "Was release v2.4.0 responsible?",
+    "verdict": "DELETED",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "The failures observed in the payments‑worker pod were probably caused by release v2.4.0.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E007",
+            "quote": "release v2.4.0"
+          },
+          {
+            "evidenceId": "E006",
+            "quote": "Back-off restarting failed container worker"
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The pod that failed belonged to the replica set created by release v2.4.0.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E007",
+            "quote": "payments-worker-744897fb67"
+          },
+          {
+            "evidenceId": "E007",
+            "quote": "release v2.4.0"
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The pod entered a BackOff state shortly after it was started.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E006",
+            "quote": "Back-off restarting failed container worker"
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Container status could not be established: termination reason and exit code cannot be established.",
+      "Current container logs could not be established: cannot be established without container evidence.",
+      "Cluster events could not be established: removed in Evidence Challenge.",
+      "Node conditions could not be established: pod no longer exists.",
+      "Pod spec could not be established: cannot be established without container evidence.",
+      "Previous container logs could not be established: cannot be established without container evidence.",
+      "Event evidence is unavailable because it was removed in the Evidence Challenge."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T15:55:29.873Z",
+    "attempts": 1,
+    "levelCapChanged": true
+  }
+}

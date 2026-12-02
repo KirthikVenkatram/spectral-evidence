@@ -1,0 +1,85 @@
+{
+  "bundleId": "52a5ccdb-37cd-4fe6-b6f4-2181dbedcf4d",
+  "question": "Why is this pod stuck and not starting, and what logs exist?",
+  "removedEvidenceId": null,
+  "answer": {
+    "question": "Why is this pod stuck and not starting, and what logs exist?",
+    "verdict": "IMAGE",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "The pod is stuck because the specified image tag does not exist, causing an ErrImagePull and subsequent ImagePullBackOff, and since the container has never started there are no logs for it.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"ErrImagePull\""
+          },
+          {
+            "evidenceId": "E004",
+            "quote": "\"Failed to pull image \\\"nginx:this-tag-does-not-exist\\\": rpc error: code = NotFound desc = failed to pull and unpack image \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": failed to resolve reference \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": docker.io/library/nginx:this-tag-does-not-exist: not found\""
+          },
+          {
+            "evidenceId": "E007",
+            "quote": "\"Error: ImagePullBackOff\""
+          },
+          {
+            "evidenceId": "E001",
+            "quote": "\"termination\": \"no termination exists for this container\""
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The pod spec references the non‑existent image \"nginx:this-tag-does-not-exist\".",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E008",
+            "quote": "\"image\": \"nginx:this-tag-does-not-exist\""
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Events show repeated attempts to pull the image, each failing and leading to back‑off and ImagePullBackOff states.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E003",
+            "quote": "\"Pulling image \\\"nginx:this-tag-does-not-exist\\\"\""
+          },
+          {
+            "evidenceId": "E004",
+            "quote": "\"Failed to pull image \\\"nginx:this-tag-does-not-exist\\\": rpc error: code = NotFound desc = failed to pull and unpack image \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": failed to resolve reference \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": docker.io/library/nginx:this-tag-does-not-exist: not found\""
+          },
+          {
+            "evidenceId": "E006",
+            "quote": "\"Back-off pulling image \\\"nginx:this-tag-does-not-exist\\\"\""
+          },
+          {
+            "evidenceId": "E007",
+            "quote": "\"Error: ImagePullBackOff\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Current container logs could not be established: logs unavailable for container app: container \"app\" in pod \"image-ghost\" is waiting to start: image can't be pulled.",
+      "Previous container logs could not be established: logs unavailable for container app: previous terminated container \"app\" in pod \"image-ghost\" not found.",
+      "Rollout history could not be established: pod image-ghost has no controller owner, so no Deployment can be resolved.",
+      "Rollout information is unavailable because the pod has no controller owner."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T16:35:58.207Z",
+    "attempts": 2,
+    "levelCapChanged": true,
+    "promptTrimmed": false,
+    "trimmedEvidenceIds": [],
+    "failureReasons": []
+  }
+}

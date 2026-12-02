@@ -1,0 +1,40 @@
+{
+  "bundleId": "dd7bede6-0750-4f8e-a084-adda0482ef0c",
+  "question": "Was release v2.4.0 responsible?",
+  "removedEvidenceId": "E009",
+  "answer": {
+    "question": "Was release v2.4.0 responsible?",
+    "verdict": "OOM",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "Release v2.4.0 was not responsible for the pod failure, which was caused by an OOMKilled termination due to the container's memory limit.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E001",
+            "quote": "OOMKilled"
+          },
+          {
+            "evidenceId": "E008",
+            "quote": "\"memory\": \"128Mi\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Current container logs could not be established: container worker produced no output.",
+      "Previous container logs could not be established: container worker produced no output.",
+      "Rollout history could not be established: removed in Evidence Challenge.",
+      "Rollout information for release v2.4.0 is missing."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T15:54:09.045Z",
+    "attempts": 1,
+    "levelCapChanged": false
+  }
+}

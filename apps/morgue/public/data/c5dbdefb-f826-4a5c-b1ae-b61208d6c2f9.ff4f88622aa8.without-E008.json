@@ -1,0 +1,72 @@
+{
+  "bundleId": "c5dbdefb-f826-4a5c-b1ae-b61208d6c2f9",
+  "question": "Why does this container keep restarting, and is the node healthy?",
+  "removedEvidenceId": "E008",
+  "answer": {
+    "question": "Why does this container keep restarting, and is the node healthy?",
+    "verdict": "PROBE",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "The container keeps restarting because its liveness probe fails, causing a CrashLoopBackOff and back‑off restart attempts.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"CrashLoopBackOff\""
+          },
+          {
+            "evidenceId": "E009",
+            "quote": "\"message\":\"Container web failed liveness probe, will be restarted\""
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The liveness probe is configured to request the non‑existent path /nope, which likely makes the probe unhealthy and triggers the restart.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E011",
+            "quote": "\"path\": \"/nope\""
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The node is healthy: it reports no memory, disk, or PID pressure and its Ready condition is true.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E012",
+            "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
+          },
+          {
+            "evidenceId": "E012",
+            "quote": "\"type\": \"Ready\",\n      \"status\": \"True\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Cluster events could not be established: removed in Evidence Challenge.",
+      "Rollout history could not be established: pod probe-ghost has no controller owner, so no Deployment can be resolved.",
+      "Rollout evidence is unavailable because the pod has no controller owner, so no Deployment can be resolved.",
+      "Event evidence E008 is missing because it was removed from the bundle."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T16:32:57.222Z",
+    "attempts": 1,
+    "levelCapChanged": true,
+    "promptTrimmed": true,
+    "trimmedEvidenceIds": [
+      "E002",
+      "E003"
+    ],
+    "failureReasons": []
+  }
+}

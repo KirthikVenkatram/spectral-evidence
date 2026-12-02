@@ -1,0 +1,126 @@
+.evidence-board-title,
+.evidence-board-subtitle {
+  font-family: var(--font-heading);
+  color: var(--accent);
+}
+.evidence-cards {
+  display: grid;
+  gap: 0.75rem;
+}
+.evidence-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+.evidence-card[data-highlighted="true"] {
+  border: 2px solid var(--accent);
+  background: var(--bg-2);
+}
+.evidence-card:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.evidence-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.evidence-card-id {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+}
+.evidence-card-kind,
+.evidence-card-time {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+.evidence-card-badge {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.evidence-card-content {
+  margin: 0.5rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.evidence-card-content[data-truncated="true"]::after {
+  content: "\2026";
+}
+.quote-mark {
+  background: rgba(240, 178, 74, 0.3);
+  color: var(--text);
+  text-decoration: underline wavy var(--accent);
+  text-underline-offset: 3px;
+  outline: 1px solid var(--accent);
+}
+.evidence-card-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.evidence-card-toggle,
+.evidence-card-burn {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+.evidence-card-burn {
+  margin-left: auto;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.empty-graves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.empty-grave {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .empty-grave--burned {
+    animation: grave-in 400ms ease-out;
+  }
+}
+@keyframes grave-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.empty-grave-kind {
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

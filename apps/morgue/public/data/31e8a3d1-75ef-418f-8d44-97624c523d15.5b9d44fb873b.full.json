@@ -1,0 +1,63 @@
+{
+  "bundleId": "31e8a3d1-75ef-418f-8d44-97624c523d15",
+  "question": "Was this container OOM-killed, or was the node under memory pressure?",
+  "removedEvidenceId": null,
+  "answer": {
+    "question": "Was this container OOM-killed, or was the node under memory pressure?",
+    "verdict": "OOM",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "The container was OOM‑killed and the node was not under memory pressure.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"OOMKilled\""
+          },
+          {
+            "evidenceId": "E010",
+            "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The container exited with code 137, which is typical for OOM termination.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E001",
+            "quote": "\"exitCode\": 137"
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The pod’s memory request and limit were both 128Mi, so the container had a strict memory cap.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E009",
+            "quote": "\"memory\": \"128Mi\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Rollout history could not be established: pod oom-ghost has no controller owner, so no Deployment can be resolved.",
+      "The rollout information for pod oom-ghost is missing, so no controller owner can be resolved."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T16:39:40.872Z",
+    "attempts": 1,
+    "levelCapChanged": true,
+    "promptTrimmed": false,
+    "trimmedEvidenceIds": [],
+    "failureReasons": []
+  }
+}

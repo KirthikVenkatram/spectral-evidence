@@ -1,0 +1,68 @@
+{
+  "bundleId": "52a5ccdb-37cd-4fe6-b6f4-2181dbedcf4d",
+  "question": "Why is this pod stuck and not starting, and what logs exist?",
+  "removedEvidenceId": "E001",
+  "answer": {
+    "question": "Why is this pod stuck and not starting, and what logs exist?",
+    "verdict": "IMAGE",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "The pod cannot start because the specified image \"nginx:this-tag-does-not-exist\" does not exist, causing repeated pull failures and an ImagePullBackOff, and the only logs we have are the event messages documenting the pull attempts and errors.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E008",
+            "quote": "\"image\": \"nginx:this-tag-does-not-exist\""
+          },
+          {
+            "evidenceId": "E003",
+            "quote": "\"message\":\"Pulling image \\\"nginx:this-tag-does-not-exist\\\"\""
+          },
+          {
+            "evidenceId": "E004",
+            "quote": "\"message\":\"Failed to pull image \\\"nginx:this-tag-does-not-exist\\\": rpc error: code = NotFound desc = failed to pull and unpack image \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": failed to resolve reference \\\"docker.io/library/nginx:this-tag-does-not-exist\\\": docker.io/library/nginx:this-tag-does-not-exist: not found\""
+          },
+          {
+            "evidenceId": "E006",
+            "quote": "\"message\":\"Back-off pulling image \\\"nginx:this-tag-does-not-exist\\\"\""
+          },
+          {
+            "evidenceId": "E007",
+            "quote": "\"message\":\"Error: ImagePullBackOff\""
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The node \"spectral-evidence-control-plane\" reports no memory pressure, so the pod failure is not due to node memory constraints.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E009",
+            "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Container status could not be established: removed in Evidence Challenge.",
+      "Current container logs could not be established: logs unavailable for container app: container \"app\" in pod \"image-ghost\" is waiting to start: image can't be pulled.",
+      "Previous container logs could not be established: logs unavailable for container app: previous terminated container \"app\" in pod \"image-ghost\" not found.",
+      "Rollout history could not be established: pod image-ghost has no controller owner, so no Deployment can be resolved.",
+      "No previous terminated container logs are available for the app container in pod \"image-ghost\".",
+      "No rollout information is available because the pod has no controller owner and a Deployment cannot be resolved."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T16:36:42.187Z",
+    "attempts": 1,
+    "levelCapChanged": true,
+    "promptTrimmed": false,
+    "trimmedEvidenceIds": [],
+    "failureReasons": []
+  }
+}

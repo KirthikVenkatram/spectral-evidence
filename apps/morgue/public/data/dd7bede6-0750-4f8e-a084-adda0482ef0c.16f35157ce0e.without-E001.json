@@ -1,0 +1,72 @@
+{
+  "bundleId": "dd7bede6-0750-4f8e-a084-adda0482ef0c",
+  "question": "Was release v2.4.0 responsible?",
+  "removedEvidenceId": "E001",
+  "answer": {
+    "question": "Was release v2.4.0 responsible?",
+    "verdict": "ROLLOUT",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "Release v2.4.0 was likely responsible for the pod failures that occurred shortly after it was rolled out.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E009",
+            "quote": "\"changeCause\": \"release v2.4.0\""
+          },
+          {
+            "evidenceId": "E006",
+            "quote": "\"firstTimestamp\":\"2026-12-02T09:43:31Z\""
+          },
+          {
+            "evidenceId": "E007",
+            "quote": "\"firstTimestamp\":\"2026-12-02T09:43:33Z\""
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The deployment was rolled out to revision 2 with change cause release v2.4.0.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E009",
+            "quote": "\"changeCause\": \"release v2.4.0\""
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "Readiness probe failures and a back‑off restart of the worker container began within seconds of the rollout.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E006",
+            "quote": "\"firstTimestamp\":\"2026-12-02T09:43:31Z\""
+          },
+          {
+            "evidenceId": "E007",
+            "quote": "\"firstTimestamp\":\"2026-12-02T09:43:33Z\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Container status could not be established: removed in Evidence Challenge.",
+      "Current container logs could not be established: container worker produced no output.",
+      "Previous container logs could not be established: container worker produced no output."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T16:28:52.772Z",
+    "attempts": 2,
+    "levelCapChanged": true,
+    "promptTrimmed": false,
+    "trimmedEvidenceIds": [],
+    "failureReasons": []
+  }
+}

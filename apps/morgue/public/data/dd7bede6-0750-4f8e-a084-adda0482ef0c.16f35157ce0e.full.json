@@ -1,0 +1,64 @@
+{
+  "bundleId": "dd7bede6-0750-4f8e-a084-adda0482ef0c",
+  "question": "Was release v2.4.0 responsible?",
+  "removedEvidenceId": null,
+  "answer": {
+    "question": "Was release v2.4.0 responsible?",
+    "verdict": "OOM",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "The pod failures occurred after the rollout of release v2.4.0, but the direct cause was an OOM kill, so we cannot confirm the release was responsible.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E009",
+            "quote": "\"changeCause\": \"release v2.4.0\""
+          },
+          {
+            "evidenceId": "E001",
+            "quote": "\"finishedAt\": \"2026-12-02T09:44:07Z\""
+          },
+          {
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"OOMKilled\""
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The container was terminated because it was OOMKilled.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"OOMKilled\""
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "The node was not under memory pressure at the time.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E010",
+            "quote": "\"type\": \"MemoryPressure\",\n      \"status\": \"False\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Current container logs could not be established: container worker produced no output.",
+      "Previous container logs could not be established: container worker produced no output."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T15:52:37.959Z",
+    "attempts": 1,
+    "levelCapChanged": false
+  }
+}

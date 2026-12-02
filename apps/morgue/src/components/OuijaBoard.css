@@ -1,0 +1,77 @@
+.ouija {
+  margin: 1rem 0;
+}
+
+.ouija__layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.ouija__svg {
+  flex: 1 1 24rem;
+  max-width: 40rem;
+  height: auto;
+}
+
+.ouija__plate {
+  fill: var(--bg-2);
+  stroke: var(--border);
+  stroke-width: 3;
+}
+
+.ouija__char,
+.ouija__word {
+  fill: var(--text);
+  font-family: var(--font-heading);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  user-select: none;
+}
+
+.ouija__char {
+  font-size: 26px;
+}
+
+.ouija__word {
+  font-size: 24px;
+  fill: var(--accent);
+  letter-spacing: 0.1em;
+}
+
+.ouija__lens {
+  fill: rgb(240 178 74 / 12%);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.ouija__lens-core {
+  fill: var(--accent);
+}
+
+.ouija__result {
+  flex: 1 1 12rem;
+}
+
+.ouija__verdict {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.ouija__verdict--silent {
+  color: var(--text);
+}
+
+/* Visually hidden, still announced by assistive technology. */
+.ouija__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

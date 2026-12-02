@@ -1,0 +1,110 @@
+/*
+ * Global theme: dark candlelit palette.
+ * Approximate WCAG contrast against --bg-0 (#0e0b09):
+ *   --text        #eadfc8  ~14:1
+ *   --text-muted  #b9ab8f  ~8.5:1
+ *   --accent      #f0b24a  ~10:1
+ * All body text pairs exceed 4.5:1.
+ */
+:root {
+  color-scheme: dark;
+
+  --bg-0: #0e0b09;
+  --bg-1: #17120e;
+  --bg-2: #211a14;
+  --border: #4a3b2a;
+
+  --text: #eadfc8;
+  --text-muted: #b9ab8f;
+  --accent: #f0b24a;
+  --danger: #e57a6a;
+
+  --focus-ring: #ffd27a;
+
+  --font-heading: "Cinzel", "Trajan Pro", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-body: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg-0);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+  background:
+    radial-gradient(ellipse at 50% -10%, rgb(240 178 74 / 14%), transparent 55%),
+    var(--bg-0);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  color: var(--accent);
+  /* engraved: light edge below, dark edge above */
+  text-shadow:
+    0 1px 0 rgb(255 226 170 / 25%),
+    0 -1px 0 rgb(0 0 0 / 80%);
+}
+
+code,
+pre,
+kbd,
+samp,
+.evidence-text {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+pre,
+.evidence-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+/* Quote marks are not colour-only: underlined as well as highlighted. */
+mark {
+  background: var(--accent);
+  color: var(--bg-0);
+  text-decoration: underline;
+  text-decoration-style: double;
+  padding: 0 0.1em;
+}
+
+/* Visible keyboard focus on every interactive element. */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

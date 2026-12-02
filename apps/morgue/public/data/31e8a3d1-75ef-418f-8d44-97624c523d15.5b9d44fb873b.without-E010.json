@@ -1,0 +1,38 @@
+{
+  "bundleId": "31e8a3d1-75ef-418f-8d44-97624c523d15",
+  "question": "Was this container OOM-killed, or was the node under memory pressure?",
+  "removedEvidenceId": "E010",
+  "answer": {
+    "question": "Was this container OOM-killed, or was the node under memory pressure?",
+    "verdict": "OOM",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "The container was OOM‑killed, as shown by its termination reason \"OOMKilled\".",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"OOMKilled\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Node conditions could not be established: removed in Evidence Challenge.",
+      "Rollout history could not be established: pod oom-ghost has no controller owner, so no Deployment can be resolved.",
+      "Rollout information is unavailable, so controller context cannot be determined."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T16:41:10.637Z",
+    "attempts": 1,
+    "levelCapChanged": false,
+    "promptTrimmed": false,
+    "trimmedEvidenceIds": [],
+    "failureReasons": []
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "bundleId": "c5dbdefb-f826-4a5c-b1ae-b61208d6c2f9",
+  "question": "Why does this container keep restarting, and is the node healthy?",
+  "removedEvidenceId": "E012",
+  "answer": {
+    "question": "Why does this container keep restarting, and is the node healthy?",
+    "verdict": "PROBE",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "The container keeps restarting because its liveness probe fails with HTTP 404, causing the pod to enter CrashLoopBackOff and be repeatedly restarted.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E008",
+            "quote": "Liveness probe failed: HTTP probe failed with statuscode: 404"
+          },
+          {
+            "evidenceId": "E009",
+            "quote": "Container web failed liveness probe, will be restarted"
+          },
+          {
+            "evidenceId": "E010",
+            "quote": "Back-off restarting failed container web"
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Node conditions could not be established: removed in Evidence Challenge.",
+      "Rollout history could not be established: pod probe-ghost has no controller owner, so no Deployment can be resolved."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T16:34:29.021Z",
+    "attempts": 1,
+    "levelCapChanged": true,
+    "promptTrimmed": true,
+    "trimmedEvidenceIds": [
+      "E002",
+      "E003"
+    ],
+    "failureReasons": []
+  }
+}

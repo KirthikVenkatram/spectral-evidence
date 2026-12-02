@@ -1,0 +1,61 @@
+{
+  "bundleId": "dd7bede6-0750-4f8e-a084-adda0482ef0c",
+  "question": "Was release v2.4.0 responsible?",
+  "removedEvidenceId": "E010",
+  "answer": {
+    "question": "Was release v2.4.0 responsible?",
+    "verdict": "OOM",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "The failing pod belongs to the replica set created by release v2.4.0, so the release is a probable cause of the failure.",
+        "level": "probable",
+        "citations": [
+          {
+            "evidenceId": "E009",
+            "quote": "\"name\": \"payments-worker-744897fb67\""
+          },
+          {
+            "evidenceId": "E009",
+            "quote": "\"changeCause\": \"release v2.4.0\""
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The container was terminated because it was OOMKilled.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"OOMKilled\""
+          }
+        ]
+      },
+      {
+        "id": "a3",
+        "text": "After being OOMKilled the pod entered a CrashLoopBackOff state.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"CrashLoopBackOff\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Current container logs could not be established: container worker produced no output.",
+      "Node conditions could not be established: removed in Evidence Challenge.",
+      "Previous container logs could not be established: container worker produced no output."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T15:54:30.107Z",
+    "attempts": 1,
+    "levelCapChanged": false
+  }
+}
