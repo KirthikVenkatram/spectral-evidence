@@ -16,10 +16,13 @@ inclusion: always
 - Use read-only RBAC.
 
 ## Investigator
-- Run on AWS Lambda.
-- Call Amazon Bedrock through the Converse API.
-- Get credentials only from the Lambda IAM role.
-- Never put API keys in code or config.
+- Use one OpenAI-compatible chat provider, configured by env vars `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`.
+- Read them from a gitignored `.env`. `.env.example` lists the names only.
+- Default is Groq's free tier: `https://api.groq.com/openai/v1`, model `openai/gpt-oss-120b`, fallback `qwen/qwen3.8-27b`.
+- Local Ollama works by changing these vars only.
+- Parse only `message.content` from responses. Ignore any reasoning field.
+- Request structured JSON output. The claim validator is the source of truth.
+- Only the CLI reads API keys. Never bundle a key into the web app.
 
 ## UI
 - Use React, Vite and TypeScript.
@@ -27,7 +30,7 @@ inclusion: always
 - Animate with Motion.
 
 ## Infrastructure
-- Host the UI on Amplify Hosting.
-- Expose the API through an API Gateway HTTP API with throttling.
-- Deploy Lambda with AWS SAM.
-- Add an AWS Budget alarm.
+- The hosted app is fully static and replays pre-computed, validated answers.
+- No backend, Lambda, API Gateway, Amplify or SAM.
+- Host on GitHub Pages via GitHub Actions.
+- Project cost target is $0. Use no paid services anywhere.
