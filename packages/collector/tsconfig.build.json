@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": false },
+  "exclude": ["src/**/*.test.ts", "src/arbitraries.ts", "src/test-helpers.ts", "src/fake-secrets.ts"]
+}
