@@ -9,7 +9,7 @@ export interface ProviderClientOptions {
   fetch: typeof fetch;
   sleep: (ms: number) => Promise<void>;
   config: LlmConfig;
-  /** Sent as `max_tokens` on every request. Default 1500. */
+  /** Sent as `max_tokens` on every request. Default 2500. */
   maxCompletionTokens?: number;
 }
 
@@ -26,6 +26,26 @@ export class ProviderError extends Error {
     super(message);
     this.name = "ProviderError";
     if (status !== undefined) this.status = status;
+  }
+}
+
+/**
+ * The provider rejected the model's output itself (Groq HTTP 400 `json_validate_failed`: the
+ * JSON was invalid or cut off). This is a failed Attempt, not a provider error.
+ */
+export class RejectedOutputError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "RejectedOutputError";
+  }
+}
+
+function isJsonValidateFailed(text: string): boolean {
+  try {
+    const code = ((JSON.parse(text) as { error?: { code?: unknown } } | null)?.error ?? {}).code;
+    return code === "json_validate_failed";
+  } catch {
+    return false;
   }
 }
 
@@ -90,6 +110,7 @@ export function createProviderClient(opts: ProviderClientOptions): {
           model: config.model,
           temperature: 0,
           max_tokens: opts.maxCompletionTokens ?? DEFAULT_MAX_COMPLETION_TOKENS,
+          ...(config.reasoningEffort !== undefined ? { reasoning_effort: config.reasoningEffort } : {}),
           response_format: { type: "json_object" },
           messages,
         }),
@@ -126,6 +147,13 @@ export function createProviderClient(opts: ProviderClientOptions): {
         }
         await opts.sleep(retryAfterMs(res.retryAfter) ?? backoffMs(retries));
         continue;
+      }
+
+      if (res.status === 400 && isJsonValidateFailed(res.text)) {
+        // The provider's `failed_generation` text is deliberately not echoed.
+        throw new RejectedOutputError(
+          "The provider rejected the model output as invalid or truncated JSON (json_validate_failed).",
+        );
       }
 
       if (!res.ok) {

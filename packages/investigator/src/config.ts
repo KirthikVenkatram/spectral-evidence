@@ -6,6 +6,8 @@ export interface LlmConfig {
   model: string;
   /** "" when not required/not set. */
   apiKey: string;
+  /** Sent as `reasoning_effort` when set. Absent means the field is omitted. */
+  reasoningEffort?: ReasoningEffort;
 }
 
 export const DEFAULT_BASE_URL = "https://api.groq.com/openai/v1";
@@ -16,8 +18,17 @@ export const MAX_PROMPT_TOKENS_NAME = "LLM_MAX_PROMPT_TOKENS";
 export const DEFAULT_MAX_PROMPT_TOKENS = 4500;
 /** The only names ever kept from `.env`. */
 export const MAX_COMPLETION_TOKENS_NAME = "LLM_MAX_COMPLETION_TOKENS";
-export const DEFAULT_MAX_COMPLETION_TOKENS = 1500;
-const ENV_NAMES = [...LLM_CONFIG_NAMES, MAX_PROMPT_TOKENS_NAME, MAX_COMPLETION_TOKENS_NAME] as const;
+/** Reasoning models spend completion tokens on hidden reasoning, so the default leaves room for it. */
+export const DEFAULT_MAX_COMPLETION_TOKENS = 2500;
+export const REASONING_EFFORT_NAME = "LLM_REASONING_EFFORT";
+export const REASONING_EFFORTS = ["low", "medium", "high"] as const;
+export type ReasoningEffort = (typeof REASONING_EFFORTS)[number];
+const ENV_NAMES = [
+  ...LLM_CONFIG_NAMES,
+  MAX_PROMPT_TOKENS_NAME,
+  MAX_COMPLETION_TOKENS_NAME,
+  REASONING_EFFORT_NAME,
+] as const;
 type LlmConfigName = (typeof ENV_NAMES)[number];
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -84,7 +95,23 @@ export function loadLlmConfig(
     throw new Error("LLM_API_KEY is missing: it is required for non-local providers");
   }
 
-  return { baseUrl: baseUrlText.replace(/\/+$/, ""), model, apiKey };
+  const rawEffort = (env[REASONING_EFFORT_NAME] ?? fromFile[REASONING_EFFORT_NAME] ?? "").trim();
+  let reasoningEffort: ReasoningEffort | undefined;
+  if (rawEffort !== "") {
+    if (!(REASONING_EFFORTS as readonly string[]).includes(rawEffort)) {
+      throw new Error(`${REASONING_EFFORT_NAME} is invalid: expected low, medium or high`);
+    }
+    reasoningEffort = rawEffort as ReasoningEffort;
+  } else if (url.hostname === "groq.com" || url.hostname.endsWith(".groq.com")) {
+    reasoningEffort = "low";
+  }
+
+  return {
+    baseUrl: baseUrlText.replace(/\/+$/, ""),
+    model,
+    apiKey,
+    ...(reasoningEffort !== undefined ? { reasoningEffort } : {}),
+  };
 }
 
 /** Parses a prompt token budget. Returns undefined unless the text is a positive integer. */
@@ -106,7 +133,7 @@ export function loadMaxPromptTokens(
   return loadPositiveInt(MAX_PROMPT_TOKENS_NAME, DEFAULT_MAX_PROMPT_TOKENS, env, readEnvFile);
 }
 
-/** Resolves the completion token limit (`max_tokens`) from `LLM_MAX_COMPLETION_TOKENS`. Default 1500. */
+/** Resolves the completion token limit (`max_tokens`) from `LLM_MAX_COMPLETION_TOKENS`. Default 2500. */
 export function loadMaxCompletionTokens(
   env: NodeJS.ProcessEnv,
   readEnvFile: () => string | undefined,

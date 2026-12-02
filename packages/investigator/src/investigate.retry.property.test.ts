@@ -120,6 +120,30 @@ describe("investigate retry/silence scenarios", () => {
     expect(mock.requests).toHaveLength(1);
   });
 
+  const jsonValidateFailed = {
+    status: 400,
+    body: JSON.stringify({ error: { code: "json_validate_failed", message: "Failed to generate JSON.", failed_generation: "{" } }),
+  };
+
+  it("retries once after json_validate_failed and then accepts a valid answer", async () => {
+    const mock = createMockProvider([jsonValidateFailed, okStep(VALID_TEXT)]);
+    const result = await investigate(bundle, QUESTION, options(mock.fetch));
+    expect(mock.requests).toHaveLength(2);
+    expect(result.provenance.attempts).toBe(2);
+    expect(result.answer.silent).toBe(false);
+    expect(promptText(mock.requests[1]!)).toContain("json_validate_failed");
+  });
+
+  it("goes silent after two json_validate_failed responses, with reasons and no third request", async () => {
+    const mock = createMockProvider([jsonValidateFailed, jsonValidateFailed, okStep(VALID_TEXT)]);
+    const result = await investigate(bundle, QUESTION, options(mock.fetch));
+    expect(mock.requests).toHaveLength(2);
+    expect(result.answer.silent).toBe(true);
+    expect(result.provenance.attempts).toBe(2);
+    expect(result.provenance.failureReasons).toHaveLength(2);
+    expect(result.provenance.failureReasons[0]).toContain("attempt 1");
+  });
+
   it("rejects with ProviderError on Attempt 2 and never yields a Silent_Answer (12.6)", async () => {
     const mock = createMockProvider([okStep(invalidText("notJson")), { status: 500, body: "boom" }]);
     await expect(investigate(bundle, QUESTION, options(mock.fetch))).rejects.toBeInstanceOf(ProviderError);

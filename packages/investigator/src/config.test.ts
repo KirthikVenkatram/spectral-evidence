@@ -86,8 +86,9 @@ describe("loadLlmConfig", () => {
         baseUrl: DEFAULT_BASE_URL,
         model: "m1",
         apiKey: SECRET,
+        reasoningEffort: "low",
       });
-      expect(Object.keys(cfg).sort()).toEqual(["apiKey", "baseUrl", "model"]);
+      expect(Object.keys(cfg).sort()).toEqual(["apiKey", "baseUrl", "model", "reasoningEffort"]);
     });
   });
 
@@ -186,14 +187,46 @@ describe("loadMaxPromptTokens (Requirement 18.2, 18.3)", () => {
 
   it("does not change LlmConfig or let .env set other names", () => {
     const cfg = loadLlmConfig({ LLM_API_KEY: SECRET }, () => "LLM_MAX_PROMPT_TOKENS=2000\nOTHER=1\n");
-    expect(Object.keys(cfg).sort()).toEqual(["apiKey", "baseUrl", "model"]);
+    expect(Object.keys(cfg).sort()).toEqual(["apiKey", "baseUrl", "model", "reasoningEffort"]);
+  });
+});
+
+describe("LLM_REASONING_EFFORT (Requirement 2.10, 2.11)", () => {
+  const local = { LLM_BASE_URL: "http://localhost:11434/v1" };
+
+  it("defaults to low on Groq and to unset elsewhere", () => {
+    expect(loadLlmConfig({ LLM_API_KEY: SECRET }, none).reasoningEffort).toBe("low");
+    expect(loadLlmConfig({ LLM_API_KEY: SECRET, LLM_BASE_URL: "https://eu.api.groq.com/v1" }, none).reasoningEffort).toBe("low");
+    expect(loadLlmConfig(local, none)).not.toHaveProperty("reasoningEffort");
+    expect(loadLlmConfig({ LLM_API_KEY: SECRET, LLM_BASE_URL: "https://notgroq.com/v1" }, none)).not.toHaveProperty(
+      "reasoningEffort",
+    );
+  });
+
+  it("accepts low, medium and high from env, and env wins over .env", () => {
+    for (const v of ["low", "medium", "high"]) {
+      expect(loadLlmConfig({ ...local, LLM_REASONING_EFFORT: v }, none).reasoningEffort).toBe(v);
+    }
+    expect(loadLlmConfig({ ...local }, () => "LLM_REASONING_EFFORT=high").reasoningEffort).toBe("high");
+    expect(
+      loadLlmConfig({ ...local, LLM_REASONING_EFFORT: "medium" }, () => "LLM_REASONING_EFFORT=high").reasoningEffort,
+    ).toBe("medium");
+  });
+
+  it("treats an empty value as unset", () => {
+    expect(loadLlmConfig({ LLM_API_KEY: SECRET, LLM_REASONING_EFFORT: " " }, none).reasoningEffort).toBe("low");
+    expect(loadLlmConfig({ ...local, LLM_REASONING_EFFORT: "" }, none)).not.toHaveProperty("reasoningEffort");
+  });
+
+  it("rejects any other value, naming the variable", () => {
+    expect(() => loadLlmConfig({ ...local, LLM_REASONING_EFFORT: "extreme" }, none)).toThrow(/LLM_REASONING_EFFORT/);
   });
 });
 
 describe("loadMaxCompletionTokens", () => {
-  it("defaults to 1500", () => {
-    expect(DEFAULT_MAX_COMPLETION_TOKENS).toBe(1500);
-    expect(loadMaxCompletionTokens({}, none)).toBe(1500);
+  it("defaults to 2500", () => {
+    expect(DEFAULT_MAX_COMPLETION_TOKENS).toBe(2500);
+    expect(loadMaxCompletionTokens({}, none)).toBe(2500);
   });
 
   it("reads the environment, with .env as fallback", () => {

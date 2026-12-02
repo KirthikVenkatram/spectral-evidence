@@ -7,9 +7,11 @@ const RANK: Record<ClaimLevel, number> = {
 };
 
 /**
- * Weakest-link cap. For each evidence ID the claim cites, take the highest level among
- * Classifier_Claims that cite that ID ("hypothesis" when none do). The cap is the lowest of
- * those per-ID values. A claim with no citations is capped at "hypothesis".
+ * Weakest-link cap over classifier-cited evidence only. For each evidence ID the claim cites
+ * that at least one Classifier_Claim also cites, take the highest level among those
+ * Classifier_Claims. The cap is the lowest of those values. Cited IDs that no Classifier_Claim
+ * cites are supporting evidence and are ignored. A claim citing no classifier-cited ID is
+ * capped at "hypothesis".
  */
 export function computeLevelCap(
   claim: Claim,
@@ -18,15 +20,16 @@ export function computeLevelCap(
   const best = new Map<string, ClaimLevel>();
   for (const cc of classifierClaims) {
     for (const { evidenceId } of cc.citations) {
-      const current = best.get(evidenceId) ?? "hypothesis";
-      if (RANK[cc.level] > RANK[current]) best.set(evidenceId, cc.level);
+      const current = best.get(evidenceId);
+      if (current === undefined || RANK[cc.level] > RANK[current]) best.set(evidenceId, cc.level);
     }
   }
-  const cited = new Set(claim.citations.map((c) => c.evidenceId));
-  if (cited.size === 0) return "hypothesis";
+  // Only IDs some classifier claim cites count. Other cited IDs are supporting evidence.
+  const anchored = [...new Set(claim.citations.map((c) => c.evidenceId))].filter((id) => best.has(id));
+  if (anchored.length === 0) return "hypothesis";
   let cap: ClaimLevel = "confirmed";
-  for (const id of cited) {
-    const level = best.get(id) ?? "hypothesis";
+  for (const id of anchored) {
+    const level = best.get(id)!;
     if (RANK[level] < RANK[cap]) cap = level;
   }
   return cap;

@@ -98,7 +98,8 @@ describe("prompt token budget in investigate", () => {
         JSON.stringify({ question: QUESTION, verdict: findings.verdict, claims: [claim], cannotEstablish: [], silent: false }),
       ),
     );
-    const result = await investigate(bundle, QUESTION, options(mock.fetch));
+    // The default prompt share is 2000 tokens (4500 - 2500), so use a roomy budget for "fits".
+    const result = await investigate(bundle, QUESTION, options(mock.fetch, { maxPromptTokens: 100_000 }));
     expect(result.provenance.promptTrimmed).toBe(false);
     expect(result.provenance.trimmedEvidenceIds).toEqual([]);
     expect(userContent(mock.requests[0]!.json)).not.toContain(STUB_TEXT);
@@ -166,11 +167,11 @@ describe("prompt token budget in investigate", () => {
 });
 
 describe("completion limit (Requirement 20)", () => {
-  it("sends max_tokens 1500 by default on every request", async () => {
+  it("sends max_tokens 2500 by default on every request", async () => {
     const { bundle, targetId } = oversizedBundle();
     const mock = createMockProvider(() => okStep(answerFor(bundle, targetId)));
     await investigate(bundle, QUESTION, options(mock.fetch));
-    for (const req of mock.requests) expect((req.json as { max_tokens: number }).max_tokens).toBe(1500);
+    for (const req of mock.requests) expect((req.json as { max_tokens: number }).max_tokens).toBe(2500);
   });
 
   it("honours LLM_MAX_COMPLETION_TOKENS and the option, the option winning", async () => {

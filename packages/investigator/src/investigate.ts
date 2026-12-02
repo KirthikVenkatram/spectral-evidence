@@ -6,7 +6,7 @@ import { redact } from "@spectral/collector";
 import { applyLevelCap } from "./levelCap.js";
 import { parseModelOutput } from "./parser.js";
 import { fitPromptToBudget, type FittedPrompt } from "./promptBudget.js";
-import { createProviderClient, type ChatMessage } from "./providerClient.js";
+import { createProviderClient, RejectedOutputError, type ChatMessage } from "./providerClient.js";
 import { redactEvidence } from "./redact.js";
 import { snapClaims } from "./snap.js";
 import { validateAttempt } from "./validate.js";
@@ -21,7 +21,7 @@ export interface InvestigateOptions {
   readEnvFile?: () => string | undefined;
   /** Prompt token budget. Overrides LLM_MAX_PROMPT_TOKENS. Default 4500. */
   maxPromptTokens?: number;
-  /** `max_tokens` sent on every request, counted against the prompt budget. Overrides LLM_MAX_COMPLETION_TOKENS. Default 1500. */
+  /** `max_tokens` sent on every request, counted against the prompt budget. Overrides LLM_MAX_COMPLETION_TOKENS. Default 2500. */
   maxCompletionTokens?: number;
   /** ID of the evidence item removed from `bundle` by withoutEvidence. Named in the prompt. */
   removedEvidenceId?: string;
@@ -96,7 +96,17 @@ export async function investigate(
   let lastSnapped = 0;
 
   async function attempt(messages: ChatMessage[]): Promise<AttemptOutcome> {
-    const raw = await client.send(messages);
+    let raw: string;
+    try {
+      raw = await client.send(messages);
+    } catch (err) {
+      // A provider-side JSON rejection is a failed Attempt. Every other error propagates.
+      if (err instanceof RejectedOutputError) {
+        lastSnapped = 0;
+        return { ok: false, messages: [err.message] };
+      }
+      throw err;
+    }
     const parsed = parseModelOutput(raw);
     lastSnapped = 0;
     let outcome: AttemptOutcome;

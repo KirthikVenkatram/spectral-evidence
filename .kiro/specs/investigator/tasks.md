@@ -225,6 +225,13 @@ Implementation is in TypeScript (strict), as in the design. The plan builds `pac
   - [x] 19.2 Write unit tests and **Property 14** in `src/snap.test.ts` and `src/snap.property.test.ts`, plus an `investigate` test.
   - [x] 19.3 Delete the silent answers `image-ghost without-E009` and `probe-ghost full` from `apps/morgue/public/data` so they regenerate.
 
+- [x] 20. Provider robustness and level cap fix (Requirements 2.10, 2.11, 3.8, 3.9, 10.4, 20.2)
+  - [x] 20.1 Treat HTTP 400 `json_validate_failed` as a failed Attempt: add `RejectedOutputError` in `providerClient.ts`, catch it in `investigate`'s `attempt`. Other 4xx/5xx stay `ProviderError`.
+  - [x] 20.2 Add `LLM_REASONING_EFFORT` (low | medium | high, default `low` on Groq hosts) to `config.ts`, send `reasoning_effort` only when set, update `.env.example`.
+  - [x] 20.3 Raise the default `max_tokens` to 2500 with the 4500 total budget unchanged (prompt share 2000).
+  - [x] 20.4 Change `computeLevelCap` to take the weakest link over classifier-cited IDs only, and update the level cap tests.
+  - [x] 20.5 Run the investigator tests.
+
 ## Notes
 
 - All tasks, including test sub-tasks, are required. None is optional.

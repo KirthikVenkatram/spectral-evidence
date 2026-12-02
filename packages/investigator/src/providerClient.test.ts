@@ -4,6 +4,7 @@ import {
   MAX_RATE_LIMIT_RETRIES,
   ProviderError,
   REQUEST_TIMEOUT_MS,
+  RejectedOutputError,
   createProviderClient,
   type ChatMessage,
 } from "./providerClient.js";
@@ -64,7 +65,7 @@ describe("providerClient request shape", () => {
     expect(req.json).toEqual({
       model: "test-model",
       temperature: 0,
-      max_tokens: 1500,
+      max_tokens: 2500,
       response_format: { type: "json_object" },
       messages,
     });
@@ -95,6 +96,51 @@ describe("providerClient request shape", () => {
   it("returns only message.content and ignores reasoning fields", async () => {
     const { client } = setup([okStep("answer", { reasoning: "secret thoughts", reasoning_content: "more" })]);
     await expect(client.send(messages)).resolves.toBe("answer");
+  });
+
+  it("sends reasoning_effort only when configured", async () => {
+    const mock = createMockProvider([okStep("{}"), okStep("{}")]);
+    const make = (reasoningEffort?: "low" | "medium" | "high") =>
+      createProviderClient({
+        fetch: mock.fetch,
+        sleep: async () => {},
+        config: { baseUrl: "https://example.test/v1", model: "m", apiKey: TEST_KEY, ...(reasoningEffort ? { reasoningEffort } : {}) },
+      });
+    await make("medium").send(messages);
+    await make().send(messages);
+    expect((mock.requests[0]!.json as Record<string, unknown>).reasoning_effort).toBe("medium");
+    expect(mock.requests[1]!.json).not.toHaveProperty("reasoning_effort");
+  });
+});
+
+describe("providerClient json_validate_failed", () => {
+  const jsonValidateFailed = {
+    status: 400,
+    body: JSON.stringify({
+      error: { message: "Failed to generate JSON.", type: "invalid_request_error", code: "json_validate_failed", failed_generation: "{\"a\": " },
+    }),
+  };
+
+  it("raises RejectedOutputError, not ProviderError, without echoing failed_generation", async () => {
+    const { client, mock } = setup([jsonValidateFailed]);
+    const err = await client.send(messages).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(RejectedOutputError);
+    expect(err).not.toBeInstanceOf(ProviderError);
+    expect((err as Error).message).toContain("json_validate_failed");
+    expect((err as Error).message).not.toContain("failed_generation");
+    expect(mock.requests).toHaveLength(1);
+  });
+
+  it("keeps every other 4xx and 5xx as a ProviderError, including a 400 with another code", async () => {
+    const other400 = { status: 400, body: JSON.stringify({ error: { code: "invalid_request_error", message: "bad" } }) };
+    for (const step of [other400, { status: 400, body: "not json" }, { status: 401, body: "no" }, { status: 413, body: "big" }, { status: 500, body: "boom" }]) {
+      const { client } = setup([step]);
+      const err = await rejection(client.send(messages));
+      expect(err.status).toBe(step.status);
+    }
+    // Same code on a non-400 status is still a provider error.
+    const { client } = setup([{ status: 500, body: jsonValidateFailed.body }]);
+    await rejection(client.send(messages));
   });
 });
 

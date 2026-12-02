@@ -70,14 +70,14 @@ describe("Feature: investigator, Property 11: No claim's level ever exceeds its 
   it("weakest link: the cap equals the lowest of the per-ID highest classifier levels", () => {
     fc.assert(
       fc.property(claimArb("m"), classifierArb, (modelClaim, classifier) => {
-        const perId = [...new Set(modelClaim.citations.map((c) => c.evidenceId))].map((id) => {
-          let best = 0;
-          for (const cc of classifier) {
-            if (cc.citations.some((c) => c.evidenceId === id)) best = Math.max(best, RANK[cc.level]);
-          }
-          return best;
-        });
-        expect(RANK[computeLevelCap(modelClaim, classifier)]).toBe(Math.min(...perId));
+        const perId: number[] = [];
+        for (const id of new Set(modelClaim.citations.map((c) => c.evidenceId))) {
+          const citing = classifier.filter((cc) => cc.citations.some((c) => c.evidenceId === id));
+          // Cited IDs that no classifier claim cites are ignored.
+          if (citing.length > 0) perId.push(Math.max(...citing.map((cc) => RANK[cc.level])));
+        }
+        const expected = perId.length === 0 ? 0 : Math.min(...perId);
+        expect(RANK[computeLevelCap(modelClaim, classifier)]).toBe(expected);
       }),
       { numRuns: 200 },
     );
@@ -148,7 +148,27 @@ describe("computeLevelCap", () => {
     ];
     expect(computeLevelCap(claim("m1", "confirmed", "ev-a", "ev-b"), classifier)).toBe("confirmed");
     expect(computeLevelCap(claim("m1", "confirmed", "ev-a", "ev-c"), classifier)).toBe("probable");
-    expect(computeLevelCap(claim("m1", "confirmed", "ev-b", "ev-unknown"), classifier)).toBe("hypothesis");
+    // Unknown IDs are supporting evidence and do not lower the cap.
+    expect(computeLevelCap(claim("m1", "confirmed", "ev-b", "ev-unknown"), classifier)).toBe("confirmed");
+  });
+
+  it("keeps a claim citing E001 (image, confirmed) plus uncited events at confirmed", () => {
+    const classifier = [claim("image", "confirmed", "E001")];
+    const answer = answerOf([claim("a1", "confirmed", "E001", "E004", "E005")]);
+    expect(computeLevelCap(answer.claims[0]!, classifier)).toBe("confirmed");
+    const { answer: capped, changed } = applyLevelCap(answer, classifier);
+    expect(capped.claims[0]!.level).toBe("confirmed");
+    expect(changed).toBe(false);
+  });
+
+  it("caps at hypothesis when the claim cites only IDs that no classifier claim cites", () => {
+    const classifier = [claim("image", "confirmed", "E001")];
+    expect(computeLevelCap(claim("m1", "confirmed", "E004", "E005"), classifier)).toBe("hypothesis");
+  });
+
+  it("counts an ID cited only by a hypothesis classifier claim as a hypothesis link", () => {
+    const classifier = [claim("c1", "confirmed", "E001"), claim("c2", "hypothesis", "E002")];
+    expect(computeLevelCap(claim("m1", "confirmed", "E001", "E002"), classifier)).toBe("hypothesis");
   });
 
   it("caps a claim citing E001 (oom, confirmed) and E009 (rollout, probable) at probable", () => {

@@ -102,6 +102,8 @@ Out of scope: the UI, any hosted backend, any change to `packages/schema`, `pack
 7. IF `LLM_API_KEY` is unset or empty and the host of `LLM_BASE_URL` is not `localhost`, `127.0.0.1` or `[::1]`, THEN THE Investigator SHALL fail with an error that names `LLM_API_KEY` as missing, before any Provider request is sent.
 8. IF `LLM_BASE_URL` is not a valid `http` or `https` URL, THEN THE Investigator SHALL fail with an error that names `LLM_BASE_URL` as invalid and does not include the Api_Key.
 9. THE Investigator SHALL provide a `.env.example` entry for each Llm_Config name and SHALL NOT place an Api_Key value in `.env.example`.
+10. THE Investigator SHALL read the optional `LLM_REASONING_EFFORT` (environment or `.env`, environment first) and accept only `low`, `medium` or `high`. IF it is set to any other non-empty value, THEN THE Investigator SHALL fail with an error that names `LLM_REASONING_EFFORT` as invalid, before any Provider request is sent.
+11. WHEN `LLM_REASONING_EFFORT` is unset or empty and the host of `LLM_BASE_URL` is `groq.com` or ends in `.groq.com`, THE Investigator SHALL use `low`. For any other host it SHALL use no reasoning effort.
 
 ### Requirement 3: Provider client
 
@@ -114,8 +116,10 @@ Out of scope: the UI, any hosted backend, any change to `packages/schema`, `pack
 3. WHERE the Api_Key is non-empty, THE Provider_Client SHALL send the header `Authorization: Bearer <Api_Key>`.
 4. WHEN the Provider returns a successful response, THE Provider_Client SHALL return the string at `choices[0].message.content` as the Model_Output.
 5. THE Provider_Client SHALL ignore every other field of the Provider response, including any `reasoning` or `reasoning_content` field on the message.
-6. IF the Provider response is not valid JSON, has no `choices[0].message.content` string, or has a non-2xx status other than 429, THEN THE Provider_Client SHALL raise a provider error that carries the HTTP status when one exists.
+6. IF the Provider response is not valid JSON, has no `choices[0].message.content` string, or has a non-2xx status other than 429, THEN THE Provider_Client SHALL raise a provider error that carries the HTTP status when one exists. The one exception is criterion 8.
 7. THE Provider_Client SHALL send each request with a timeout of 120 seconds, and SHALL raise a provider error when the timeout elapses.
+8. WHEN the Provider responds with HTTP 400 and an error whose `code` is `json_validate_failed` (the model's JSON was invalid or cut off), THE Provider_Client SHALL NOT raise a provider error. It SHALL raise a rejected-output failure that `investigate` treats as a failed Attempt, so that Requirement 11 applies (one retry, then a Silent_Answer). Every other 4xx and 5xx status SHALL remain a provider error. The failure message SHALL NOT include the provider's `failed_generation` text.
+9. WHERE a reasoning effort is configured (Requirement 2.10, 2.11), THE Provider_Client SHALL send it as `reasoning_effort` in the request body. WHERE none is configured, THE Provider_Client SHALL omit the field.
 
 ### Requirement 4: Rate-limit backoff
 
@@ -212,8 +216,9 @@ Out of scope: the UI, any hosted backend, any change to `packages/schema`, `pack
 1. WHEN an Attempt passes validation, THE Investigator SHALL compute the Level_Cap of each Claim from the Classifier_Claims.
 2. WHEN a Claim has a Level above its Level_Cap, THE Investigator SHALL set the Claim Level to the Level_Cap.
 3. WHEN a Claim has a Level equal to or below its Level_Cap, THE Investigator SHALL leave the Claim Level unchanged.
-4. IF any evidence ID cited by a Claim is cited by no Classifier_Claim, THEN THE Investigator SHALL set the Level_Cap of that Claim to `hypothesis`.
+4. THE Investigator SHALL compute the Level_Cap of a Claim as the lowest, over the evidence IDs the Claim cites that at least one Classifier_Claim also cites, of the highest Classifier_Claim level citing that ID. Cited IDs that no Classifier_Claim cites are supporting evidence and SHALL be ignored. IF the Claim cites no ID that any Classifier_Claim cites, THEN THE Level_Cap SHALL be `hypothesis`.
    - Example: a Claim citing E001 (cited by an `oom` Classifier_Claim at `confirmed`) and E009 (cited by a `rollout` Classifier_Claim at `probable`) has a Level_Cap of `probable`.
+   - Example: a Claim citing E001 (cited by an `image` Classifier_Claim at `confirmed`) and events that no Classifier_Claim cites has a Level_Cap of `confirmed`.
 5. WHEN the Findings contain no Classifier_Claims, THE Investigator SHALL cap every Claim at `hypothesis`.
 6. THE Investigator SHALL apply the Level_Cap only after validation, and SHALL NOT change any Claim field other than `level`.
 7. THE Investigator SHALL set `levelCapChanged` in the Provenance to `true` when the Level_Cap changed the Level of at least one Claim, and to `false` otherwise.
@@ -389,7 +394,7 @@ Assumptions, please confirm at review:
 #### Acceptance Criteria
 
 1. THE Provider_Client SHALL send `max_tokens` on every request, equal to the Completion_Limit.
-2. THE Investigator SHALL use a Completion_Limit of 1500 by default, overridable with `LLM_MAX_COMPLETION_TOKENS` (environment or `.env`) or the option `maxCompletionTokens`. IF the environment value is not a positive integer, THEN THE Investigator SHALL fail with an error that names `LLM_MAX_COMPLETION_TOKENS` as invalid, before any Provider request is sent.
+2. THE Investigator SHALL use a Completion_Limit of 2500 by default (reasoning models spend completion tokens on hidden reasoning), overridable with `LLM_MAX_COMPLETION_TOKENS` (environment or `.env`) or the option `maxCompletionTokens`. IF the environment value is not a positive integer, THEN THE Investigator SHALL fail with an error that names `LLM_MAX_COMPLETION_TOKENS` as invalid, before any Provider request is sent.
 3. THE Investigator SHALL treat a Prompt as within budget only when its Token_Estimate plus the Completion_Limit is at most the Prompt_Budget, and SHALL apply the reductions of Requirement 18.6 until that holds.
 4. IF the Prompt is still over after every reduction, THE warning of Requirement 18.14 SHALL state the prompt estimate, the Completion_Limit and the budget.
 
