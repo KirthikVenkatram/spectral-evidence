@@ -392,3 +392,25 @@ Assumptions, please confirm at review:
 2. THE Investigator SHALL use a Completion_Limit of 1500 by default, overridable with `LLM_MAX_COMPLETION_TOKENS` (environment or `.env`) or the option `maxCompletionTokens`. IF the environment value is not a positive integer, THEN THE Investigator SHALL fail with an error that names `LLM_MAX_COMPLETION_TOKENS` as invalid, before any Provider request is sent.
 3. THE Investigator SHALL treat a Prompt as within budget only when its Token_Estimate plus the Completion_Limit is at most the Prompt_Budget, and SHALL apply the reductions of Requirement 18.6 until that holds.
 4. IF the Prompt is still over after every reduction, THE warning of Requirement 18.14 SHALL state the prompt estimate, the Completion_Limit and the budget.
+
+### Requirement 21: Quote snapping
+
+**User Story:** As a user, I want a model quote that differs from the evidence only in whitespace to be corrected to the exact evidence text, so that pretty-printed JSON evidence does not turn good answers into silent ones.
+
+Assumptions, please confirm at review:
+
+- **Scope.** Snapping runs on the Answer claims of each Attempt, after parsing and before the Citation_Validator. The validator is unchanged and strict.
+- **Count.** `quotesSnapped` counts the citations changed in the last Attempt sent. For an Answer that passed, that is the Attempt that produced the Answer. For a Silent_Answer it is the second Attempt.
+- **Evidence searched.** The redacted, untrimmed Bundle, as used by the Citation_Validator.
+
+#### Acceptance Criteria
+
+1. WHEN a Citation names an evidence ID that exists in the Bundle and its quote is not a verbatim substring of that Evidence_Item content, THE Investigator SHALL search that content for substrings that equal the quote when every run of whitespace characters is collapsed to a single space in both the quote and the content.
+2. IF exactly one such substring exists, THEN THE Investigator SHALL replace the quote with that substring exactly as it appears in the original content.
+3. IF no such substring or more than one exists, THEN THE Investigator SHALL leave the quote unchanged.
+4. THE Investigator SHALL apply no other normalization. It SHALL NOT fold case, remove or change punctuation, trim, or match approximately.
+5. THE Investigator SHALL NOT change a quote that is already a verbatim substring, a Citation whose evidence ID is not in the Bundle, or any Claim field other than a quote.
+6. FOR ALL content and quotes, a snapped quote SHALL be a verbatim substring of the cited content.
+7. THE Citation_Validator SHALL run after snapping with unchanged rules, so a quote that is still not verbatim fails the Attempt as before.
+8. THE Provenance SHALL contain `quotesSnapped`, a non-negative integer that defaults to 0 so earlier files stay readable.
+9. THE system message SHALL tell the model to prefer short single-line quotes, for example one `"key": "value"` pair, and never to span lines.

@@ -219,6 +219,12 @@ Implementation is in TypeScript (strict), as in the design. The plan builds `pac
   - [x] 18.1 Send `max_tokens` (default 1500, `LLM_MAX_COMPLETION_TOKENS`), count it in `fitPromptToBudget`, change the estimate to chars / 3, and add tests.
     - _Requirements: 18.1, 20.1 to 20.4_
 
+- [x] 19. Quote snapping (Requirement 21)
+  - [x] 19.1 Implement `src/snap.ts`, run it before validation in `investigate`, add `quotesSnapped` to the schema `Provenance`, and add the single-line quote rule to the system prompt.
+    - _Requirements: 21.1 to 21.9_
+  - [x] 19.2 Write unit tests and **Property 14** in `src/snap.test.ts` and `src/snap.property.test.ts`, plus an `investigate` test.
+  - [x] 19.3 Delete the silent answers `image-ghost without-E009` and `probe-ghost full` from `apps/morgue/public/data` so they regenerate.
+
 ## Notes
 
 - All tasks, including test sub-tasks, are required. None is optional.

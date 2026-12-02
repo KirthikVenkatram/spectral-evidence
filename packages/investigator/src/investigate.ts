@@ -1,14 +1,14 @@
 import { classify } from "@spectral/classifier";
-import type { Answer, EvidenceBundle } from "@spectral/schema";
+import type { Answer, EvidenceBundle, InvestigationResult, Provenance } from "@spectral/schema";
 import { normalizeCannotEstablish } from "./cannotEstablish.js";
 import { loadLlmConfig, loadMaxCompletionTokens, loadMaxPromptTokens, readDotEnv } from "./config.js";
 import { redact } from "@spectral/collector";
 import { applyLevelCap } from "./levelCap.js";
 import { parseModelOutput } from "./parser.js";
 import { fitPromptToBudget, type FittedPrompt } from "./promptBudget.js";
-import type { InvestigationResult, Provenance } from "@spectral/schema";
 import { createProviderClient, type ChatMessage } from "./providerClient.js";
 import { redactEvidence } from "./redact.js";
+import { snapClaims } from "./snap.js";
 import { validateAttempt } from "./validate.js";
 
 export interface InvestigateOptions {
@@ -92,12 +92,27 @@ export async function investigate(
     return fitted.messages;
   };
 
+  // Quotes snapped in the last attempt sent (whitespace-only corrections, Requirement 21).
+  let lastSnapped = 0;
+
   async function attempt(messages: ChatMessage[]): Promise<AttemptOutcome> {
     const raw = await client.send(messages);
     const parsed = parseModelOutput(raw);
-    const outcome: AttemptOutcome = parsed.ok
-      ? validateAttempt({ parsed: parsed.answer, bundle: redacted, findings, question })
-      : { ok: false, messages: parsed.messages };
+    lastSnapped = 0;
+    let outcome: AttemptOutcome;
+    if (parsed.ok) {
+      // Snap before validation. The validator stays strict and checks the snapped quotes.
+      const snapped = snapClaims(redacted, parsed.answer.claims);
+      lastSnapped = snapped.snapped;
+      outcome = validateAttempt({
+        parsed: { ...parsed.answer, claims: snapped.claims },
+        bundle: redacted,
+        findings,
+        question,
+      });
+    } else {
+      outcome = { ok: false, messages: parsed.messages };
+    }
     // Failure messages quote the model's own output. They feed the retry prompt and the
     // provenance, so redact them once here before either use.
     return outcome.ok ? outcome : { ok: false, messages: outcome.messages.map((m) => redact(m).text) };
@@ -119,6 +134,7 @@ export async function investigate(
       promptTrimmed: (lastFit?.trimmedEvidenceIds.length ?? 0) > 0,
       trimmedEvidenceIds: lastFit?.trimmedEvidenceIds ?? [],
       failureReasons,
+      quotesSnapped: lastSnapped,
     };
     return { answer, provenance };
   };

@@ -138,3 +138,15 @@ describe("Provenance prompt trimming fields (Requirement 18.9 to 18.11)", () => 
     expect(Provenance.safeParse({ ...validProvenance, promptTrimmed: "yes" }).success).toBe(false);
   });
 });
+
+describe("Provenance quotesSnapped (Requirement 21.8)", () => {
+  it("defaults to 0 for older files", () => {
+    expect(Provenance.parse(validProvenance).quotesSnapped).toBe(0);
+  });
+
+  it("accepts a non-negative integer and rejects others", () => {
+    expect(Provenance.safeParse({ ...validProvenance, quotesSnapped: 3 }).success).toBe(true);
+    expect(Provenance.safeParse({ ...validProvenance, quotesSnapped: -1 }).success).toBe(false);
+    expect(Provenance.safeParse({ ...validProvenance, quotesSnapped: 1.5 }).success).toBe(false);
+  });
+});

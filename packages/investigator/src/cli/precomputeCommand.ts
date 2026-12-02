@@ -1,10 +1,17 @@
 import { parseArgs } from "node:util";
 import { isAbsolute, join, resolve } from "node:path";
 import { classify } from "@spectral/classifier";
-import { hashContent, parseBundle, withoutEvidence, type EvidenceBundle } from "@spectral/schema";
+import {
+  AnswerIndex,
+  hashContent,
+  parseBundle,
+  PrecomputedAnswer,
+  withoutEvidence,
+  type AnswerIndexEntry,
+  type EvidenceBundle,
+} from "@spectral/schema";
 import { parsePromptTokens } from "../config.js";
 import { investigate, type InvestigateOptions } from "../investigate.js";
-import { AnswerIndex, PrecomputedAnswer, type AnswerIndexEntry } from "@spectral/schema";
 import { QuestionsManifest } from "./manifest.js";
 
 /** The subset of node:fs/promises the command uses, injectable for tests. */

@@ -98,6 +98,7 @@ const SYSTEM_PROMPT = [
   '{"question": string, "verdict": string, "silent": boolean, "claims": [{"id": string, "level": "confirmed"|"probable"|"hypothesis", "text": string, "citations": [{"evidenceId": string, "quote": string}]}], "cannotEstablish": string[]}',
   "Rules:",
   "- Cite at least one evidence ID with a verbatim quote copied exactly from that evidence for every claim.",
+  "- Prefer short single-line quotes, for example one \"key\": \"value\" pair. Never let a quote span lines.",
   "- Label every claim confirmed, probable or hypothesis. Never present a hypothesis as confirmed.",
   "- Use the classifier verdict given in the user message as verdict.",
   "- List evidence that is unavailable or missing in cannotEstablish.",

@@ -15,6 +15,8 @@ export const Provenance = z.strictObject({
   trimmedEvidenceIds: z.array(EvidenceId).default([]),
   /** For silent answers: validation failures of both attempts, redacted. Empty otherwise. */
   failureReasons: z.array(z.string()).default([]),
+  /** Citations whose quote was corrected to the exact evidence text (whitespace-only differences). */
+  quotesSnapped: z.number().int().nonnegative().default(0),
 });
 export type Provenance = z.infer<typeof Provenance>;
 

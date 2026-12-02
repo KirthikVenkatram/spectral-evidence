@@ -483,3 +483,22 @@ For any pair of Attempt outcomes drawn independently from `{valid, invalid}` for
 All property and unit tests other than the gated live test run against the `testing/mockProvider.ts` Mock_Provider, which implements `typeof fetch` and returns scripted bodies/statuses without opening a socket (Requirement 17.1). `testing/arbitraries.ts` provides `fast-check` generators for: arbitrary `EvidenceBundle`s with controlled evidence content (including secret-pattern and injected-instruction variants), arbitrary `Claim`/citation combinations (including invalid evidence IDs and non-substring quotes), arbitrary `Findings`/Classifier_Claims, and arbitrary Model_Output strings (valid Answer JSON, fenced/unfenced, malformed JSON, schema-violating JSON). Property 5's Api_Key generator excludes the empty string and strings that collide with JSON structural characters used elsewhere in a scripted error body, so the substring check is unambiguous.
 
 The two-Attempt flow (pass/pass, fail/pass, fail/fail) and the 429 handling scenarios named in Requirement 17.8 and 17.9 are the concrete scripted inputs that instantiate Property 12 and Property 4 respectively — they are not separate tests from the property tests, they are specific generated/scripted cases run through the same test, matching the Requirement 17.8/17.9 wording ("tests for the two-Attempt flow", "tests for 429 handling") while avoiding duplicate test infrastructure.
+
+## Quote snapping (Requirement 21)
+
+New module `src/snap.ts`:
+
+```ts
+export function snapQuote(content: string, quote: string): string | undefined; // undefined when there is no unique whitespace-only match
+export function snapClaims(bundle: EvidenceBundle, claims: readonly Claim[]): { claims: Claim[]; snapped: number };
+```
+
+`snapQuote` returns `undefined` when the quote is already a substring, is blank, or has zero or several whitespace-collapsed matches. Otherwise it collapses whitespace runs in the content to one space while keeping, for each collapsed character, the original start and end offsets. It finds every occurrence of the collapsed quote in the collapsed content (overlaps included). When there is exactly one, it returns `content.slice(originalStart, originalEnd)`, which is a substring by construction. `snapClaims` returns new claims with only the changed quotes replaced, plus the count.
+
+`investigate` runs `snapClaims` on the parsed Answer inside `attempt()`, against the redacted Bundle, before `validateAttempt`. `validateAttempt` is not changed. The count of the last Attempt goes into `Provenance.quotesSnapped`, which lives in `packages/schema/src/provenance.ts` with `default(0)`. The system prompt gains a rule that prefers short single-line quotes.
+
+### Property 14: Snapping only produces true substrings and never changes a matching quote
+
+For any content and any quote, `snapQuote` returns either `undefined` or a substring of the content whose whitespace-collapsed form equals the whitespace-collapsed quote. For any quote that is already a substring of the content, `snapClaims` leaves it unchanged and counts 0.
+
+**Validates: Requirements 21.2, 21.5, 21.6**
