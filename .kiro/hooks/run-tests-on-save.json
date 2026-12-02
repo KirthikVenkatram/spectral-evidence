@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests on save",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "pnpm -r --if-present test"
+      },
+      "description": "Runs the vitest suites when TypeScript source in any package is saved, so regressions show up immediately.",
+      "matcher": "packages/[^/]+/src/.*\\.ts$",
+      "enabled": true
+    }
+  ]
+}
