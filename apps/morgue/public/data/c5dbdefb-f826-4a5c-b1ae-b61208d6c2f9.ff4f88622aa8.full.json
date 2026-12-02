@@ -1,0 +1,64 @@
+{
+  "bundleId": "c5dbdefb-f826-4a5c-b1ae-b61208d6c2f9",
+  "question": "Why does this container keep restarting, and is the node healthy?",
+  "removedEvidenceId": null,
+  "answer": {
+    "question": "Why does this container keep restarting, and is the node healthy?",
+    "verdict": "PROBE",
+    "claims": [
+      {
+        "id": "a1",
+        "text": "The container restarts because its liveness probe fails (HTTP 404), so the kubelet kills and restarts it, resulting in a CrashLoopBackOff.",
+        "level": "hypothesis",
+        "citations": [
+          {
+            "evidenceId": "E008",
+            "quote": "\"message\":\"Liveness probe failed: HTTP probe failed with statuscode: 404\""
+          },
+          {
+            "evidenceId": "E009",
+            "quote": "\"message\":\"Container web failed liveness probe, will be restarted\""
+          },
+          {
+            "evidenceId": "E001",
+            "quote": "\"reason\": \"CrashLoopBackOff\""
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "text": "The node is healthy: it has no memory, disk, or PID pressure and its Ready condition is true.",
+        "level": "confirmed",
+        "citations": [
+          {
+            "evidenceId": "E012",
+            "quote": "\"type\": \"MemoryPressure\","
+          },
+          {
+            "evidenceId": "E012",
+            "quote": "\"status\": \"True\""
+          }
+        ]
+      }
+    ],
+    "cannotEstablish": [
+      "Rollout history could not be established: pod probe-ghost has no controller owner, so no Deployment can be resolved.",
+      "The rollout information for the pod could not be established because the pod has no controller owner."
+    ],
+    "silent": false
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T18:11:03.444Z",
+    "attempts": 1,
+    "levelCapChanged": true,
+    "promptTrimmed": true,
+    "trimmedEvidenceIds": [
+      "E002",
+      "E003"
+    ],
+    "failureReasons": [],
+    "quotesSnapped": 0
+  }
+}

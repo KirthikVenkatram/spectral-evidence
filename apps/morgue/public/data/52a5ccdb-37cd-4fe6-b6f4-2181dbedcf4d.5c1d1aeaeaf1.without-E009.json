@@ -1,0 +1,33 @@
+{
+  "bundleId": "52a5ccdb-37cd-4fe6-b6f4-2181dbedcf4d",
+  "question": "Why is this pod stuck and not starting, and what logs exist?",
+  "removedEvidenceId": "E009",
+  "answer": {
+    "question": "Why is this pod stuck and not starting, and what logs exist?",
+    "verdict": "SILENT",
+    "claims": [],
+    "cannotEstablish": [
+      "The answer could not be validated against the evidence after one retry.",
+      "Current container logs could not be established: logs unavailable for container app: container \"app\" in pod \"image-ghost\" is waiting to start: image can't be pulled.",
+      "Node conditions could not be established: removed in Evidence Challenge.",
+      "Previous container logs could not be established: logs unavailable for container app: previous terminated container \"app\" in pod \"image-ghost\" not found.",
+      "Rollout history could not be established: pod image-ghost has no controller owner, so no Deployment can be resolved."
+    ],
+    "silent": true
+  },
+  "provenance": {
+    "model": "openai/gpt-oss-120b",
+    "providerHost": "api.groq.com",
+    "timestamp": "2026-12-02T18:12:33.454Z",
+    "attempts": 2,
+    "levelCapChanged": false,
+    "promptTrimmed": false,
+    "trimmedEvidenceIds": [],
+    "failureReasons": [
+      "attempt 1: Claim a2 cites evidence E003 with a quote that does not appear verbatim in that evidence.",
+      "attempt 1: Claim a2 cites evidence E006 with a quote that does not appear verbatim in that evidence.",
+      "attempt 2: Schema issue at cannotEstablish: Invalid input: expected array, received undefined"
+    ],
+    "quotesSnapped": 0
+  }
+}

@@ -80,6 +80,22 @@
     "silent": false
   },
   {
+    "file": "52a5ccdb-37cd-4fe6-b6f4-2181dbedcf4d.5c1d1aeaeaf1.without-E009.json",
+    "bundleId": "52a5ccdb-37cd-4fe6-b6f4-2181dbedcf4d",
+    "question": "Why is this pod stuck and not starting, and what logs exist?",
+    "removedEvidenceId": "E009",
+    "verdict": "SILENT",
+    "silent": true
+  },
+  {
+    "file": "c5dbdefb-f826-4a5c-b1ae-b61208d6c2f9.ff4f88622aa8.full.json",
+    "bundleId": "c5dbdefb-f826-4a5c-b1ae-b61208d6c2f9",
+    "question": "Why does this container keep restarting, and is the node healthy?",
+    "removedEvidenceId": null,
+    "verdict": "PROBE",
+    "silent": false
+  },
+  {
     "file": "c5dbdefb-f826-4a5c-b1ae-b61208d6c2f9.ff4f88622aa8.without-E008.json",
     "bundleId": "c5dbdefb-f826-4a5c-b1ae-b61208d6c2f9",
     "question": "Why does this container keep restarting, and is the node healthy?",
