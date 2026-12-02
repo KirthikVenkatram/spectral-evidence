@@ -6,8 +6,8 @@ import { run as runPrecompute } from "./precomputeCommand.js";
 
 const USAGE =
   "Usage: spectral-investigator <command> [options]\n\nCommands:\n" +
-  '  investigate --bundle <file> --question "<text>" [--out <file>]\n' +
-  "  precompute --manifest <file> --out <dir> [--min-interval-ms <n>]\n";
+  '  investigate --bundle <file> --question "<text>" [--out <file>] [--max-prompt-tokens <n>]\n' +
+  "  precompute --manifest <file> --out <dir> [--min-interval-ms <n>] [--max-prompt-tokens <n>]\n";
 
 /** Dispatches argv (without node and script path) to a command and returns the exit code. */
 export async function main(argv: readonly string[]): Promise<number> {

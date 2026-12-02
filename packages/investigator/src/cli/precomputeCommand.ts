@@ -2,8 +2,9 @@ import { parseArgs } from "node:util";
 import { isAbsolute, join, resolve } from "node:path";
 import { classify } from "@spectral/classifier";
 import { hashContent, parseBundle, withoutEvidence, type EvidenceBundle } from "@spectral/schema";
+import { parsePromptTokens } from "../config.js";
 import { investigate, type InvestigateOptions } from "../investigate.js";
-import { AnswerIndex, PrecomputedAnswer, type AnswerIndexEntry } from "../provenance.js";
+import { AnswerIndex, PrecomputedAnswer, type AnswerIndexEntry } from "@spectral/schema";
 import { QuestionsManifest } from "./manifest.js";
 
 /** The subset of node:fs/promises the command uses, injectable for tests. */
@@ -24,11 +25,13 @@ export interface PrecomputeDeps extends InvestigateOptions {
   cwd: string;
 }
 
-export const DEFAULT_MIN_INTERVAL_MS = 3000;
+/** Sized for the Groq free tier tokens-per-minute limit. */
+export const DEFAULT_MIN_INTERVAL_MS = 45000;
 const INDEX_FILE = "index.json";
 const SAFE_BUNDLE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
-const USAGE = "Usage: precompute --manifest <file> --out <dir> [--min-interval-ms <n>]\n";
+const USAGE =
+  "Usage: precompute --manifest <file> --out <dir> [--min-interval-ms <n>] [--max-prompt-tokens <n>]\n";
 
 /** First 12 lowercase hex characters of the SHA-256 of the UTF-8 question. */
 export function questionHash(question: string): string {
@@ -62,7 +65,7 @@ interface Job {
 export async function run(argv: string[], deps: PrecomputeDeps): Promise<number> {
   const { fs, stdout, stderr } = deps;
 
-  let values: { manifest?: string; out?: string; "min-interval-ms"?: string };
+  let values: { manifest?: string; out?: string; "min-interval-ms"?: string; "max-prompt-tokens"?: string };
   try {
     ({ values } = parseArgs({
       args: argv,
@@ -70,6 +73,7 @@ export async function run(argv: string[], deps: PrecomputeDeps): Promise<number>
         manifest: { type: "string" },
         out: { type: "string" },
         "min-interval-ms": { type: "string" },
+        "max-prompt-tokens": { type: "string" },
       },
       strict: true,
       allowPositionals: false,
@@ -90,6 +94,14 @@ export async function run(argv: string[], deps: PrecomputeDeps): Promise<number>
       return 2;
     }
     minInterval = Number(raw);
+  }
+  let maxPromptTokens: number | undefined;
+  if (values["max-prompt-tokens"] !== undefined) {
+    maxPromptTokens = parsePromptTokens(values["max-prompt-tokens"]);
+    if (maxPromptTokens === undefined) {
+      stderr.write(`--max-prompt-tokens must be a positive integer.\n${USAGE}`);
+      return 2;
+    }
   }
 
   const at = (p: string): string => (isAbsolute(p) ? p : resolve(deps.cwd, p));
@@ -171,7 +183,13 @@ export async function run(argv: string[], deps: PrecomputeDeps): Promise<number>
     lastRequestAt = clock().getTime();
     return baseFetch(...args);
   }) as typeof fetch;
-  const investigateOptions: InvestigateOptions = { ...deps, fetch: throttledFetch, sleep, clock };
+  const investigateOptions: InvestigateOptions = {
+    ...deps,
+    fetch: throttledFetch,
+    sleep,
+    clock,
+    ...(maxPromptTokens !== undefined ? { maxPromptTokens } : {}),
+  };
 
   await fs.mkdir(outDir, { recursive: true });
 
@@ -230,7 +248,10 @@ export async function run(argv: string[], deps: PrecomputeDeps): Promise<number>
     }
 
     try {
-      const result = await investigate(target, job.question, investigateOptions);
+      const result = await investigate(target, job.question, {
+        ...investigateOptions,
+        ...(job.removedEvidenceId !== null ? { removedEvidenceId: job.removedEvidenceId } : {}),
+      });
       const record: PrecomputedAnswer = {
         bundleId: job.bundle.bundleId,
         question: job.question,

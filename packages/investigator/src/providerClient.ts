@@ -1,4 +1,4 @@
-import type { LlmConfig } from "./config.js";
+import { DEFAULT_MAX_COMPLETION_TOKENS, type LlmConfig } from "./config.js";
 
 export interface ChatMessage {
   role: "system" | "user";
@@ -9,6 +9,8 @@ export interface ProviderClientOptions {
   fetch: typeof fetch;
   sleep: (ms: number) => Promise<void>;
   config: LlmConfig;
+  /** Sent as `max_tokens` on every request. Default 1500. */
+  maxCompletionTokens?: number;
 }
 
 export const REQUEST_TIMEOUT_MS = 120_000;
@@ -87,6 +89,7 @@ export function createProviderClient(opts: ProviderClientOptions): {
         body: JSON.stringify({
           model: config.model,
           temperature: 0,
+          max_tokens: opts.maxCompletionTokens ?? DEFAULT_MAX_COMPLETION_TOKENS,
           response_format: { type: "json_object" },
           messages,
         }),
@@ -126,8 +129,11 @@ export function createProviderClient(opts: ProviderClientOptions): {
       }
 
       if (!res.ok) {
+        // 413 is never retried: the same request would be rejected again.
+        const hint =
+          res.status === 413 ? " (request too large; lower --max-prompt-tokens or LLM_MAX_PROMPT_TOKENS)" : "";
         throw fail(
-          `Provider returned HTTP ${res.status}: ${safeBody(res.text, config.apiKey)}`,
+          `Provider returned HTTP ${res.status}${hint}: ${safeBody(res.text, config.apiKey)}`,
           res.status,
         );
       }

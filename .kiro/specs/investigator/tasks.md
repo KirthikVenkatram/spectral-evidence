@@ -165,7 +165,7 @@ Implementation is in TypeScript (strict), as in the design. The plan builds `pac
 
 - [x] 13. precompute command
   - [x] 13.1 Implement `src/cli/precomputeCommand.ts`
-    - Export `run(argv, deps)`. Parse `--manifest`, `--out` and `--min-interval-ms` (default 3000). Validate the manifest and all bundles before any provider request.
+    - Export `run(argv, deps)`. Parse `--manifest`, `--out` and `--min-interval-ms` (default 45000, changed from 3000 in task 16.3). Validate the manifest and all bundles before any provider request.
     - Compute `Question_Hash` as the first 12 hex characters of the SHA-256 of the UTF-8 question, using `hashContent`. Produce one Full_Answer and one Variant_Answer per distinct evidence ID cited by any Classifier_Claim, in ascending ID order, using `withoutEvidence`.
     - Name files `<bundleId>.<hash>.full.json` and `<bundleId>.<hash>.without-<evidenceId>.json`. Create the output directory. Skip existing files. Write through a temporary name and `rename`.
     - Enforce the minimum interval by wrapping the injected `fetch` with a shared-closure delay.
@@ -194,6 +194,30 @@ Implementation is in TypeScript (strict), as in the design. The plan builds `pac
 
 - [x] 15. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
+
+- [x] 16. Prompt token budget (Requirement 18)
+  - [x] 16.1 Extend `src/provenance.ts` and `src/config.ts`
+    - Add `promptTrimmed` (default `false`) and `trimmedEvidenceIds` (default `[]`) to `Provenance`. Add `loadMaxPromptTokens(env, readEnvFile)` with default 4500, reading `LLM_MAX_PROMPT_TOKENS` from env and `.env`. Leave `LlmConfig` unchanged.
+    - _Requirements: 18.2, 18.3, 18.9, 18.10, 18.11_
+  - [x] 16.2 Implement `src/promptBudget.ts` and the `render` option of `buildPrompt`
+    - `estimateTokens`, `fitPromptToBudget` with the log tier loop, then the Stub loop for non-cited items, then `overBudget`. Add the system message sentence when stubs exist.
+    - _Requirements: 18.1, 18.5, 18.6, 18.7, 18.8, 18.12, 18.14_
+  - [x] 16.3 Wire `investigate`, the commands and the 413 message
+    - `investigate` uses `fitPromptToBudget` for each Attempt and fills the new Provenance fields from the last Attempt. Add `options.maxPromptTokens`. Add `--max-prompt-tokens` to `investigate` and `precompute`. Change `DEFAULT_MIN_INTERVAL_MS` to 45000. Add the budget hint to the 413 error.
+    - _Requirements: 14.12, 18.3, 18.4, 18.9, 18.10, 18.13, 18.14_
+  - [x] 16.4 Write tests
+    - `src/promptBudget.test.ts` (unit, and **Property 13** in `src/promptBudget.property.test.ts`), config tests, provenance default tests, `investigate` tests for trimmed provenance, quotes validated against untrimmed content and no retry on 413, command tests for `--max-prompt-tokens`, and the precompute default interval.
+    - **Validates: Requirements 14.12, 18.1 to 18.15**
+
+- [x] 17. Failure reasons and challenge prompt (Requirement 19)
+  - [x] 17.1 Add `failureReasons` to `Provenance`, collect and redact reasons in `investigate`, add the `removedEvidenceId` option and the challenge section in `buildPrompt`, and set the option from `precompute`.
+    - _Requirements: 19.1 to 19.6_
+  - [x] 17.2 Write tests in `src/investigate.failureReasons.test.ts`, `src/prompt.test.ts` and `src/provenance.test.ts`.
+  - [x] 17.3 Delete `apps/morgue/public/data/*without-E001.json` so `precompute` regenerates it.
+
+- [x] 18. Completion limit and conservative estimate (Requirement 20)
+  - [x] 18.1 Send `max_tokens` (default 1500, `LLM_MAX_COMPLETION_TOKENS`), count it in `fitPromptToBudget`, change the estimate to chars / 3, and add tests.
+    - _Requirements: 18.1, 20.1 to 20.4_
 
 ## Notes
 

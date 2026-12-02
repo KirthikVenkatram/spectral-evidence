@@ -56,7 +56,7 @@ describe("providerClient request shape", () => {
     }
   });
 
-  it("sends a POST body with model, temperature 0, json_object format and messages", async () => {
+  it("sends a POST body with model, temperature 0, max_tokens, json_object format and messages", async () => {
     const { mock, client } = setup([okStep("{}")]);
     await client.send(messages);
     const req = mock.requests[0]!;
@@ -64,9 +64,22 @@ describe("providerClient request shape", () => {
     expect(req.json).toEqual({
       model: "test-model",
       temperature: 0,
+      max_tokens: 1500,
       response_format: { type: "json_object" },
       messages,
     });
+  });
+
+  it("sends a configured max_tokens on every request, including after a 429 retry", async () => {
+    const mock = createMockProvider([rateLimitStep("1"), okStep("{}")]);
+    const client = createProviderClient({
+      fetch: mock.fetch,
+      sleep: async () => {},
+      config: { baseUrl: "https://example.test/v1", model: "m", apiKey: TEST_KEY },
+      maxCompletionTokens: 321,
+    });
+    await client.send(messages);
+    expect(mock.requests.map((r) => (r.json as { max_tokens: number }).max_tokens)).toEqual([321, 321]);
   });
 
   it("sends Authorization when a key is set and omits it otherwise", async () => {

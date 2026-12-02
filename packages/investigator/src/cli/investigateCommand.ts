@@ -1,5 +1,6 @@
 import { parseArgs } from "node:util";
 import { parseBundle } from "@spectral/schema";
+import { parsePromptTokens } from "../config.js";
 import { investigate, type InvestigateOptions } from "../investigate.js";
 
 export interface InvestigateCommandDeps extends InvestigateOptions {
@@ -10,7 +11,7 @@ export interface InvestigateCommandDeps extends InvestigateOptions {
 }
 
 export const INVESTIGATE_USAGE =
-  'Usage: spectral-investigator investigate --bundle <file> --question "<text>" [--out <file>]\n';
+  'Usage: spectral-investigator investigate --bundle <file> --question "<text>" [--out <file>] [--max-prompt-tokens <n>]\n';
 
 function message(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
@@ -20,7 +21,7 @@ function message(err: unknown): string {
 export async function run(argv: readonly string[], deps: InvestigateCommandDeps): Promise<number> {
   const { readFile, writeFile, stdout, stderr, ...options } = deps;
 
-  let values: { bundle?: string; question?: string; out?: string };
+  let values: { bundle?: string; question?: string; out?: string; "max-prompt-tokens"?: string };
   try {
     ({ values } = parseArgs({
       args: [...argv],
@@ -28,6 +29,7 @@ export async function run(argv: readonly string[], deps: InvestigateCommandDeps)
         bundle: { type: "string" },
         question: { type: "string" },
         out: { type: "string" },
+        "max-prompt-tokens": { type: "string" },
       },
       strict: true,
       allowPositionals: false,
@@ -42,6 +44,15 @@ export async function run(argv: readonly string[], deps: InvestigateCommandDeps)
     return 2;
   }
   const { bundle: bundlePath, question, out } = values;
+
+  let maxPromptTokens: number | undefined;
+  if (values["max-prompt-tokens"] !== undefined) {
+    maxPromptTokens = parsePromptTokens(values["max-prompt-tokens"]);
+    if (maxPromptTokens === undefined) {
+      stderr(`--max-prompt-tokens must be a positive integer.\n${INVESTIGATE_USAGE}`);
+      return 2;
+    }
+  }
 
   let text: string;
   try {
@@ -68,7 +79,10 @@ export async function run(argv: readonly string[], deps: InvestigateCommandDeps)
 
   let output: string;
   try {
-    const result = await investigate(parsed.data, question, options);
+    const result = await investigate(parsed.data, question, {
+      ...options,
+      ...(maxPromptTokens !== undefined ? { maxPromptTokens } : {}),
+    });
     output = `${JSON.stringify(result, null, 2)}\n`;
   } catch (err) {
     stderr(`${message(err)}\n`);

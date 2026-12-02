@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_BASE_URL, DEFAULT_MODEL, loadLlmConfig } from "./config.js";
+import {
+  DEFAULT_BASE_URL,
+  DEFAULT_MAX_COMPLETION_TOKENS,
+  DEFAULT_MAX_PROMPT_TOKENS,
+  DEFAULT_MODEL,
+  loadLlmConfig,
+  loadMaxCompletionTokens,
+  loadMaxPromptTokens,
+} from "./config.js";
 import { fakeApiKey } from "./testing/fake-secrets.js";
 
 const SECRET = fakeApiKey("cfg");
@@ -156,5 +164,45 @@ describe("loadLlmConfig", () => {
       );
       expect(m).not.toContain(SECRET);
     });
+  });
+});
+
+describe("loadMaxPromptTokens (Requirement 18.2, 18.3)", () => {
+  it("defaults to 4500", () => {
+    expect(DEFAULT_MAX_PROMPT_TOKENS).toBe(4500);
+    expect(loadMaxPromptTokens({}, none)).toBe(4500);
+    expect(loadMaxPromptTokens({ LLM_MAX_PROMPT_TOKENS: "  " }, none)).toBe(4500);
+  });
+
+  it("reads the environment and lets it win over .env", () => {
+    expect(loadMaxPromptTokens({ LLM_MAX_PROMPT_TOKENS: "3000" }, none)).toBe(3000);
+    expect(loadMaxPromptTokens({}, () => "LLM_MAX_PROMPT_TOKENS=2000\n")).toBe(2000);
+    expect(loadMaxPromptTokens({ LLM_MAX_PROMPT_TOKENS: "3000" }, () => "LLM_MAX_PROMPT_TOKENS=2000")).toBe(3000);
+  });
+
+  it.each(["abc", "0", "-3", "1.5", "1e3"])("rejects %j and names the variable", (value) => {
+    expect(() => loadMaxPromptTokens({ LLM_MAX_PROMPT_TOKENS: value }, none)).toThrow(/LLM_MAX_PROMPT_TOKENS/);
+  });
+
+  it("does not change LlmConfig or let .env set other names", () => {
+    const cfg = loadLlmConfig({ LLM_API_KEY: SECRET }, () => "LLM_MAX_PROMPT_TOKENS=2000\nOTHER=1\n");
+    expect(Object.keys(cfg).sort()).toEqual(["apiKey", "baseUrl", "model"]);
+  });
+});
+
+describe("loadMaxCompletionTokens", () => {
+  it("defaults to 1500", () => {
+    expect(DEFAULT_MAX_COMPLETION_TOKENS).toBe(1500);
+    expect(loadMaxCompletionTokens({}, none)).toBe(1500);
+  });
+
+  it("reads the environment, with .env as fallback", () => {
+    expect(loadMaxCompletionTokens({ LLM_MAX_COMPLETION_TOKENS: "800" }, none)).toBe(800);
+    expect(loadMaxCompletionTokens({}, () => "LLM_MAX_COMPLETION_TOKENS=900")).toBe(900);
+    expect(loadMaxCompletionTokens({ LLM_MAX_COMPLETION_TOKENS: "800" }, () => "LLM_MAX_COMPLETION_TOKENS=900")).toBe(800);
+  });
+
+  it.each(["abc", "0", "-3", "1.5"])("rejects %j and names the variable", (value) => {
+    expect(() => loadMaxCompletionTokens({ LLM_MAX_COMPLETION_TOKENS: value }, none)).toThrow(/LLM_MAX_COMPLETION_TOKENS/);
   });
 });

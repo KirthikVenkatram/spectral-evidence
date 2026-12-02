@@ -53,7 +53,12 @@ Out of scope: the UI, any hosted backend, any change to `packages/schema`, `pack
 - **Evidence_Delimiter**: A start marker and an end marker that enclose the Evidence_Block and that do not occur in the content of any Evidence_Item of the Bundle.
 - **Log_Item**: An Evidence_Item of kind `previous_logs` or `current_logs`.
 - **Level_Cap**: For one Claim, the lowest of the per-ID levels over every evidence ID the Claim cites (weakest link). The per-ID level of an evidence ID is the highest Level among the Classifier_Claims that cite that ID, or `hypothesis` when no Classifier_Claim cites it.
-- **Provenance**: The record `{ model, providerHost, timestamp, attempts, levelCapChanged }` returned with every Answer.
+- **Provenance**: The record `{ model, providerHost, timestamp, attempts, levelCapChanged, promptTrimmed, trimmedEvidenceIds }` returned with every Answer. `promptTrimmed` and `trimmedEvidenceIds` are defined in Requirement 18.
+- **Prompt_Budget**: The maximum estimated number of prompt tokens for one Attempt. Default 4500.
+- **Token_Estimate**: The number of characters of all Prompt message contents divided by 3, rounded up.
+- **Completion_Limit**: The `max_tokens` value sent with every Provider request. Default 1500.
+- **Cited_Item**: An Evidence_Item whose ID is cited by at least one Classifier_Claim.
+- **Stub**: The one-line replacement content `content omitted for size; id and kind kept`.
 - **Investigation_Result**: The object `{ answer, provenance }` returned by `investigate`.
 - **Attempt**: One Prompt sent to the Provider that produces Model_Output. The first Attempt is attempt 1. The retry is attempt 2.
 - **Rate_Limit_Response**: A Provider response with HTTP status 429.
@@ -178,6 +183,7 @@ Out of scope: the UI, any hosted backend, any change to `packages/schema`, `pack
 
 1. THE Investigator SHALL apply a redaction pass to all Evidence_Item text before that text is placed in a Prompt.
 2. THE Investigator SHALL NOT send any text to the Provider that has not passed the redaction pass.
+2a. THE Investigator SHALL pass the failure messages of an Attempt through the redaction pass before they are placed in the Prompt of Attempt 2 or stored in `failureReasons`, because they can contain text taken from the model's own output.
 3. WHEN the redaction pass changes the text of an Evidence_Item, THE Investigator SHALL write a warning to standard error that states the number of changed items and SHALL NOT include the original or redacted values.
 
 ### Requirement 9: Answer validation
@@ -275,7 +281,7 @@ Out of scope: the UI, any hosted backend, any change to `packages/schema`, `pack
 9. THE Investigator SHALL write each file to a temporary name in the output directory and rename it to the final name, so that an interrupted run leaves no partial file under a final name.
 10. THE Investigator SHALL write the Answer_Index as `index.json` in the output directory with one entry per Precomputed_Answer present after the run, including skipped ones, each with `file`, `bundleId`, `question`, `removedEvidenceId`, `verdict` and `silent`, sorted by `file` in ascending code-unit order.
 11. THE Investigator SHALL write the Answer_Index without timestamps, so that two runs over the same set of files produce byte-identical `index.json` content.
-12. THE Investigator SHALL wait so that at least a minimum interval passes between the starts of any two Provider requests during `precompute`, with a default of 3000 milliseconds, overridable with the option `--min-interval-ms <n>`.
+12. THE Investigator SHALL wait so that at least a minimum interval passes between the starts of any two Provider requests during `precompute`, with a default of 45000 milliseconds (sized for the Groq free tier token-per-minute limit), overridable with the option `--min-interval-ms <n>`.
 13. THE Investigator SHALL write a Silent_Answer as a Precomputed_Answer in the same way as any other answer, and SHALL report the count of silent answers in the run summary.
 14. IF an existing Precomputed_Answer file cannot be read as a Precomputed_Answer, THEN THE Investigator SHALL leave the file unchanged, report its name in the run summary, and exit with a non-zero code after processing the remaining answers.
 15. IF a provider error occurs for one answer, THEN THE Investigator SHALL stop after writing the Answer_Index for the files present, print the error to standard error, and exit with a non-zero code, so that a later run resumes from the missing files.
@@ -326,3 +332,63 @@ Out of scope: the UI, any hosted backend, any change to `packages/schema`, `pack
 11. THE Investigator SHALL include an Evidence Challenge test that runs `investigate` on a Fixture_Bundle and on the result of `withoutEvidence` for an evidence ID cited by a Classifier_Claim, with a Mock_Provider that asserts the same claim as `confirmed` in both runs, and shows that the Level_Cap lowers or removes that Claim in the second run, or that the Answer is a Silent_Answer.
 12. WHERE the environment variable `SPECTRAL_LLM_E2E` equals `1`, THE Investigator SHALL run a live test that calls the real Provider configured by Llm_Config with one Fixture_Bundle and one question, and asserts that the result passes the `Investigation_Result` schema, the Citation_Validator and the Level_Cap rule, without asserting model wording.
 13. WHILE `SPECTRAL_LLM_E2E` is not equal to `1`, THE Investigator SHALL skip the live test.
+
+### Requirement 18: Prompt token budget
+
+**User Story:** As a user on a free tier with a tokens-per-minute limit, I want the prompt kept under a token budget, so that a large bundle does not fail with HTTP 413 and the trimming is never hidden.
+
+A precompute run against Groq's free tier failed with HTTP 413 (limit 8000 tokens per minute, request 8324 tokens). This requirement bounds the request size. Assumptions, please confirm at review:
+
+- **Estimate.** Token_Estimate is a character count divided by 3, not a tokenizer. It is deliberately simple and conservative: a live Groq request counted 8166 tokens against an estimate of 4500 under the earlier divide-by-4 rule with no completion limit.
+- **Scope of the Prompt.** The estimate covers all message contents of the Prompt of one Attempt, including the system message and, on Attempt 2, the failure messages.
+- **Still over budget.** If every permitted reduction has been applied and the Prompt is still over budget, the Investigator sends it anyway and writes a stderr warning with the numbers only. It does not fail locally, because the estimate is approximate.
+- **Existing log limit.** The fixed Log_Item limit of Requirement 7.7 (100 lines, 8000 characters) is the baseline and is not counted as trimming. Only reductions made for the budget count.
+
+#### Acceptance Criteria
+
+1. THE Investigator SHALL compute the Token_Estimate of every Prompt before sending it.
+2. THE Investigator SHALL use a Prompt_Budget of 4500 by default.
+3. WHERE the environment variable `LLM_MAX_PROMPT_TOKENS` is set to a positive integer, THE Investigator SHALL use it as the Prompt_Budget. It may be set in `.env` like the Llm_Config names. IF it is set to anything else, THEN THE Investigator SHALL fail with an error that names `LLM_MAX_PROMPT_TOKENS` as invalid, before any Provider request is sent.
+4. WHERE the option `--max-prompt-tokens <n>` is given to `investigate` or `precompute` with a positive integer, THE Investigator SHALL use it as the Prompt_Budget, taking precedence over `LLM_MAX_PROMPT_TOKENS`. IF the value is not a positive integer, THEN THE Investigator SHALL print a usage message to standard error and exit with a non-zero code before any Provider request is sent.
+5. WHEN the Token_Estimate is at most the Prompt_Budget, THE Investigator SHALL send the Prompt unchanged.
+6. WHEN the Token_Estimate is above the Prompt_Budget, THE Investigator SHALL reduce the Prompt in this order and SHALL stop as soon as the Token_Estimate is at most the Prompt_Budget:
+   1. Cut Log_Item tails to progressively fewer lines and characters than Requirement 7.7 allows. Each step SHALL keep the last lines of the log and SHALL keep the omitted marker.
+   2. Replace the content of Evidence_Items that are not Cited_Items with the Stub, largest content first, ties broken by ascending evidence ID. The `id` and `kind` of the item SHALL stay in the Prompt.
+7. THE Investigator SHALL NOT replace or shorten the content of a Cited_Item in step 6.2. Step 6.1 applies to Log_Items in general.
+8. THE Investigator SHALL reduce the Prompt only in the rendered text. It SHALL validate quotes against the full, untrimmed Bundle, as in Requirement 7.9. The Classifier_Claims, the verdict, `cannotEstablish` and `missingEvidence` SHALL NOT be reduced.
+9. THE Provenance SHALL contain `promptTrimmed`, which is `true` when a reduction under criterion 6 changed what the model saw of at least one evidence item in the last Attempt sent, and `false` otherwise.
+10. THE Provenance SHALL contain `trimmedEvidenceIds`, the sorted list of evidence IDs whose rendered content differs from the Requirement 7.7 baseline in the last Attempt sent. It SHALL be empty when `promptTrimmed` is `false`.
+11. THE Provenance schema SHALL accept earlier files that lack the two fields, reading them as `promptTrimmed` `false` and `trimmedEvidenceIds` empty, so that existing Precomputed_Answer files stay readable and are not regenerated.
+12. WHEN any Evidence_Item content was replaced by the Stub, THE Investigator SHALL tell the model in the system message that such items exist and that it must not quote them.
+13. IF the Provider returns HTTP 413, THEN THE Provider_Client SHALL raise a provider error carrying status 413 without retrying, and `investigate` SHALL reject without sending another request. The error message SHALL suggest lowering `--max-prompt-tokens` or `LLM_MAX_PROMPT_TOKENS`.
+14. IF the Prompt is still over the Prompt_Budget after every reduction, THEN THE Investigator SHALL send it and SHALL write a warning to standard error that states the estimate and the budget and contains no evidence text.
+15. FOR ALL Bundles and budgets, the reduced Prompt SHALL contain the content of every Cited_Item that is not a Log_Item, byte for byte, and SHALL contain every evidence ID of the Bundle.
+
+### Requirement 19: Failure reasons and challenge prompt
+
+**User Story:** As a reviewer, I want to see why an answer went silent, and I want the model told plainly what an Evidence Challenge removed, so that silence is explainable and avoidable mistakes are not repeated.
+
+Assumptions, please confirm at review:
+
+- **Removed ID source.** `withoutEvidence` records only the removed item's kind in `missingEvidence`, not its ID. `investigate` therefore takes the ID through a new option `removedEvidenceId`, which `precompute` sets for every Variant_Answer. Without the option (for example the `investigate` command on a reduced bundle file), the prompt states the removed kind and the verdict, and omits the ID.
+- **Detecting a challenged bundle.** A Bundle is treated as challenged when `removedEvidenceId` is given or `missingEvidence` has an entry with the reason `removed in Evidence Challenge`.
+
+#### Acceptance Criteria
+
+1. THE Provenance SHALL contain `failureReasons`, a list of strings. It SHALL default to an empty list so earlier files stay readable.
+2. WHEN THE Investigator returns a Silent_Answer, `failureReasons` SHALL hold the failure messages of Attempt 1 followed by those of Attempt 2, each prefixed with `attempt 1: ` or `attempt 2: `.
+3. WHEN an Answer is not silent, `failureReasons` SHALL be empty, including after a successful Attempt 2.
+4. THE Investigator SHALL pass every failure reason through the redaction pass of Requirement 8 before storing it.
+5. WHEN the Bundle is challenged, THE Prompt SHALL contain a section that states that the evidence item was removed, names its ID when known and its kind, states that it must not be cited, and states the exact verdict the Answer must use. The verdict SHALL be the Findings `verdict`, and the section SHALL state that a silent Answer uses `SILENT`.
+6. WHEN the Bundle is not challenged, THE Prompt SHALL NOT contain that section.
+
+### Requirement 20: Completion limit in the budget
+
+**User Story:** As a user on a free tier, I want every request to cap the completion size and to count it against the budget, so that prompt plus reply stays under the provider's tokens-per-minute limit.
+
+#### Acceptance Criteria
+
+1. THE Provider_Client SHALL send `max_tokens` on every request, equal to the Completion_Limit.
+2. THE Investigator SHALL use a Completion_Limit of 1500 by default, overridable with `LLM_MAX_COMPLETION_TOKENS` (environment or `.env`) or the option `maxCompletionTokens`. IF the environment value is not a positive integer, THEN THE Investigator SHALL fail with an error that names `LLM_MAX_COMPLETION_TOKENS` as invalid, before any Provider request is sent.
+3. THE Investigator SHALL treat a Prompt as within budget only when its Token_Estimate plus the Completion_Limit is at most the Prompt_Budget, and SHALL apply the reductions of Requirement 18.6 until that holds.
+4. IF the Prompt is still over after every reduction, THE warning of Requirement 18.14 SHALL state the prompt estimate, the Completion_Limit and the budget.

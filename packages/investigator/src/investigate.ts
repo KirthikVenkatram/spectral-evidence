@@ -1,11 +1,12 @@
 import { classify } from "@spectral/classifier";
 import type { Answer, EvidenceBundle } from "@spectral/schema";
 import { normalizeCannotEstablish } from "./cannotEstablish.js";
-import { loadLlmConfig, readDotEnv } from "./config.js";
+import { loadLlmConfig, loadMaxCompletionTokens, loadMaxPromptTokens, readDotEnv } from "./config.js";
+import { redact } from "@spectral/collector";
 import { applyLevelCap } from "./levelCap.js";
 import { parseModelOutput } from "./parser.js";
-import { buildPrompt } from "./prompt.js";
-import type { InvestigationResult, Provenance } from "./provenance.js";
+import { fitPromptToBudget, type FittedPrompt } from "./promptBudget.js";
+import type { InvestigationResult, Provenance } from "@spectral/schema";
 import { createProviderClient, type ChatMessage } from "./providerClient.js";
 import { redactEvidence } from "./redact.js";
 import { validateAttempt } from "./validate.js";
@@ -18,6 +19,12 @@ export interface InvestigateOptions {
   env?: NodeJS.ProcessEnv;
   /** Defaults to readDotEnv, which opens only ./.env. */
   readEnvFile?: () => string | undefined;
+  /** Prompt token budget. Overrides LLM_MAX_PROMPT_TOKENS. Default 4500. */
+  maxPromptTokens?: number;
+  /** `max_tokens` sent on every request, counted against the prompt budget. Overrides LLM_MAX_COMPLETION_TOKENS. Default 1500. */
+  maxCompletionTokens?: number;
+  /** ID of the evidence item removed from `bundle` by withoutEvidence. Named in the prompt. */
+  removedEvidenceId?: string;
 }
 
 const SILENT_NOTICE = "The answer could not be validated against the evidence after one retry.";
@@ -35,7 +42,17 @@ export async function investigate(
     throw new Error("question must not be blank");
   }
 
-  const config = loadLlmConfig(options.env ?? process.env, options.readEnvFile ?? readDotEnv);
+  const env = options.env ?? process.env;
+  const readEnvFile = options.readEnvFile ?? readDotEnv;
+  const config = loadLlmConfig(env, readEnvFile);
+  const maxPromptTokens = options.maxPromptTokens ?? loadMaxPromptTokens(env, readEnvFile);
+  if (!Number.isSafeInteger(maxPromptTokens) || maxPromptTokens <= 0) {
+    throw new Error("maxPromptTokens is invalid: expected a positive integer");
+  }
+  const maxCompletionTokens = options.maxCompletionTokens ?? loadMaxCompletionTokens(env, readEnvFile);
+  if (!Number.isSafeInteger(maxCompletionTokens) || maxCompletionTokens <= 0) {
+    throw new Error("maxCompletionTokens is invalid: expected a positive integer");
+  }
 
   // Redact first, then classify the redacted bundle so classifier quotes can never
   // carry an unredacted secret into the prompt. The same bundle is used to validate.
@@ -49,40 +66,71 @@ export async function investigate(
     fetch: options.fetch ?? globalThis.fetch,
     sleep: options.sleep ?? defaultSleep,
     config,
+    maxCompletionTokens,
   });
+
+  // Trimming applies to the rendered prompt only. Quotes are validated against `redacted` in full.
+  let lastFit: FittedPrompt | undefined;
+  const fit = (retry?: { previousMessages: ChatMessage[]; failureMessages: string[] }): ChatMessage[] => {
+    const fitted = fitPromptToBudget(
+      {
+        bundle: redacted,
+        findings,
+        question,
+        ...(retry ? { retry } : {}),
+        ...(options.removedEvidenceId !== undefined ? { removedEvidenceId: options.removedEvidenceId } : {}),
+      },
+      maxPromptTokens,
+      maxCompletionTokens,
+    );
+    if (fitted.overBudget) {
+      process.stderr.write(
+        `Prompt estimated at ${fitted.estimatedTokens} tokens plus ${maxCompletionTokens} completion tokens exceeds the budget of ${maxPromptTokens} after trimming.\n`,
+      );
+    }
+    lastFit = fitted;
+    return fitted.messages;
+  };
 
   async function attempt(messages: ChatMessage[]): Promise<AttemptOutcome> {
     const raw = await client.send(messages);
     const parsed = parseModelOutput(raw);
-    if (!parsed.ok) return { ok: false, messages: parsed.messages };
-    return validateAttempt({ parsed: parsed.answer, bundle: redacted, findings, question });
+    const outcome: AttemptOutcome = parsed.ok
+      ? validateAttempt({ parsed: parsed.answer, bundle: redacted, findings, question })
+      : { ok: false, messages: parsed.messages };
+    // Failure messages quote the model's own output. They feed the retry prompt and the
+    // provenance, so redact them once here before either use.
+    return outcome.ok ? outcome : { ok: false, messages: outcome.messages.map((m) => redact(m).text) };
   }
 
   const clock = options.clock ?? (() => new Date());
-  const finish = (answer: Answer, attempts: 1 | 2, levelCapChanged: boolean): InvestigationResult => {
+  const finish = (
+    answer: Answer,
+    attempts: 1 | 2,
+    levelCapChanged: boolean,
+    failureReasons: string[] = [],
+  ): InvestigationResult => {
     const provenance: Provenance = {
       model: config.model,
       providerHost: new URL(config.baseUrl).host,
       timestamp: clock().toISOString(),
       attempts,
       levelCapChanged,
+      promptTrimmed: (lastFit?.trimmedEvidenceIds.length ?? 0) > 0,
+      trimmedEvidenceIds: lastFit?.trimmedEvidenceIds ?? [],
+      failureReasons,
     };
     return { answer, provenance };
   };
 
-  const first = buildPrompt({ bundle: redacted, findings, question });
+  const first = fit();
   const outcome1 = await attempt(first);
   if (outcome1.ok) {
     const capped = applyLevelCap(outcome1.answer, findings.claims);
     return finish(capped.answer, 1, capped.changed);
   }
 
-  const second = buildPrompt({
-    bundle: redacted,
-    findings,
-    question,
-    retry: { previousMessages: first, failureMessages: outcome1.messages },
-  });
+  const second = fit({ previousMessages: first, failureMessages: outcome1.messages });
   const outcome2 = await attempt(second);
   if (outcome2.ok) {
     const capped = applyLevelCap(outcome2.answer, findings.claims);
@@ -96,5 +144,9 @@ export async function investigate(
     cannotEstablish: [SILENT_NOTICE, ...normalizeCannotEstablish(findings.cannotEstablish)],
     silent: true,
   };
-  return finish(silent, 2, false);
+  const reasons = [
+    ...outcome1.messages.map((m) => `attempt 1: ${m}`),
+    ...outcome2.messages.map((m) => `attempt 2: ${m}`),
+  ].map((m) => redact(m).text);
+  return finish(silent, 2, false, reasons);
 }

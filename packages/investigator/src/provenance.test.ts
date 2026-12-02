@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { InvestigationResult, Provenance } from "./provenance.js";
+import { InvestigationResult, Provenance } from "@spectral/schema";
 
 const validProvenance = {
   model: "openai/gpt-oss-120b",
@@ -120,5 +120,21 @@ describe("InvestigationResult", () => {
     expect(
       InvestigationResult.safeParse({ answer: validAnswer, provenance: validProvenance, extra: 1 }).success,
     ).toBe(false);
+  });
+});
+
+describe("Provenance prompt trimming fields (Requirement 18.9 to 18.11)", () => {
+  it("reads an older provenance without the fields as untrimmed", () => {
+    const parsed = Provenance.parse(validProvenance);
+    expect(parsed.promptTrimmed).toBe(false);
+    expect(parsed.trimmedEvidenceIds).toEqual([]);
+  });
+
+  it("accepts trimmed IDs and rejects a malformed ID", () => {
+    expect(
+      Provenance.safeParse({ ...validProvenance, promptTrimmed: true, trimmedEvidenceIds: ["E003", "E010"] }).success,
+    ).toBe(true);
+    expect(Provenance.safeParse({ ...validProvenance, trimmedEvidenceIds: ["nope"] }).success).toBe(false);
+    expect(Provenance.safeParse({ ...validProvenance, promptTrimmed: "yes" }).success).toBe(false);
   });
 });

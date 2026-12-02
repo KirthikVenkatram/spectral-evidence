@@ -12,12 +12,18 @@ export const DEFAULT_BASE_URL = "https://api.groq.com/openai/v1";
 export const DEFAULT_MODEL = "openai/gpt-oss-120b";
 
 const LLM_CONFIG_NAMES = ["LLM_BASE_URL", "LLM_MODEL", "LLM_API_KEY"] as const;
-type LlmConfigName = (typeof LLM_CONFIG_NAMES)[number];
+export const MAX_PROMPT_TOKENS_NAME = "LLM_MAX_PROMPT_TOKENS";
+export const DEFAULT_MAX_PROMPT_TOKENS = 4500;
+/** The only names ever kept from `.env`. */
+export const MAX_COMPLETION_TOKENS_NAME = "LLM_MAX_COMPLETION_TOKENS";
+export const DEFAULT_MAX_COMPLETION_TOKENS = 1500;
+const ENV_NAMES = [...LLM_CONFIG_NAMES, MAX_PROMPT_TOKENS_NAME, MAX_COMPLETION_TOKENS_NAME] as const;
+type LlmConfigName = (typeof ENV_NAMES)[number];
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 function isLlmConfigName(name: string): name is LlmConfigName {
-  return (LLM_CONFIG_NAMES as readonly string[]).includes(name);
+  return (ENV_NAMES as readonly string[]).includes(name);
 }
 
 /**
@@ -79,6 +85,49 @@ export function loadLlmConfig(
   }
 
   return { baseUrl: baseUrlText.replace(/\/+$/, ""), model, apiKey };
+}
+
+/** Parses a prompt token budget. Returns undefined unless the text is a positive integer. */
+export function parsePromptTokens(text: string): number | undefined {
+  const t = text.trim();
+  if (!/^\d+$/.test(t)) return undefined;
+  const n = Number(t);
+  return Number.isSafeInteger(n) && n > 0 ? n : undefined;
+}
+
+/**
+ * Resolves the prompt token budget from `LLM_MAX_PROMPT_TOKENS` (process env wins over `.env`).
+ * Unset or empty gives the default. Any other non-positive-integer value throws.
+ */
+export function loadMaxPromptTokens(
+  env: NodeJS.ProcessEnv,
+  readEnvFile: () => string | undefined,
+): number {
+  return loadPositiveInt(MAX_PROMPT_TOKENS_NAME, DEFAULT_MAX_PROMPT_TOKENS, env, readEnvFile);
+}
+
+/** Resolves the completion token limit (`max_tokens`) from `LLM_MAX_COMPLETION_TOKENS`. Default 1500. */
+export function loadMaxCompletionTokens(
+  env: NodeJS.ProcessEnv,
+  readEnvFile: () => string | undefined,
+): number {
+  return loadPositiveInt(MAX_COMPLETION_TOKENS_NAME, DEFAULT_MAX_COMPLETION_TOKENS, env, readEnvFile);
+}
+
+function loadPositiveInt(
+  name: typeof MAX_PROMPT_TOKENS_NAME | typeof MAX_COMPLETION_TOKENS_NAME,
+  fallback: number,
+  env: NodeJS.ProcessEnv,
+  readEnvFile: () => string | undefined,
+): number {
+  const fromFile = parseEnvText(readEnvFile() ?? "")[name];
+  const raw = (env[name] ?? fromFile ?? "").trim();
+  if (raw === "") return fallback;
+  const n = parsePromptTokens(raw);
+  if (n === undefined) {
+    throw new Error(`${name} is invalid: expected a positive integer`);
+  }
+  return n;
 }
 
 /**

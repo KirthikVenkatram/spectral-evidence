@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { QuestionsManifest } from "./cli/manifest.js";
 import { investigate } from "./investigate.js";
 import { computeLevelCap } from "./levelCap.js";
-import { InvestigationResult } from "./provenance.js";
+import { InvestigationResult } from "@spectral/schema";
 import { redactEvidence } from "./redact.js";
 
 // Live end-to-end test against the real provider from Llm_Config.
