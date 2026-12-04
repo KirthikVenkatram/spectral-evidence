@@ -1,7 +1,18 @@
+import { fitFontSize } from "../domain/dialFont.js";
 import { classifySafely } from "../domain/liveVerdict.js";
 import { verdictLabel } from "../domain/verdictLabel.js";
 import type { EvidenceBundle } from "@spectral/schema";
 import "./VerdictTile.css";
+
+/** The tile is 300px wide with 22px side padding, so the word has 256px. */
+export const TILE_WORD_USABLE_PX = 256;
+export const TILE_WORD_MAX_PX = 50;
+export const TILE_WORD_MIN_PX = 14;
+
+/** Font size in px so any verdict word fits the tile on one line (reuses the dial's fit rule). */
+export function tileWordSize(word: string): number {
+  return fitFontSize(word, TILE_WORD_USABLE_PX, TILE_WORD_MAX_PX, TILE_WORD_MIN_PX);
+}
 
 export interface VerdictTileProps {
   /** The Working_Bundle. The tile always shows the classifier verdict for it. */
@@ -18,7 +29,12 @@ export function VerdictTile({ bundle }: VerdictTileProps) {
   return (
     <section className="verdict-tile" aria-label="Rules verdict" data-testid="verdict-tile">
       <span className="verdict-tile__label">Rules verdict</span>
-      <span className="verdict-tile__word">{findings.verdict}</span>
+      <span
+        className="verdict-tile__word"
+        style={{ fontSize: `${tileWordSize(findings.verdict)}px`, whiteSpace: "nowrap" }}
+      >
+        {findings.verdict}
+      </span>
       <span className="verdict-tile__line">{line}</span>
     </section>
   );

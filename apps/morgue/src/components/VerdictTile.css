@@ -28,7 +28,7 @@
   letter-spacing: 0.06em;
   color: var(--ember);
   text-shadow: 0 0 24px rgb(255 106 77 / 35%);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .verdict-tile__line {
   font-family: var(--font-mono);
