@@ -129,6 +129,8 @@
   font-size: 13px;
   line-height: 1.5;
   overflow-wrap: anywhere;
+  /* One command per line. */
+  white-space: pre-wrap;
   user-select: all;
   color: var(--ink);
   background-color: var(--paper);
@@ -138,6 +140,12 @@
 .local-cmd__copy {
   min-width: 44px;
   padding: 0 20px;
+}
+
+.local-step__body .local-cmd__note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .local-step__body .local-cmd__result {

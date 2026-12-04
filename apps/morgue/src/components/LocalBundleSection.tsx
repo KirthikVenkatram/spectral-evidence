@@ -5,7 +5,14 @@ import { useLocalStore } from "../data/LocalStore.js";
 import { formatRoute } from "../domain/route.js";
 import "./LocalBundleSection.css";
 
-export const COLLECT_COMMAND = "spectral collect --context <ctx> --namespace <ns> --pod <pod>";
+/** The commands a visitor runs from a fresh clone, one per line. Copy copies all of them. */
+export const COLLECT_LINES = [
+  "git clone https://github.com/KirthikVenkatram/spectral-evidence && cd spectral-evidence",
+  "pnpm install && pnpm -r build",
+  "node packages/collector/dist/bin.js collect --context <ctx> --namespace <ns> --pod <pod>",
+] as const;
+export const COLLECT_COMMAND = COLLECT_LINES.join("\n");
+export const COLLECT_NOTE = "Needs Node 22 and pnpm (corepack enable). Read-only: uses your current kubeconfig.";
 export const COPY_FAILED_TEXT = "select and copy";
 export const PRIVACY_TEXT = "Read-only. Secrets redacted at capture. Your bundle never leaves this browser.";
 
@@ -115,7 +122,7 @@ export const LocalBundleSection = forwardRef<HTMLElement, LocalBundleSectionProp
           <p className="local-drop__title" aria-hidden="true">
             {over ? "Release to open" : "Drop a bundle here"}
           </p>
-          <p className="local-drop__hint">A .json file written by spectral collect, up to 5 MB.</p>
+          <p className="local-drop__hint">A .json file written by the collector, up to 5 MB.</p>
           <button type="button" className="btn btn--primary local-drop__button" onClick={() => inputRef.current?.click()}>
             Choose file
           </button>
@@ -144,11 +151,14 @@ export const LocalBundleSection = forwardRef<HTMLElement, LocalBundleSectionProp
             <div className="local-step__body">
               <p>run this on your cluster</p>
               <div className="local-cmd">
-                <code className="local-cmd__text">{COLLECT_COMMAND}</code>
+                <code className="local-cmd__text" data-testid="collect-command">
+                  {COLLECT_COMMAND}
+                </code>
                 <button type="button" className="btn btn--ghost local-cmd__copy" onClick={() => void copyCommand()}>
                   Copy
                 </button>
               </div>
+              <p className="local-cmd__note">{COLLECT_NOTE}</p>
               <p role="status" aria-live="polite" className="local-cmd__result">
                 {copy}
               </p>

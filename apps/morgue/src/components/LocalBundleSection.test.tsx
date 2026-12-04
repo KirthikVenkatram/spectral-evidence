@@ -5,7 +5,13 @@ import { LocalStoreProvider } from "../data/LocalStore.js";
 import { MESSAGES } from "../data/localBundle.js";
 import { bundleByPod } from "../testing/fixtures.js";
 import { HomeHeader } from "./HomeHeader.js";
-import { COLLECT_COMMAND, COPY_FAILED_TEXT, LocalBundleSection, PRIVACY_TEXT } from "./LocalBundleSection.js";
+import {
+  COLLECT_COMMAND,
+  COLLECT_NOTE,
+  COPY_FAILED_TEXT,
+  LocalBundleSection,
+  PRIVACY_TEXT,
+} from "./LocalBundleSection.js";
 
 afterEach(() => {
   cleanup();
@@ -36,7 +42,12 @@ describe("LocalBundleSection content", () => {
     expect(steps[0]).toHaveTextContent("run this on your cluster");
     expect(steps[1]).toHaveTextContent("drop the JSON here");
     expect(steps[2]).toHaveTextContent("burn evidence and watch the verdict move");
-    expect(screen.getByText(COLLECT_COMMAND).tagName).toBe("CODE");
+    const command = screen.getByTestId("collect-command");
+    expect(command.tagName).toBe("CODE");
+    expect(command.textContent).toBe(COLLECT_COMMAND);
+    expect(screen.getByText(COLLECT_NOTE)).toBeInTheDocument();
+    expect(screen.getByText("A .json file written by the collector, up to 5 MB.")).toBeInTheDocument();
+    expect(screen.queryByText(/spectral collect/)).toBeNull();
     expect(screen.getByText(PRIVACY_TEXT)).toBeInTheDocument();
   });
 
@@ -45,6 +56,17 @@ describe("LocalBundleSection content", () => {
     const input = screen.getByTestId("local-file-input");
     expect(input).toHaveAttribute("type", "file");
     expect(input).toHaveAttribute("accept", ".json");
+  });
+});
+
+describe("collect command", () => {
+  it("is three lines that work from a fresh clone", () => {
+    expect(COLLECT_COMMAND.split("\n")).toEqual([
+      "git clone https://github.com/KirthikVenkatram/spectral-evidence && cd spectral-evidence",
+      "pnpm install && pnpm -r build",
+      "node packages/collector/dist/bin.js collect --context <ctx> --namespace <ns> --pod <pod>",
+    ]);
+    expect(COLLECT_NOTE).toBe("Needs Node 22 and pnpm (corepack enable). Read-only: uses your current kubeconfig.");
   });
 });
 
