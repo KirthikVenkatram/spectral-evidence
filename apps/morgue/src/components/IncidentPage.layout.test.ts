@@ -80,3 +80,16 @@ describe("incident page column layout (Req 7.1, 7.4, 7.6)", () => {
     expect(board).not.toMatch(declaration);
   });
 });
+
+describe("seance layout from 1100px", () => {
+  it("puts the verdict tile (300px) and the timeline in one row", () => {
+    expect(rule(desktop, ".incident .incident-title")).toMatch(/grid-template-columns:\s*300px minmax\(0, 1fr\);/);
+    expect(rule(desktop, ".incident .incident-title__main")).toMatch(/grid-column:\s*1 \/ -1;/);
+  });
+  it("sets the evidence heading like the answer heading, with the caption on the right and tabs below", () => {
+    expect(rule(desktop, ".incident .evidence-board__head")).toMatch(/flex-direction:\s*column;/);
+    expect(rule(desktop, ".incident .evidence-board__titles")).toMatch(/justify-content:\s*space-between;/);
+    expect(rule(desktop, ".incident .evidence-board-title")).toMatch(/font-size:\s*32px;/);
+    expect(rule(desktop, ".incident .evidence-board__sub")).toMatch(/font-style:\s*italic;[\s\S]*text-align:\s*right;/);
+  });
+});

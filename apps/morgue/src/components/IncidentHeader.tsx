@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { EvidenceBundle } from "@spectral/schema";
 import { caseStats } from "../domain/caseStats.js";
 import { incidentTime } from "../domain/incidentTime.js";
@@ -17,12 +18,14 @@ export interface IncidentHeaderProps {
   caseNumber: number;
   burnedCount: number;
   onRestoreAll: () => void;
+  /** The timeline strip. It sits beside the verdict tile from 1100px and below it on narrow screens. */
+  timeline?: ReactNode;
 }
 
 const HOME = formatRoute({ kind: "home" });
 
 /** Breadcrumb bar, eyebrow, title, chips and verdict tile (Req 3). */
-export function IncidentHeader({ bundle, working, caseNumber, burnedCount, onRestoreAll }: IncidentHeaderProps) {
+export function IncidentHeader({ bundle, working, caseNumber, burnedCount, onRestoreAll, timeline }: IncidentHeaderProps) {
   const local = useLocalMode();
   const time = incidentTime(bundle);
   const stats = caseStats(working);
@@ -95,6 +98,7 @@ export function IncidentHeader({ bundle, working, caseNumber, burnedCount, onRes
           </ul>
         </div>
         <VerdictTile bundle={working} />
+        {timeline ? <div className="incident-title__timeline">{timeline}</div> : null}
       </section>
 
       <dl className="visually-hidden">

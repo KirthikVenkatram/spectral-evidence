@@ -144,8 +144,8 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
         caseNumber={caseNumber}
         burnedCount={burnedIds.length}
         onRestoreAll={restoreAll}
+        timeline={<TimelineStrip events={timeline} presentEvidenceIds={presentIds} onActivate={focusCard} />}
       />
-      <TimelineStrip events={timeline} presentEvidenceIds={presentIds} onActivate={focusCard} />
 
       <div className="incident__columns" data-threads={threadsOn ? "on" : "off"}>
         <section className="dial-col panel" aria-label="Spirit dial">

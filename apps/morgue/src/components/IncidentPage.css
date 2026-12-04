@@ -152,6 +152,51 @@
     grid-column: 3;
     grid-row: 1;
   }
+
+  /* Verdict tile (300px) and timeline strip share one row; the strip takes the rest. */
+  .incident .incident-title {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 20px;
+  }
+  .incident .incident-title__main {
+    grid-column: 1 / -1;
+  }
+  .incident .incident-title__timeline {
+    display: flex;
+  }
+  .incident .incident-title__timeline > * {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Evidence header: heading and caption on one row, the filter tabs full width below. */
+  .incident .evidence-board__head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .incident .evidence-board__titles {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .incident .evidence-board-title {
+    font-family: var(--font-accent);
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+  .incident .evidence-board__sub {
+    margin: 0;
+    font-family: var(--font-accent);
+    font-size: 14px;
+    font-style: italic;
+    color: var(--muted);
+    text-align: right;
+  }
 }
 
 /*

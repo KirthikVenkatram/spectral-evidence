@@ -44,9 +44,9 @@ describe("mobile home page layout (Req 5.9, 5.10)", () => {
     expect(rule(mobile, ".home-footer")).not.toMatch(/100vw/);
   });
 
-  it("leaves the desktop Drawer grid and no-order rule untouched outside the query", () => {
+  it("lays the desktop drawers out as one row of 5 equal columns, and keeps the no-order rule", () => {
     const outside = css.replace(mobile, "");
-    expect(rule(outside, ".drawer-list")).toMatch(/grid-template-columns:\s*repeat\(auto-fill, minmax\(230px, 1fr\)\);/);
+    expect(rule(outside, ".drawer-list")).toMatch(/grid-template-columns:\s*repeat\(5, minmax\(0, 1fr\)\);/);
     expect(css).not.toMatch(/(^|[\s;{])order\s*:/);
   });
 });

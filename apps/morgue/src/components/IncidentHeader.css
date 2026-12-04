@@ -134,6 +134,11 @@
   gap: 20px;
 }
 
+/* Below 1100px the timeline wraps to its own full-width row under the title and tile. */
+.incident-title__timeline {
+  flex: 1 1 100%;
+  min-width: 0;
+}
 .incident-title__main {
   display: flex;
   flex-direction: column;
