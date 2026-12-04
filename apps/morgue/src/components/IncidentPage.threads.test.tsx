@@ -77,7 +77,7 @@ async function renderAnswered() {
 
 function stubMatchMedia(reduced: boolean) {
   window.matchMedia = ((query: string) => ({
-    matches: reduced && query.includes("prefers-reduced-motion"),
+    matches: query.includes("min-width") || (reduced && query.includes("prefers-reduced-motion")),
     media: query,
     addEventListener: () => {},
     removeEventListener: () => {},

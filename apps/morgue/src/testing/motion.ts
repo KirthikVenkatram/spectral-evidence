@@ -9,7 +9,8 @@ export function setReducedMotion(reduce: boolean): void {
     configurable: true,
     writable: true,
     value: (query: string) => ({
-      matches: reduce && query.includes("prefers-reduced-motion"),
+      // A desktop-wide viewport, so the Thread overlay renders.
+      matches: query.includes("min-width") || (reduce && query.includes("prefers-reduced-motion")),
       media: query,
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),

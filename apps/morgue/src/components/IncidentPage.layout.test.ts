@@ -29,9 +29,10 @@ describe("incident page column layout (Req 7.1, 7.4, 7.6)", () => {
     expect(rule(desktop, ".incident__columns > .answer-col")).toMatch(/grid-column:\s*3;[\s\S]*grid-row:\s*1;/);
   });
 
-  it("has no intermediate layout: the only media query is min-width 1100px", () => {
-    const queries = page.match(/@media[^{]*/g) ?? [];
-    expect(queries.map((q) => q.trim())).toEqual(["@media (min-width: 1100px)"]);
+  it("has no intermediate layout: the only width media query is min-width 1100px", () => {
+    const queries = (page.match(/@media[^{]*/g) ?? []).map((q) => q.trim());
+    const layout = queries.filter((q) => !/prefers-reduced-motion/.test(q));
+    expect(layout).toEqual(["@media (min-width: 1100px)"]);
   });
 
   it("lets every column shrink below its content (no horizontal scroll)", () => {

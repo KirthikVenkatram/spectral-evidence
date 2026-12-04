@@ -45,7 +45,25 @@
   stroke: var(--mint);
   stroke-width: 1.5;
   stroke-linecap: round;
+  stroke-linejoin: round;
   opacity: 0.8;
+  filter: drop-shadow(0 0 4px var(--mint));
+}
+
+/* End dots fade in 600ms after the 300ms path draw. Opacity only. */
+.thread-overlay__dot {
+  fill: var(--mint);
+  opacity: 1;
+  animation: thread-dot-in 200ms ease-out 900ms backwards;
+}
+
+/* @keyframes thread-dot-in lives in styles/motion.css. */
+
+@media (prefers-reduced-motion: reduce) {
+  .thread-overlay__dot {
+    animation: none;
+    opacity: 1;
+  }
 }
 
 .dial-col {

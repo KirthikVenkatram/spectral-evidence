@@ -126,6 +126,15 @@
     transform: translateY(0);
   }
 }
+
+@keyframes thread-dot-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 /*
  * Legacy keyframes, still used by component CSS that is not migrated yet
  * (OuijaBoard, IncidentHeader, EvidenceBoard, HomeScreen, Aurora).

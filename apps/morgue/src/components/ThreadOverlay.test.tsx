@@ -101,7 +101,7 @@ describe("ThreadOverlay", () => {
     render(<Scene />);
     const drawn = Array.from(paths()).map((p) => p.getAttribute("data-thread-for"));
     expect(drawn).toEqual(["E001", "E002"]);
-    for (const p of Array.from(paths())) expect(p.getAttribute("d")).toMatch(/^M [\d.-]+ [\d.-]+ C /);
+    for (const p of Array.from(paths())) expect(p.getAttribute("d")).toMatch(/^M [\d.-]+ [\d.-]+ L /);
   });
 
   it("draws the Bézier from the claim's left edge to the card's right edge", () => {
@@ -110,8 +110,7 @@ describe("ThreadOverlay", () => {
       { right: 300, top: 0, height: 80 } as DOMRect,
       { left: 0, top: 0 } as DOMRect,
     );
-    expect(d.startsWith("M 700 250 C ")).toBe(true);
-    expect(d.endsWith(", 300 40")).toBe(true);
+    expect(d).toBe("M 700 250 L 508 250 Q 500 250 500 242 L 500 48 Q 500 40 492 40 L 300 40");
   });
 
   it("draws nothing after the claim is deselected", () => {
@@ -162,6 +161,27 @@ describe("ThreadOverlay", () => {
     }
   });
 
+  it("draws aria-hidden end dots at each card end and the claim end", () => {
+    render(<Scene />);
+    const dots = Array.from(document.querySelectorAll<SVGCircleElement>("circle.thread-overlay__dot"));
+    expect(dots).toHaveLength(4);
+    for (const dot of dots) expect(dot.getAttribute("aria-hidden")).toBe("true");
+    const card = dots.find((d) => d.dataset.dotFor === "E001" && d.dataset.end === "card");
+    expect(card?.getAttribute("cx")).toBe("300");
+    expect(card?.getAttribute("cy")).toBe("40");
+    const claim = dots.find((d) => d.dataset.dotFor === "E001" && d.dataset.end === "claim");
+    expect(claim?.getAttribute("cx")).toBe("700");
+    expect(claim?.getAttribute("cy")).toBe("250");
+  });
+
+  it("fades dots in 900ms after start (opacity only) with a reduced-motion final state", () => {
+    const css = readCss();
+    expect(css).toMatch(/\.thread-overlay__dot\s*\{[^}]*animation:\s*thread-dot-in\s+200ms\s+ease-out\s+900ms/);
+    const motionCss = readFileSync(resolve(__dirname, "../styles/motion.css"), "utf8");
+    expect(motionCss).toMatch(/@keyframes thread-dot-in\s*\{\s*from\s*\{\s*opacity:\s*0;\s*\}\s*to\s*\{\s*opacity:\s*1;\s*\}\s*\}/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.thread-overlay__dot\s*\{[^}]*animation:\s*none;[^}]*opacity:\s*1/);
+  });
+
   it("is hidden from assistive technology and ignores pointer events", () => {
     render(<Scene />);
     const svg = screen.getByTestId("thread-overlay");
@@ -171,6 +191,63 @@ describe("ThreadOverlay", () => {
     // jsdom applies no stylesheet, so the rule is read from the CSS source.
     const css = readCss();
     expect(css).toMatch(/\.thread-overlay\s*\{[^}]*pointer-events:\s*none/);
+  });
+});
+
+describe("ThreadOverlay frame coalescing and viewport (Req 13.9, 13.10, 7.3)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("recomputes once per animation frame however many resize and scroll events fire", () => {
+    const callbacks: FrameRequestCallback[] = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => callbacks.push(cb));
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+    render(<Scene />);
+    const spy = vi.spyOn(Element.prototype, "getBoundingClientRect");
+    spy.mockClear();
+    for (let i = 0; i < 20; i++) {
+      window.dispatchEvent(new Event("resize"));
+      window.dispatchEvent(new Event("scroll"));
+    }
+    expect(callbacks).toHaveLength(1);
+    expect(spy).not.toHaveBeenCalled();
+    callbacks[0]!(0);
+    const afterFrame = spy.mock.calls.length;
+    expect(afterFrame).toBeGreaterThan(0);
+    // The next event schedules a new frame.
+    window.dispatchEvent(new Event("resize"));
+    expect(callbacks).toHaveLength(2);
+    spy.mockRestore();
+  });
+
+  it("skips cards that are off the viewport", () => {
+    const rect = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      const r = rect.call(this);
+      return this.getAttribute("data-evidence-id") === "E002" ? ({ ...r, top: 5000, bottom: 5080 } as DOMRect) : r;
+    };
+    render(<Scene />);
+    expect(Array.from(paths()).map((p) => p.getAttribute("data-thread-for"))).toEqual(["E001"]);
+  });
+
+  it("renders no overlay DOM below 1100px and keeps it behind panels", () => {
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: (query: string) => ({
+        matches: false,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        onchange: null,
+        dispatchEvent: () => false,
+      }),
+    });
+    render(<Scene />);
+    expect(screen.queryByTestId("thread-overlay")).toBeNull();
+    expect(document.querySelector("svg.thread-overlay")).toBeNull();
+    expect(readCss()).toMatch(/\.thread-overlay\s*\{[^}]*z-index:\s*0/);
   });
 });
 

@@ -54,7 +54,7 @@ describe("global stylesheet rules", () => {
   });
 
   it("defines every keyframe from the mockup", () => {
-    for (const name of ["flicker", "sway", "drift-a", "drift-b", "mote-rise", "pulse-amber", "pulse-mint", "rise"]) {
+    for (const name of ["flicker", "sway", "drift-a", "drift-b", "mote-rise", "pulse-amber", "pulse-mint", "rise", "thread-dot-in"]) {
       expect(motion).toMatch(new RegExp(`@keyframes ${name}\\b`));
     }
   });

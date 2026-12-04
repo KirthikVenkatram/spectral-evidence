@@ -12,10 +12,31 @@ export interface ThreadOverlayProps {
 export interface Thread {
   evidenceId: string;
   d: string;
+  /** Claim end (x1, y1) and card end (x2, y2), relative to the overlay. */
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
 }
 
 export const THREAD_DURATION_S = 0.3;
-const THROTTLE_MS = 100;
+export const DESKTOP_QUERY = "(min-width: 1100px)";
+
+/** True at 1100px and wider. Treated as true when `matchMedia` is unavailable (jsdom). */
+function useDesktop(): boolean {
+  const read = () =>
+    typeof window === "undefined" || typeof window.matchMedia !== "function" || window.matchMedia(DESKTOP_QUERY).matches;
+  const [desktop, setDesktop] = useState<boolean>(read);
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia(DESKTOP_QUERY);
+    const onChange = () => setDesktop(query.matches);
+    onChange();
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  return desktop;
+}
 
 function findByAttr(root: ParentNode, attr: string, value: string, cited = false): HTMLElement | null {
   const nodes = root.querySelectorAll<HTMLElement>(`[${attr}]`);
@@ -33,14 +54,28 @@ export function inViewport(rect: Pick<DOMRect, "top" | "bottom" | "left" | "righ
   return rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
 }
 
-/** Cubic Bézier from the claim's left edge to a card's right edge, relative to `origin`. */
+const ELBOW_RADIUS = 8;
+
+/**
+ * Elbowed path from the answer card's left port to a cited card's right port, relative to `origin`.
+ * It runs horizontally to the gutter midpoint, turns, runs vertically along it, then turns again
+ * into the card's port.
+ */
 export function threadPath(claim: DOMRect, card: DOMRect, origin: DOMRect): string {
   const x1 = claim.left - origin.left;
   const y1 = claim.top + claim.height / 2 - origin.top;
   const x2 = card.right - origin.left;
   const y2 = card.top + card.height / 2 - origin.top;
-  const dx = Math.max(40, Math.abs(x1 - x2) / 2);
-  return `M ${x1} ${y1} C ${x1 - dx} ${y1}, ${x2 + dx} ${y2}, ${x2} ${y2}`;
+  const gx = (x1 + x2) / 2;
+  const dy = y2 - y1;
+  if (dy === 0 || x1 === x2) return `M ${x1} ${y1} L ${x2} ${y2}`;
+  const sx = Math.sign(gx - x1) || -1; // horizontal direction of the first leg
+  const sy = Math.sign(dy);
+  const r = Math.min(ELBOW_RADIUS, Math.abs(dy) / 2, Math.abs(gx - x1));
+  return (
+    `M ${x1} ${y1} L ${gx - sx * r} ${y1} Q ${gx} ${y1} ${gx} ${y1 + sy * r} ` +
+    `L ${gx} ${y2 - sy * r} Q ${gx} ${y2} ${gx + sx * r} ${y2} L ${x2} ${y2}`
+  );
 }
 
 /**
@@ -49,6 +84,7 @@ export function threadPath(claim: DOMRect, card: DOMRect, origin: DOMRect): stri
  */
 export function ThreadOverlay({ claimId, evidenceIds }: ThreadOverlayProps) {
   const reduced = useReducedMotion();
+  const desktop = useDesktop();
   const svgRef = useRef<SVGSVGElement>(null);
   const [threads, setThreads] = useState<Thread[]>([]);
   const idsKey = evidenceIds.join(",");
@@ -81,10 +117,18 @@ export function ThreadOverlay({ claimId, evidenceIds }: ThreadOverlayProps) {
       if (!card) continue; // filtered out, burned or not rendered: skipped
       const cardRect = card.getBoundingClientRect();
       if (!inViewport(cardRect)) continue; // scrolled out of view: no thread
-      next.push({ evidenceId: id, d: threadPath(claimRect, cardRect, origin) });
+      next.push({
+        evidenceId: id,
+        d: threadPath(claimRect, cardRect, origin),
+        x1: claimRect.left - origin.left,
+        y1: claimRect.top + claimRect.height / 2 - origin.top,
+        x2: cardRect.right - origin.left,
+        y2: cardRect.top + cardRect.height / 2 - origin.top,
+      });
     }
     setThreads((prev) =>
-      prev.length === next.length && prev.every((t, i) => t.evidenceId === next[i]?.evidenceId && t.d === next[i]?.d)
+      prev.length === next.length &&
+      prev.every((t, i) => t.evidenceId === next[i]?.evidenceId && t.d === next[i]?.d)
         ? prev
         : next,
     );
@@ -92,24 +136,18 @@ export function ThreadOverlay({ claimId, evidenceIds }: ThreadOverlayProps) {
 
   useLayoutEffect(() => {
     compute();
-  }, [compute]);
+  }, [compute, desktop]);
 
   useEffect(() => {
-    if (claimId === null) return;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    let last = 0;
+    if (claimId === null || !desktop) return;
+    // Coalesce resize, scroll and DOM events: at most one recompute per animation frame.
+    let frame: number | null = null;
     const throttled = () => {
-      const wait = THROTTLE_MS - (Date.now() - last);
-      if (wait <= 0) {
-        last = Date.now();
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
         compute();
-      } else if (timer === null) {
-        timer = setTimeout(() => {
-          timer = null;
-          last = Date.now();
-          compute();
-        }, wait);
-      }
+      });
     };
     window.addEventListener("resize", throttled);
     window.addEventListener("scroll", throttled, true);
@@ -130,9 +168,11 @@ export function ThreadOverlay({ claimId, evidenceIds }: ThreadOverlayProps) {
       window.removeEventListener("resize", throttled);
       window.removeEventListener("scroll", throttled, true);
       observer?.disconnect();
-      if (timer !== null) clearTimeout(timer);
+      if (frame !== null) cancelAnimationFrame(frame);
     };
-  }, [claimId, compute]);
+  }, [claimId, compute, desktop]);
+
+  if (!desktop) return null; // Mobile_Layout has no gutters, so no overlay DOM.
 
   const shown = claimId === null ? [] : threads;
 
@@ -146,16 +186,19 @@ export function ThreadOverlay({ claimId, evidenceIds }: ThreadOverlayProps) {
       data-motion={reduced ? "off" : "on"}
     >
       {shown.map((t) => (
-        <motion.path
-          key={`${claimId}:${t.evidenceId}`}
-          className="thread-overlay__path"
-          data-thread-for={t.evidenceId}
-          d={t.d}
-          fill="none"
-          initial={reduced ? false : { pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: reduced ? 0 : THREAD_DURATION_S }}
-        />
+        <g key={`${claimId}:${t.evidenceId}`}>
+          <motion.path
+            className="thread-overlay__path"
+            data-thread-for={t.evidenceId}
+            d={t.d}
+            fill="none"
+            initial={reduced ? false : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: reduced ? 0 : THREAD_DURATION_S }}
+          />
+          <circle className="thread-overlay__dot" data-dot-for={t.evidenceId} data-end="card" cx={t.x2} cy={t.y2} r={4} aria-hidden="true" />
+          <circle className="thread-overlay__dot" data-dot-for={t.evidenceId} data-end="claim" cx={t.x1} cy={t.y1} r={4} aria-hidden="true" />
+        </g>
       ))}
     </svg>
   );
