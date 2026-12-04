@@ -1,5 +1,6 @@
 import type { Claim } from "@spectral/schema";
 import type { ReactNode } from "react";
+import { chipQuote } from "../domain/chipQuote.js";
 import { LevelBadge } from "./LevelBadge.js";
 import "./Parchment.css";
 import "./ClaimRow.css";
@@ -54,7 +55,7 @@ function Citations({
                 }}
               >
                 <span className="citation-chip__id">{c.evidenceId}</span>
-                {withQuote ? <span className="citation-chip__quote">{`\u201C${c.quote}\u201D`}</span> : null}
+                {withQuote ? <span className="citation-chip__quote">{chipQuote(c.quote)}</span> : null}
               </button>
             ) : (
               <span className="citation-chip citation-chip--burned">{c.evidenceId} burned</span>

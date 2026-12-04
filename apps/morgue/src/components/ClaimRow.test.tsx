@@ -90,3 +90,13 @@ describe("ClaimRow.css", () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 });
+
+describe("ClaimRow headline chip quote", () => {
+  it("does not wrap a quote that already starts and ends with a double quote", () => {
+    const quote = '"changeCause": "release v2.4.0"';
+    render(<ClaimRow variant="headline" claim={claim("probable", [{ evidenceId: "E009", quote }])} />);
+    const chip = screen.getByRole("button", { name: /E009/ });
+    expect(chip.textContent).toBe(`E009${quote}`);
+    expect(chip.textContent).not.toContain('""');
+  });
+});
