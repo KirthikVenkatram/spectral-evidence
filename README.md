@@ -11,7 +11,7 @@ A Kubernetes pod dies. By the time someone looks, its logs are gone, its events 
 Then you **burn evidence** and watch the certainty fall.
 
 - **Live demo:** https://kirthikvenkatram.github.io/spectral-evidence/
-- **Video:** _add YouTube link_
+- **Video:** https://youtu.be/bGnncSzQ_YE
 - **Built for:** Kiroween 2026 · Costume Contest
 
 ---
