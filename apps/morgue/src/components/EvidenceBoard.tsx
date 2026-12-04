@@ -18,6 +18,8 @@ export interface EvidenceBoardHandle {
   scrollToFirstCited(): void;
   /** Moves keyboard focus to the card with this evidence ID. Returns false if absent. */
   focusCard(evidenceId: string): boolean;
+  /** Moves keyboard focus to the first evidence card in document order. Returns false if none. */
+  focusFirstCard(): boolean;
 }
 
 export interface EvidenceBoardProps {
@@ -122,7 +124,18 @@ export function EvidenceBoard({
     [findCard],
   );
 
-  useImperativeHandle(ref, () => ({ scrollToFirstCited, focusCard }), [scrollToFirstCited, focusCard]);
+  const focusFirstCard = useCallback((): boolean => {
+    const el = rootRef.current?.querySelector<HTMLElement>("[data-evidence-id]");
+    if (!el) return false;
+    el.focus();
+    return true;
+  }, []);
+
+  useImperativeHandle(
+    ref,
+    () => ({ scrollToFirstCited, focusCard, focusFirstCard }),
+    [scrollToFirstCited, focusCard, focusFirstCard],
+  );
 
   // Req 7.4: scroll when the selected claim changes.
   useEffect(() => {

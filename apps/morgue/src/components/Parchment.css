@@ -185,8 +185,10 @@
 }
 
 .claim-row--headline.claim-row--selected .claim-row__body {
-  background: rgb(167 139 250 / 10%);
-  box-shadow: 0 0 0 6px rgb(167 139 250 / 10%);
+  background: rgb(159 242 207 / 18%);
+  box-shadow:
+    0 0 0 3px var(--mint),
+    0 0 0 4px var(--mint-line);
 }
 
 

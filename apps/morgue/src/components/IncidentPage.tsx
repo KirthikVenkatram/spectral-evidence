@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { EvidenceBundle } from "@spectral/schema";
 import { useMorgueData } from "../data/DataContext.js";
 import { drawerSort } from "../domain/liveVerdict.js";
@@ -51,6 +51,19 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
     summaryRef.current?.focus();
   }, [hasBurned, changeLines, burnKey]);
 
+  // After "Restore all" (header button or in-panel link), focus the first evidence card (Req 12.8).
+  const restorePending = useRef(false);
+  const { restoreAll: restoreAllState } = inc;
+  const restoreAll = useCallback(() => {
+    restorePending.current = true;
+    restoreAllState();
+  }, [restoreAllState]);
+  useEffect(() => {
+    if (!restorePending.current || hasBurned) return;
+    restorePending.current = false;
+    boardRef.current?.focusFirstCard();
+  }, [hasBurned, working]);
+
   // Cited chips and highlights follow the Working_Bundle (burned evidence is absent).
   const presentIds = useMemo(() => new Set(working.evidence.map((e) => e.id)), [working.evidence]);
   const selectedClaim = useMemo(
@@ -68,6 +81,10 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
   }, [bundles, bundle.bundleId]);
   // Events come from the loaded bundle, so a burned event stays visible as "burned" (Req 4.5).
   const timeline = useMemo(() => timelineEvents(bundle), [bundle]);
+
+  // Threads and the cited glow are on by default; the Threads_Toggle flips them (13.2).
+  const [threadsOn, setThreadsOn] = useState(true);
+  const toggleThreads = useCallback(() => setThreadsOn((on) => !on), []);
 
   const [boardSpelling, setBoardSpelling] = useState(false);
   const asked = inc.askCount > 0 || hasBurned;
@@ -90,11 +107,11 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
         working={working}
         caseNumber={caseNumber}
         burnedCount={burnedIds.length}
-        onRestoreAll={inc.restoreAll}
+        onRestoreAll={restoreAll}
       />
       <TimelineStrip events={timeline} presentEvidenceIds={presentIds} onActivate={focusCard} />
 
-      <div className="incident__columns">
+      <div className="incident__columns" data-threads={threadsOn ? "on" : "off"}>
         <EvidenceBoard
           ref={boardRef}
           bundle={working}
@@ -153,7 +170,7 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
               headingRef={summaryRef}
               burnedIds={burnedIds}
               {...(displayed ? { verdict: displayed.verdict } : {})}
-              onRestoreAll={inc.restoreAll}
+              onRestoreAll={restoreAll}
             />
           ) : null}
         </section>
@@ -166,15 +183,19 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
               onSelectClaim={inc.toggle}
               onCitationActivate={focusCard}
               presentEvidenceIds={presentIds}
+              threadsOn={threadsOn}
+              onToggleThreads={toggleThreads}
             />
           ) : (
             <p className="answer-col__hint">{ANSWER_HINT_TEXT}</p>
           )}
         </div>
-        <ThreadOverlay
-          claimId={selectedClaim ? selectedClaim.id : null}
-          evidenceIds={Array.from(highlighted.keys())}
-        />
+        {threadsOn ? (
+          <ThreadOverlay
+            claimId={selectedClaim ? selectedClaim.id : null}
+            evidenceIds={Array.from(highlighted.keys())}
+          />
+        ) : null}
       </div>
     </section>
   );

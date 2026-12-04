@@ -27,9 +27,13 @@ function shownCitations(claim: Claim, withQuote: boolean): Claim["citations"] {
 function Citations({
   claim,
   withQuote,
+  selected,
+  onSelect,
   onCitationActivate,
   presentEvidenceIds,
-}: Pick<ClaimRowProps, "claim" | "onCitationActivate" | "presentEvidenceIds"> & { withQuote: boolean }) {
+}: Pick<ClaimRowProps, "claim" | "selected" | "onSelect" | "onCitationActivate" | "presentEvidenceIds"> & {
+  withQuote: boolean;
+}) {
   return (
     <ul
       className={`claim-row__citations${withQuote ? "" : " claim-row__citations--ids"}`}
@@ -43,7 +47,11 @@ function Citations({
               <button
                 type="button"
                 className={`citation-chip hit${withQuote ? "" : " citation-chip--id"}`}
-                onClick={() => onCitationActivate?.(c.evidenceId)}
+                onClick={() => {
+                  // A chip selects its claim (13.3). It never clears a selection.
+                  if (!selected) onSelect?.(claim.id);
+                  onCitationActivate?.(c.evidenceId);
+                }}
               >
                 <span className="citation-chip__id">{c.evidenceId}</span>
                 {withQuote ? <span className="citation-chip__quote">{`\u201C${c.quote}\u201D`}</span> : null}
@@ -79,6 +87,8 @@ export function ClaimRow({
     <Citations
       claim={claim}
       withQuote={variant === "headline"}
+      selected={selected}
+      onSelect={onSelect}
       onCitationActivate={onCitationActivate}
       presentEvidenceIds={presentEvidenceIds}
     />

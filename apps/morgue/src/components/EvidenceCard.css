@@ -59,13 +59,23 @@
   overflow-x: auto;
 }
 
-/* Cited quote while its claim is not selected. The selected claim's quotes use <mark>. */
-.evidence-card .quote-cited {
+/* Selected claim's quotes: mint highlight with an inset underline (not colour only). */
+.evidence-card mark.quote-mark {
   padding: 0 3px;
   border-radius: 3px;
   background: var(--mint-hl-bg);
   color: var(--mint-hl-fg);
-  border-bottom: 1px dotted var(--mint-hl-fg);
+  text-decoration: none;
+  box-shadow: inset 0 -2px 0 var(--mint-hl-fg);
+}
+
+/* Quotes of other claims: a faint mint tint with a dotted underline. */
+.evidence-card .quote-cited {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgb(159 242 207 / 22%);
+  color: inherit;
+  border-bottom: 1px dotted var(--mint-line);
 }
 
 .evidence-card-actions {

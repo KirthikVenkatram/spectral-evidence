@@ -40,6 +40,15 @@
   animation: pulse 2.4s ease-in-out infinite;
 }
 
+/* Each cited card of the selected claim: a steady mint glow ring (overrides the pulse). */
+.evidence-card[data-highlighted="true"] {
+  animation: none;
+  box-shadow:
+    0 0 0 2px var(--mint),
+    0 0 22px rgb(159 242 207 / 35%),
+    0 6px 14px rgb(0 0 0 / 45%);
+}
+
 .evidence-card-content {
   margin: 0;
   white-space: pre-wrap;
@@ -237,4 +246,9 @@
   .evidence-card[data-cited="true"] {
     animation: none;
   }
+}
+
+/* Threads off: the cited glow goes with them. Quote marks stay (13.2). */
+.incident__columns[data-threads="off"] .evidence-card[data-highlighted="true"] {
+  box-shadow: 0 6px 14px rgb(0 0 0 / 45%);
 }
