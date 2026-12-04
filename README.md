@@ -1,6 +1,10 @@
-# Spectral Evidence
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="Spectral Evidence logo" width="96">
+</p>
 
-**No spectral evidence. Only what the pod left behind.**
+<h1 align="center">Spectral Evidence</h1>
+
+<p align="center"><b>No spectral evidence. Only what the pod left behind.</b></p>
 
 A Kubernetes pod dies. By the time someone looks, its logs are gone, its events are expiring, and the postmortem turns into guesswork. Spectral Evidence captures what the dead pod left behind, lets deterministic rules decide what can be known, and then holds a séance. An LLM answers questions about the death, but every word it quotes must exist verbatim in the evidence, and the rules cap how certain it may be.
 
