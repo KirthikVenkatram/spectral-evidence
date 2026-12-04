@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parseBundle, verifyManifest, type EvidenceBundle } from "@spectral/schema";
-import { CliUsageError, DEFAULT_LOG_TAIL, defaultOutputPath, main, parseCliArgs } from "./cli.js";
+import { CliUsageError, DEFAULT_LOG_TAIL, defaultOutputPath, main, parseCliArgs, USAGE } from "./cli.js";
 import { ClusterUnreachableError, ContextNotFoundError, KubeApiError } from "./kubeClient.js";
 import { buildEvent, buildPod, mockKubeClient } from "./test-helpers.js";
 
@@ -213,4 +213,40 @@ describe("main", () => {
     expect(stderr).toContain("disk full");
     expect(stdout).toBe("");
   });
+});
+
+describe("main help", () => {
+  const run = async (argv: string[]) => {
+    let stdout = "";
+    let stderr = "";
+    let clientCreated = false;
+    const code = await main(argv, {
+      createClient: () => {
+        clientCreated = true;
+        throw new Error("help must not touch the cluster");
+      },
+      stdout: (t) => void (stdout += t),
+      stderr: (t) => void (stderr += t),
+    });
+    return { code, stdout, stderr, clientCreated };
+  };
+
+  for (const flag of ["--help", "-h", "help"]) {
+    it(`prints USAGE to stdout and exits 0 for ${flag} alone`, async () => {
+      const r = await run([flag]);
+      expect(r).toEqual({ code: 0, stdout: USAGE, stderr: "", clientCreated: false });
+    });
+
+    it(`prints USAGE for ${flag} anywhere in argv, even with other options`, async () => {
+      for (const argv of [
+        ["collect", flag],
+        ["collect", ...REQUIRED, flag],
+        [flag, "collect", "--context", "kind-test"],
+        ["--bogus", flag],
+      ]) {
+        const r = await run(argv);
+        expect(r).toEqual({ code: 0, stdout: USAGE, stderr: "", clientCreated: false });
+      }
+    });
+  }
 });

@@ -89,6 +89,13 @@ export function parseCliArgs(argv: readonly string[]): CliOptions {
   return opts;
 }
 
+const HELP_TOKENS = new Set(["--help", "-h", "help"]);
+
+/** True when `--help`, `-h` or `help` appears anywhere in argv. */
+function wantsHelp(argv: readonly string[]): boolean {
+  return argv.some((a) => HELP_TOKENS.has(a));
+}
+
 export function defaultOutputPath(pod: string, collectedAt: string): string {
   return `./bundle-${pod}-${collectedAt.replaceAll(":", "-")}.json`;
 }
@@ -106,6 +113,11 @@ export async function main(argv: readonly string[], deps: MainDeps = {}): Promis
   const err = deps.stderr ?? ((t: string) => void process.stderr.write(t));
   const createClient = deps.createClient ?? ((c: string) => createKubeClient(c));
   const writer = deps.writer ?? writeBundleFile;
+
+  if (wantsHelp(argv)) {
+    out(USAGE);
+    return 0;
+  }
 
   let opts: CliOptions;
   try {
