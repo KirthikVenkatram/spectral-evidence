@@ -3,10 +3,12 @@ export const GITHUB_URL = "https://github.com/KirthikVenkatram/spectral-evidence
 export interface HomeHeaderProps {
   onScrollToHow: () => void;
   onScrollToCases: () => void;
+  /** When given, a "Your bundle" control scrolls to the local bundle section. */
+  onScrollToLocal?: () => void;
 }
 
 /** Logo, name and navigation of the home screen (Req 11.1). The two scroll controls are buttons, so `location.hash` stays unchanged (11.4). */
-export function HomeHeader({ onScrollToHow, onScrollToCases }: HomeHeaderProps) {
+export function HomeHeader({ onScrollToHow, onScrollToCases, onScrollToLocal }: HomeHeaderProps) {
   return (
     <header className="home-header">
       <div className="home-header__brand">
@@ -28,6 +30,11 @@ export function HomeHeader({ onScrollToHow, onScrollToCases }: HomeHeaderProps) 
         <button type="button" className="home-header__link hit" onClick={onScrollToCases}>
           Cases
         </button>
+        {onScrollToLocal ? (
+          <button type="button" className="home-header__link hit" onClick={onScrollToLocal}>
+            Your bundle
+          </button>
+        ) : null}
         <a className="home-header__github hit" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
           <svg
             aria-hidden="true"

@@ -11,7 +11,10 @@ export interface LocalStore {
   setNotice: (notice: string | null) => void;
 }
 
-const LocalStoreContext = createContext<LocalStore | null>(null);
+/** Used when a screen is rendered without the provider (for example in isolated tests): holds nothing. */
+const EMPTY_STORE: LocalStore = { get: () => undefined, open: () => {}, notice: null, setNotice: () => {} };
+
+const LocalStoreContext = createContext<LocalStore>(EMPTY_STORE);
 
 /**
  * Holds opened bundles in memory for this page load only. No storage API is used:
@@ -29,7 +32,5 @@ export function LocalStoreProvider({ children }: { children: ReactNode }) {
 }
 
 export function useLocalStore(): LocalStore {
-  const value = useContext(LocalStoreContext);
-  if (!value) throw new Error("useLocalStore must be used inside <LocalStoreProvider>");
-  return value;
+  return useContext(LocalStoreContext);
 }

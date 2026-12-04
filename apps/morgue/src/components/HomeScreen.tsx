@@ -9,6 +9,7 @@ import { AmbientFog } from "./AmbientFog.js";
 import { Drawer } from "./Drawer.js";
 import { DustMotes } from "./DustMotes.js";
 import { HomeHeader } from "./HomeHeader.js";
+import { LocalBundleSection } from "./LocalBundleSection.js";
 import { PreviewCard } from "./PreviewCard.js";
 import "./HomeScreen.css";
 
@@ -82,6 +83,8 @@ export function HomeScreen() {
   const grimstone = pickGrimstone(sorted);
   const casesRef = useRef<HTMLElement>(null);
   const casesHeadingRef = useRef<HTMLHeadingElement>(null);
+  const localRef = useRef<HTMLElement>(null);
+  const localHeadingRef = useRef<HTMLHeadingElement>(null);
   const howRef = useRef<HTMLElement>(null);
   const howHeadingRef = useRef<HTMLHeadingElement>(null);
 
@@ -132,6 +135,7 @@ export function HomeScreen() {
       <HomeHeader
         onScrollToHow={() => scrollTo(howRef.current, howHeadingRef.current)}
         onScrollToCases={() => scrollTo(casesRef.current, casesHeadingRef.current)}
+        onScrollToLocal={() => scrollTo(localRef.current, localHeadingRef.current)}
       />
 
       <section
@@ -197,6 +201,7 @@ export function HomeScreen() {
         </ul>
       </section>
 
+      <LocalBundleSection ref={localRef} headingRef={localHeadingRef} />
       <section id="how" ref={howRef} className="how" aria-labelledby="how-heading">
         <h2 id="how-heading" ref={howHeadingRef} tabIndex={-1} className="how__title">
           How it works
