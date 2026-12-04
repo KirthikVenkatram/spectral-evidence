@@ -5,6 +5,7 @@ import { HomeScreen } from "./components/HomeScreen.js";
 import "./App.css";
 import { IncidentPage } from "./components/IncidentPage.js";
 import { useHashRoute } from "./hooks/useHashRoute.js";
+import { useDocumentHidden } from "./hooks/useDocumentHidden.js";
 import { formatRoute } from "./domain/route.js";
 
 export interface AppProps {
@@ -46,6 +47,7 @@ export function App({ loader }: AppProps = {}) {
   const [attempt, setAttempt] = useState(0);
   const route = useHashRoute();
   const mainRef = useRef<HTMLElement>(null);
+  const hidden = useDocumentHidden();
 
   useEffect(() => {
     let cancelled = false;
@@ -87,7 +89,7 @@ export function App({ loader }: AppProps = {}) {
   }, [routeKey, ready]);
 
   return (
-    <div className="app-root">
+    <div className="app-root" data-page-hidden={hidden ? "true" : "false"}>
       <main ref={mainRef} className="app-main">
         {state.status === "loading" && (
           <p role="status" className="app-status">

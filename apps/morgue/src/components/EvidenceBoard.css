@@ -160,7 +160,7 @@
   color: var(--muted);
 }
 
-/* Burn dissolve: a decorative ghost with no text nodes. */
+/* Burn_Sequence ghost: decorative, no text nodes. The visuals live in BurnFx.css. */
 .dissolve-layer {
   position: absolute;
   inset: 0;
@@ -171,17 +171,6 @@
 
 .dissolve-ghost {
   position: absolute;
-  border-radius: 12px;
-  border: 1px solid rgb(251 113 133 / 50%);
-  transform-origin: top center;
-}
-
-.dissolve-ghost::before {
-  content: attr(data-label);
-  display: block;
-  padding: 12px;
-  font: 500 13px var(--font-mono);
-  color: var(--ember);
 }
 
 .empty-graves {

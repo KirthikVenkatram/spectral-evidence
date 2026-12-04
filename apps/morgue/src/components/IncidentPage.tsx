@@ -7,6 +7,7 @@ import { verdictWord } from "../domain/spelling.js";
 import { isTriggerOnly, verdictLabel } from "../domain/verdictLabel.js";
 import { citedEvidenceFor } from "../domain/claimSelection.js";
 import { citedIdSet, claimSummary } from "../domain/claimSource.js";
+import { useReducedMotion } from "../hooks/useReducedMotion.js";
 import { useIncidentState } from "../hooks/useIncidentState.js";
 import { ChangeSummary } from "./ChangeSummary.js";
 import { EvidenceBoard, type EvidenceBoardHandle } from "./EvidenceBoard.js";
@@ -24,6 +25,10 @@ export interface IncidentPageProps {
 }
 
 export { NO_PRESET_TEXT };
+/** Threads first draw about when the load spelling ends (Req 16.7). */
+export const THREAD_LOAD_DELAY_MS = 2900;
+/** After "Restore all", Threads redraw this long later (Req 16.10). */
+export const THREAD_RESTORE_DELAY_MS = 3000;
 export const NEXT_ACTION_TEXT = "Burn another card, ask a different question, or Restore all";
 export const ANSWER_HINT_TEXT = "The answer appears here after you press Summon the answer.";
 
@@ -86,6 +91,25 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
   const [threadsOn, setThreadsOn] = useState(true);
   const toggleThreads = useCallback(() => setThreadsOn((on) => !on), []);
 
+  // Threads wait for the load spelling, hide during a burn, and return 3s after "Restore all" (16.7, 16.9, 16.10).
+  const reducedMotion = useReducedMotion();
+  const mountedAt = useRef(Date.now());
+  const [loadPhase, setLoadPhase] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoadPhase(false), THREAD_LOAD_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const [burning, setBurning] = useState(false);
+  const [restoreHold, setRestoreHold] = useState(false);
+  const hadBurned = useRef(hasBurned);
+  useEffect(() => {
+    const restored = hadBurned.current && !hasBurned;
+    hadBurned.current = hasBurned;
+    if (!restored || reducedMotion) return;
+    setRestoreHold(true);
+    const timer = window.setTimeout(() => setRestoreHold(false), THREAD_RESTORE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [hasBurned, reducedMotion]);
   const [boardSpelling, setBoardSpelling] = useState(false);
   const asked = inc.askCount > 0 || hasBurned;
   // A burn respells the board even before the first ask (Req 9.16).
@@ -121,6 +145,7 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
           highlightedCitations={highlighted}
           selectedClaimId={selectedClaim ? selectedClaim.id : null}
           onBurn={inc.burn}
+          onBurnPhase={setBurning}
         />
 
         <section className="dial-col panel" aria-label="Spirit dial">
@@ -194,6 +219,8 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
           <ThreadOverlay
             claimId={selectedClaim ? selectedClaim.id : null}
             evidenceIds={Array.from(highlighted.keys())}
+            hidden={burning || restoreHold}
+            delayMs={loadPhase ? Math.max(0, THREAD_LOAD_DELAY_MS - (Date.now() - mountedAt.current)) : 0}
           />
         ) : null}
       </div>

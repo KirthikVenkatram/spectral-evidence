@@ -178,22 +178,22 @@ describe("EvidenceBoard burn dissolve", () => {
     expect(document.body.textContent).not.toContain(content);
   });
 
-  it("removes the ghost after about 600 ms", async () => {
+  it("removes the ghost after about 1100 ms", async () => {
     const { burn } = renderPair();
     const start = performance.now();
     burn("E009");
     expect(screen.getByTestId("dissolve-ghost")).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByTestId("dissolve-ghost")).toBeNull(), { timeout: 2000 });
+    await waitFor(() => expect(screen.queryByTestId("dissolve-ghost")).toBeNull(), { timeout: 3000 });
     const elapsed = performance.now() - start;
     expect(elapsed).toBeGreaterThanOrEqual(DISSOLVE_MS - 50);
-    expect(elapsed).toBeLessThan(1500);
-    expect(DISSOLVE_MS).toBe(600);
+    expect(elapsed).toBeLessThan(2000);
+    expect(DISSOLVE_MS).toBe(1100);
   });
 
   describe("with fake timers", () => {
     afterEach(() => vi.useRealTimers());
 
-    it("keeps the ghost through the 600 ms dissolve and removes it, with its layer, by the 700 ms safety timer", () => {
+    it("keeps the ghost through the 1100 ms Burn_Sequence and removes it, with its layer, by the safety timer", () => {
       vi.useFakeTimers();
       const { burn } = renderPair();
       act(() => burn("E010"));
@@ -208,6 +208,39 @@ describe("EvidenceBoard burn dissolve", () => {
       expect(screen.queryByTestId("dissolve-ghost")).toBeNull();
       expect(screen.queryByTestId("dissolve-layer")).toBeNull();
       expect(DISSOLVE_SAFETY_MS).toBeGreaterThan(DISSOLVE_MS);
+    });
+
+    it("steps the ghost through the stages at 380, 760 and 1100 ms", () => {
+      vi.useFakeTimers();
+      const { burn } = renderPair();
+      act(() => burn("E010"));
+      const stage = () => document.querySelector(".burn-fx")?.getAttribute("data-stage");
+      expect(stage()).toBe("0");
+      act(() => void vi.advanceTimersByTime(379));
+      expect(stage()).toBe("0");
+      act(() => void vi.advanceTimersByTime(1));
+      expect(stage()).toBe("1");
+      act(() => void vi.advanceTimersByTime(380));
+      expect(stage()).toBe("2");
+      act(() => void vi.advanceTimersByTime(339));
+      expect(screen.getByTestId("dissolve-ghost")).toBeInTheDocument();
+      act(() => void vi.advanceTimersByTime(1));
+      expect(screen.queryByTestId("dissolve-ghost")).toBeNull();
+    });
+
+    it("starts no second Burn_Sequence while one runs", () => {
+      vi.useFakeTimers();
+      const onBurn = vi.fn();
+      const view = render(<EvidenceBoard bundle={bundle} original={bundle} citedIds={cited} claims={claims} onBurn={onBurn} />);
+      const burnButtons = () => screen.getAllByRole("button", { name: /burn/i });
+      act(() => void burnButtons()[0]!.click());
+      expect(onBurn).toHaveBeenCalledTimes(1);
+      act(() => view.rerender(<EvidenceBoard bundle={burnedBundle("E001")} original={bundle} citedIds={cited} claims={claims} onBurn={onBurn} />));
+      act(() => void burnButtons()[0]!.click());
+      expect(onBurn).toHaveBeenCalledTimes(1);
+      act(() => void vi.advanceTimersByTime(DISSOLVE_MS));
+      act(() => void burnButtons()[0]!.click());
+      expect(onBurn).toHaveBeenCalledTimes(2);
     });
 
     it("has the Gone row at once and never delays it for the animation", () => {

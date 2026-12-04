@@ -55,10 +55,10 @@ describe("Board states (Req 9.4 to 9.6)", () => {
     render(<OuijaBoard verdictWord="ROLLOUT" askCount={1} summary="probable, by E009" />);
     expect(screen.getByTestId("ouija-board")).toHaveAttribute("data-state", "spelling");
     expect(screen.queryByTestId("ouija-summary")).toBeNull();
-    await waitFor(() => expect(screen.getByTestId("ouija-board")).toHaveAttribute("data-state", "done"), { timeout: 4000 });
+    await waitFor(() => expect(screen.getByTestId("ouija-board")).toHaveAttribute("data-state", "done"), { timeout: 9000 });
     expect(screen.getByTestId("ouija-text")).toHaveTextContent("ROLLOUT");
     expect(screen.getByTestId("ouija-summary")).toHaveTextContent("probable, by E009");
-  });
+  }, 15000);
 
   it("answered: lights the letters of the word", () => {
     setReducedMotion(true);
@@ -130,6 +130,6 @@ describe("Board motion", () => {
     const calls: boolean[] = [];
     render(<OuijaBoard verdictWord="OOM" askCount={1} onSpellingChange={(s) => calls.push(s)} />);
     expect(calls[0]).toBe(true);
-    await waitFor(() => expect(calls[calls.length - 1]).toBe(false), { timeout: 3000 });
-  });
+    await waitFor(() => expect(calls[calls.length - 1]).toBe(false), { timeout: 6000 });
+  }, 10000);
 });

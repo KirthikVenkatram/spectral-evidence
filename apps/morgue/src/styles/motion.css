@@ -26,6 +26,25 @@
   }
 }
 
+@keyframes candle-flicker {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+
+  20% {
+    opacity: 0.6;
+  }
+
+  45% {
+    opacity: 0.95;
+  }
+
+  70% {
+    opacity: 0.7;
+  }
+}
+
 @keyframes sway {
   0%,
   100% {
@@ -37,6 +56,26 @@
   }
 }
 
+@keyframes toe-swing {
+  0%,
+  100% {
+    transform: rotate(calc(var(--drawer-rot, 0deg) - 2.5deg));
+  }
+  50% {
+    transform: rotate(calc(var(--drawer-rot, 0deg) + 2.5deg));
+  }
+}
+/* Neutral names for the mini board teaser. The real hop and word keyframes are generated per verdict word in previewTeaser.ts. */
+@keyframes preview-hop {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes preview-word {
+  to {
+    opacity: 1;
+  }
+}
 @keyframes drift-a {
   0%,
   100% {
@@ -135,6 +174,20 @@
     opacity: 1;
   }
 }
+
+@keyframes burn-spark-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-56px) scale(0.4);
+  }
+}
 /*
  * Legacy keyframes, still used by component CSS that is not migrated yet
  * (OuijaBoard, IncidentHeader, EvidenceBoard, HomeScreen, Aurora).
@@ -200,5 +253,14 @@
 
   50% {
     opacity: 1;
+  }
+}
+
+@keyframes thread-draw {
+  from {
+    stroke-dashoffset: 1400;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }

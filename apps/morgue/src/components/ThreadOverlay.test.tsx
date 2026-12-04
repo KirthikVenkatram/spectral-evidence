@@ -5,29 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearMatchMedia, setReducedMotion } from "../testing/motion.js";
 import { THREAD_DURATION_S, ThreadOverlay, threadPath } from "./ThreadOverlay.js";
 
-// Motion is replaced by a plain <path> that exposes the animation props it was given.
-vi.mock("motion/react", () => ({
-  motion: {
-    path: (props: {
-      d: string;
-      className?: string;
-      initial?: unknown;
-      animate?: { pathLength?: number };
-      transition?: { duration?: number };
-      "data-thread-for"?: string;
-    }) => (
-      <path
-        className={props.className}
-        d={props.d}
-        data-thread-for={props["data-thread-for"]}
-        data-initial={JSON.stringify(props.initial)}
-        data-animate={JSON.stringify(props.animate)}
-        data-duration={String(props.transition?.duration)}
-      />
-    ),
-  },
-}));
-
 const originalRect = Element.prototype.getBoundingClientRect;
 const originalResizeObserver = globalThis.ResizeObserver;
 
@@ -75,9 +52,11 @@ interface Layout {
   /** Compact rows (not cited cards) present in the DOM. */
   rows?: readonly string[];
   withClaim?: boolean;
+  delayMs?: number;
+  hidden?: boolean;
 }
 
-function Scene({ claimId = "C1", evidenceIds = ["E001", "E002"], cards = ["E001", "E002"], rows = [], withClaim = true }: Layout) {
+function Scene({ claimId = "C1", evidenceIds = ["E001", "E002"], cards = ["E001", "E002"], rows = [], withClaim = true, delayMs, hidden }: Layout) {
   return (
     <div data-box="0,0,1000,600">
       <div>
@@ -89,7 +68,7 @@ function Scene({ claimId = "C1", evidenceIds = ["E001", "E002"], cards = ["E001"
         ))}
       </div>
       {withClaim ? <div data-claim-id="C1" data-box="700,200,280,100" /> : null}
-      <ThreadOverlay claimId={claimId} evidenceIds={evidenceIds} />
+      <ThreadOverlay claimId={claimId} evidenceIds={evidenceIds} {...(delayMs !== undefined ? { delayMs } : {})} {...(hidden ? { hidden } : {})} />
     </div>
   );
 }
@@ -140,27 +119,31 @@ describe("ThreadOverlay", () => {
     expect(paths()).toHaveLength(0);
   });
 
-  it("animates pathLength over 0.3 s", () => {
+  it("draws with a 1400 dash path over 900ms and honours the start delay", () => {
     render(<Scene />);
-    expect(THREAD_DURATION_S).toBe(0.3);
+    expect(THREAD_DURATION_S).toBe(0.9);
     for (const p of Array.from(paths())) {
-      expect(p.getAttribute("data-initial")).toBe(JSON.stringify({ pathLength: 0 }));
-      expect(p.getAttribute("data-animate")).toBe(JSON.stringify({ pathLength: 1 }));
-      expect(p.getAttribute("data-duration")).toBe("0.3");
+      expect(p.getAttribute("pathLength")).toBe("1400");
+      expect(p.getAttribute("data-draw-delay")).toBe("0");
     }
+    const css = readCss();
+    expect(css).toMatch(/\.thread-overlay__path\s*\{[^}]*animation:\s*thread-draw\s+900ms\s+cubic-bezier\(0\.4,\s*0,\s*0\.2,\s*1\)/);
+    const motionCssText = readFileSync(resolve(__dirname, "../styles/motion.css"), "utf8");
+    expect(motionCssText).toMatch(/@keyframes thread-draw\s*\{\s*from\s*\{\s*stroke-dashoffset:\s*1400;\s*\}\s*to\s*\{\s*stroke-dashoffset:\s*0;/);
   });
-
+  it("passes a start delay to each Thread and hides them on request", () => {
+    const { rerender } = render(<Scene delayMs={2900} />);
+    for (const p of Array.from(paths())) expect(p.getAttribute("data-draw-delay")).toBe("2900");
+    rerender(<Scene delayMs={2900} hidden />);
+    expect(paths()).toHaveLength(0);
+  });
   it("draws instantly under reduced motion", () => {
     setReducedMotion(true);
-    render(<Scene />);
+    render(<Scene delayMs={2900} />);
     expect(screen.getByTestId("thread-overlay").getAttribute("data-motion")).toBe("off");
     expect(paths()).toHaveLength(2);
-    for (const p of Array.from(paths())) {
-      expect(p.getAttribute("data-duration")).toBe("0");
-      expect(p.getAttribute("data-initial")).toBe("false");
-    }
+    for (const p of Array.from(paths())) expect(p.getAttribute("data-draw-delay")).toBe("0");
   });
-
   it("draws aria-hidden end dots at each card end and the claim end", () => {
     render(<Scene />);
     const dots = Array.from(document.querySelectorAll<SVGCircleElement>("circle.thread-overlay__dot"));
@@ -174,12 +157,12 @@ describe("ThreadOverlay", () => {
     expect(claim?.getAttribute("cy")).toBe("250");
   });
 
-  it("fades dots in 900ms after start (opacity only) with a reduced-motion final state", () => {
+  it("fades dots in 600ms after the draw starts (opacity only) with a reduced-motion final state", () => {
     const css = readCss();
-    expect(css).toMatch(/\.thread-overlay__dot\s*\{[^}]*animation:\s*thread-dot-in\s+200ms\s+ease-out\s+900ms/);
+    expect(css).toMatch(/\.thread-overlay__dot\s*\{[^}]*animation:\s*thread-dot-in\s+300ms\s+ease\s+calc\(var\(--thread-delay,\s*0ms\)\s*\+\s*600ms\)/);
     const motionCss = readFileSync(resolve(__dirname, "../styles/motion.css"), "utf8");
     expect(motionCss).toMatch(/@keyframes thread-dot-in\s*\{\s*from\s*\{\s*opacity:\s*0;\s*\}\s*to\s*\{\s*opacity:\s*1;\s*\}\s*\}/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.thread-overlay__dot\s*\{[^}]*animation:\s*none;[^}]*opacity:\s*1/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{[\s\S]*?\.thread-overlay__dot\s*\{[^}]*animation:\s*none;[^}]*opacity:\s*1/);
   });
 
   it("is hidden from assistive technology and ignores pointer events", () => {

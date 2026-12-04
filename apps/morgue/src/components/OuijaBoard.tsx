@@ -87,6 +87,10 @@ const DIGITS = "1234567890".split("").map((ch, i) => ({ ch, x: 110 + i * 33.3, y
 export const PLANCHETTE_REST: Point = { x: 470, y: 300 };
 export const GOOD_BYE_POINT: Point = { x: 260, y: 348 };
 const SILENT_MOVE_MS = 400;
+/** Time the planchette takes to hop to each letter (Req 16.4). Independent of the domain spelling budget. */
+export const LETTER_MS = 720;
+/** Pause after the last letter lights before the word and "<level>, by <id>" fade in (Req 16.5). */
+export const REVEAL_DELAY_MS = 650;
 
 /** Motion options for one lens move (Req 7.4). A duration-based spring settles within `delayMs`. */
 export function lensMove(delayMs: number) {
@@ -101,7 +105,7 @@ interface PlannedStep {
 
 /** One step per letter of `word`. A character that is not on the board has no point and does not move the planchette. */
 function stepsFor(word: string): PlannedStep[] {
-  return spellPath(word).map((step) => ({ letter: step.letter, at: BOARD_LAYOUT.get(step.letter), delayMs: step.delayMs }));
+  return spellPath(word).map((step) => ({ letter: step.letter, at: BOARD_LAYOUT.get(step.letter), delayMs: LETTER_MS }));
 }
 
 /** Verdict font size in `cqi` units: 8.2 for short words, shrinking with `dialFontSize` for long ones. */
@@ -163,6 +167,7 @@ export function OuijaBoard({ verdictWord, askCount, silent = false, summary, onS
     }
 
     let cancelled = false;
+    let revealTimer: ReturnType<typeof setTimeout> | undefined;
     let running: AnimationPlaybackControls[] = [];
     setSpelling(true);
     setSpelled(0);
@@ -179,12 +184,19 @@ export function OuijaBoard({ verdictWord, askCount, silent = false, summary, onS
         }
         if (!cancelled) setSpelled(i + 1);
       }
-      if (!cancelled) finish();
+      if (cancelled) return;
+      // A silent answer has no word to fade in, so only a spelled word waits.
+      if (silent) {
+        finish();
+        return;
+      }
+      revealTimer = setTimeout(finish, REVEAL_DELAY_MS);
     })();
 
     return () => {
       // A new ask (or unmount) completes the running spelling at once.
       cancelled = true;
+      if (revealTimer !== undefined) clearTimeout(revealTimer);
       for (const c of running) c.stop();
       if (last?.at) {
         x.set(last.at.x);
@@ -341,6 +353,7 @@ export function OuijaBoard({ verdictWord, askCount, silent = false, summary, onS
               aria-hidden="true"
             >
               <circle className="board__glow" r="120" fill={glowing ? "url(#ouija-glow-mint)" : "url(#ouija-glow-amber)"} />
+              <g className="board__planchette-sway">
               <g className="board__planchette-art" transform="translate(-32.5 -34.8) scale(1.1607)">
                 <path
                   className="planchette__body"
@@ -355,6 +368,7 @@ export function OuijaBoard({ verdictWord, askCount, silent = false, summary, onS
                 <circle className="planchette__stud" cx="16" cy="52" r="2" />
                 <circle className="planchette__stud" cx="40" cy="52" r="2" />
                 <circle className="planchette__stud" cx="28" cy="10" r="2" />
+              </g>
               </g>
             </motion.g>
           </g>

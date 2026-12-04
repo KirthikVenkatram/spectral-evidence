@@ -1,10 +1,13 @@
-import { useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useMorgueData } from "../data/DataContext.js";
 import { pickGrimstone } from "../domain/caseStats.js";
 import { drawerSort } from "../domain/liveVerdict.js";
 import { formatRoute } from "../domain/route.js";
+import { useHoverCapable } from "../hooks/useHoverCapable.js";
 import { useReducedMotion } from "../hooks/useReducedMotion.js";
+import { AmbientFog } from "./AmbientFog.js";
 import { Drawer } from "./Drawer.js";
+import { DustMotes } from "./DustMotes.js";
 import { HomeHeader } from "./HomeHeader.js";
 import { PreviewCard } from "./PreviewCard.js";
 import "./HomeScreen.css";
@@ -71,12 +74,45 @@ const STEPS: Step[] = [
 export function HomeScreen() {
   const { bundles } = useMorgueData();
   const reduced = useReducedMotion();
+  const hoverCapable = useHoverCapable();
+  const lightEnabled = hoverCapable && !reduced;
+  const lightRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
   const sorted = [...bundles].sort(drawerSort);
   const grimstone = pickGrimstone(sorted);
   const casesRef = useRef<HTMLElement>(null);
   const casesHeadingRef = useRef<HTMLHeadingElement>(null);
   const howRef = useRef<HTMLElement>(null);
   const howHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  // Cursor light: one rAF per frame writes --mx/--my on the element. No React state per move (Req 15.1).
+  const onHeroPointerMove = useCallback(
+    (e: ReactPointerEvent<HTMLElement>) => {
+      if (!lightEnabled || rafRef.current !== null) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const mx = rect.width > 0 ? ((e.clientX - rect.left) / rect.width) * 100 : 50;
+      const my = e.clientY - rect.top;
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        lightRef.current?.style.setProperty("--mx", `${mx}%`);
+        lightRef.current?.style.setProperty("--my", `${my}px`);
+      });
+    },
+    [lightEnabled],
+  );
+  const onHeroPointerEnter = useCallback(() => {
+    if (lightEnabled && lightRef.current) lightRef.current.dataset.active = "true";
+  }, [lightEnabled]);
+  const onHeroPointerLeave = useCallback(() => {
+    if (lightRef.current) lightRef.current.dataset.active = "false";
+  }, []);
+  useEffect(
+    () => () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    },
+    [],
+  );
 
   // Scroll and focus only. `location.hash` is left alone.
   const scrollTo = (section: HTMLElement | null, heading: HTMLElement | null) => {
@@ -91,12 +127,21 @@ export function HomeScreen() {
 
   return (
     <div className="home" data-motion={reduced ? "off" : "on"}>
+      <AmbientFog />
+      <DustMotes />
       <HomeHeader
         onScrollToHow={() => scrollTo(howRef.current, howHeadingRef.current)}
         onScrollToCases={() => scrollTo(casesRef.current, casesHeadingRef.current)}
       />
 
-      <section className="hero" aria-label="Introduction">
+      <section
+        className="hero"
+        aria-label="Introduction"
+        onPointerMove={onHeroPointerMove}
+        onPointerEnter={onHeroPointerEnter}
+        onPointerLeave={onHeroPointerLeave}
+      >
+        {lightEnabled && <div ref={lightRef} className="hero__light" data-active="false" aria-hidden="true" />}
         <div className="hero__copy rise">
           <span className="hero__badge">
             <span className="hero__badge-dot" aria-hidden="true" />

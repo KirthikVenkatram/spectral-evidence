@@ -1,6 +1,8 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { INSTRUCTION_TEXT, OuijaBoard, SILENT_TEXT } from "./OuijaBoard.js";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { INSTRUCTION_TEXT, LETTER_MS, OuijaBoard, REVEAL_DELAY_MS, SILENT_TEXT, lensMove } from "./OuijaBoard.js";
 
 function mockReducedMotion(reduce: boolean): void {
   Object.defineProperty(window, "matchMedia", {
@@ -79,19 +81,37 @@ describe("OuijaBoard Reduced_Motion", () => {
 describe("OuijaBoard silent (Req 9.6)", () => {
   it("moves to GOOD BYE and shows THE SPIRITS ARE SILENT", async () => {
     render(<OuijaBoard verdictWord="OOM" askCount={1} silent />);
-    await waitFor(() => expect(text()).toBe("THE SPIRITS ARE SILENT"), { timeout: 3000 });
+    await waitFor(() => expect(text()).toBe("THE SPIRITS ARE SILENT"), { timeout: 7000 });
     expect(at()).toBe("GOODBYE");
     expect(live()).toBe("THE SPIRITS ARE SILENT");
   });
 });
 
 describe("OuijaBoard animated spelling", () => {
-  it("shows the letters spelled so far, then the word within 2 seconds", async () => {
+  it("hops 720ms per letter and reveals the word 650ms after the last letter (Req 16.4, 16.5)", async () => {
+    expect(LETTER_MS).toBe(720);
+    expect(REVEAL_DELAY_MS).toBe(650);
+    expect(lensMove(LETTER_MS).duration).toBeCloseTo(0.72);
+    const start = performance.now();
     render(<OuijaBoard verdictWord="OOM" askCount={1} />);
     expect(screen.getByTestId("ouija-text")).toHaveAttribute("data-state", "spelling");
-    await waitFor(() => expect(text()).toBe("OOM"), { timeout: 2500 });
+    await waitFor(() => expect(screen.getByTestId("ouija-text")).toHaveAttribute("data-state", "done"), { timeout: 5000 });
+    const elapsed = performance.now() - start;
+    // 3 letters x 720ms + 650ms = 2810ms. The lower bound is firm; the upper bound allows scheduler slack.
+    expect(elapsed).toBeGreaterThanOrEqual(2700);
+    expect(elapsed).toBeLessThan(4500);
+    expect(text()).toBe("OOM");
     expect(at()).toBe("M");
-  });
+  }, 10000);
+
+  it("still shows the full spelled letters, not the final word, during the 650ms pause", async () => {
+    render(<OuijaBoard verdictWord="OM" askCount={1} />);
+    // 2 letters finish at about 1440ms; the word is not final until about 2090ms.
+    await new Promise((r) => setTimeout(r, 1800));
+    expect(screen.getByTestId("ouija-text")).toHaveAttribute("data-state", "spelling");
+    expect(text()).toBe("OM");
+    await waitFor(() => expect(screen.getByTestId("ouija-text")).toHaveAttribute("data-state", "done"), { timeout: 3000 });
+  }, 10000);
 });
 
 describe("OuijaBoard aria-live (Req 9.11)", () => {
@@ -121,7 +141,7 @@ describe("OuijaBoard aria-live (Req 9.11)", () => {
     const observer = new MutationObserver(() => seen.add(region.textContent ?? ""));
     observer.observe(region, { childList: true, subtree: true, characterData: true });
     expect(live()).toBe("PROBE");
-    await waitFor(() => expect(text()).toBe("PROBE"), { timeout: 3000 });
+    await waitFor(() => expect(text()).toBe("PROBE"), { timeout: 7000 });
     observer.disconnect();
     expect([...seen].filter((s) => s !== "PROBE")).toEqual([]);
   });
@@ -137,7 +157,7 @@ describe("OuijaBoard restart", () => {
     expect(screen.getByTestId("ouija-text")).toHaveAttribute("data-state", "spelling");
     expect(live()).toBe("PROBE");
 
-    await waitFor(() => expect(text()).toBe("PROBE"), { timeout: 3000 });
+    await waitFor(() => expect(text()).toBe("PROBE"), { timeout: 7000 });
     expect(at()).toBe("E");
     expect(live()).toBe("PROBE");
   });
@@ -146,7 +166,26 @@ describe("OuijaBoard restart", () => {
     const { rerender } = render(<OuijaBoard verdictWord="OOM" askCount={1} />);
     rerender(<OuijaBoard verdictWord="OOM" askCount={2} />);
     expect(screen.getByTestId("ouija-text")).toHaveAttribute("data-state", "spelling");
-    await waitFor(() => expect(text()).toBe("OOM"), { timeout: 3000 });
+    await waitFor(() => expect(text()).toBe("OOM"), { timeout: 7000 });
     expect(at()).toBe("M");
+  });
+});
+
+describe("OuijaBoard ambient loops (Req 16.6, 17.1)", () => {
+  const css = readFileSync(resolve(__dirname, "OuijaBoard.css"), "utf8");
+  const motion = readFileSync(resolve(__dirname, "../styles/motion.css"), "utf8");
+  const source = readFileSync(resolve(__dirname, "OuijaBoard.tsx"), "utf8");
+
+  it("flickers the candle and sways the planchette every 1.3s in pure CSS", () => {
+    expect(css).toMatch(/\.board__candle\s*\{[^}]*animation:\s*candle-flicker 1\.3s/);
+    expect(css).toMatch(/\.board__planchette-sway\s*\{[^}]*animation:\s*sway 1\.3s/);
+    expect(motion).toMatch(/@keyframes candle-flicker\b/);
+    expect(motion).toMatch(/@keyframes sway\b/);
+    expect(source).not.toMatch(/setInterval/);
+  });
+
+  it("renders the sway wrapper inside the planchette", () => {
+    render(<OuijaBoard verdictWord={null} askCount={0} />);
+    expect(screen.getByTestId("planchette").querySelector(".board__planchette-sway")).not.toBeNull();
   });
 });

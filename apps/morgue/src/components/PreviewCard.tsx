@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import type { EvidenceBundle, PrecomputedAnswer } from "@spectral/schema";
 import { useMorgueData } from "../data/DataContext.js";
 import { headlineClaim } from "../domain/headlineClaim.js";
 import { formatTeaserLine, teaserLines } from "../domain/teaserLines.js";
+import { buildTeaser } from "./previewTeaser.js";
 
 /** The one evidence id that is always shown as a teaser line, even when burning it changes nothing. */
 export const TEASER_EXTRA_EVIDENCE_ID = "E007";
@@ -42,7 +43,21 @@ function letterPos(i: number): { x: number; y: number } {
   return { x: 22 + t * (BOARD_W - 44), y: (row === 0 ? 22 : 50) - arch };
 }
 
-function MiniBoard({ word }: { word: string }) {
+/** Where the planchette waits between teaser loops: between the two rows, centred. */
+const TEASER_HOME = { x: BOARD_W / 2, y: 36 + 3 };
+
+/** The letters of the word, in spelling order, that exist on the board. */
+function spelledStops(word: string) {
+  return Array.from(word.toUpperCase())
+    .filter((ch) => ALPHABET.includes(ch))
+    .map((ch) => ({ ch, ...letterPos(ALPHABET.indexOf(ch)) }));
+}
+
+/**
+ * Mini board. At rest it shows the final state: letters lit, planchette on the last letter, word shown.
+ * The loop (hop, light, fade) is CSS only, switched on by `.home[data-motion="on"]` in HomeScreen.css.
+ */
+function MiniBoard({ word, plan }: { word: string; plan: ReturnType<typeof buildTeaser> }) {
   const lit = new Set(Array.from(word.toUpperCase()));
   const last = Array.from(word.toUpperCase())
     .reverse()
@@ -65,12 +80,30 @@ function MiniBoard({ word }: { word: string }) {
           </text>
         );
       })}
+      {Array.from(plan.litAt.keys()).map((ch) => {
+        const p = letterPos(ALPHABET.indexOf(ch));
+        return (
+          <text
+            key={`cover-${ch}`}
+            x={p.x}
+            y={p.y}
+            textAnchor="middle"
+            dominantBaseline="middle"
+            className="preview__letter preview__letter-cover"
+            data-letter={ch}
+          >
+            {ch}
+          </text>
+        );
+      })}
       <g className="preview__planchette" transform={`translate(${rest.x} ${rest.y + 3})`}>
-        <path
-          d="M0 -13 C9 -7 14 1 13 9 C12 15 7 17 0 17 C-7 17 -12 15 -13 9 C-14 1 -9 -7 0 -13 Z"
-          className="preview__planchette-body"
-        />
-        <circle cx="0" cy="3" r="5" className="preview__planchette-lens" />
+        <g className="preview__planchette-sway">
+          <path
+            d="M0 -13 C9 -7 14 1 13 9 C12 15 7 17 0 17 C-7 17 -12 15 -13 9 C-14 1 -9 -7 0 -13 Z"
+            className="preview__planchette-body"
+          />
+          <circle cx="0" cy="3" r="5" className="preview__planchette-lens" />
+        </g>
       </g>
     </svg>
   );
@@ -128,6 +161,10 @@ export function PreviewCard({ bundle, index }: PreviewCardProps) {
     [answerIndex, bundleId, answers],
   );
   const heading = index === undefined ? "DRAWER" : `DRAWER ${String(index + 1).padStart(3, "0")}`;
+  const plan = useMemo(
+    () => buildTeaser(spelledStops(fullEntry?.verdict ?? ""), TEASER_HOME),
+    [fullEntry?.verdict],
+  );
   const ready = bundle !== null && fullEntry !== undefined && fullAnswer !== undefined;
 
   return (
@@ -139,12 +176,17 @@ export function PreviewCard({ bundle, index }: PreviewCardProps) {
       </div>
       {ready ? (
         <>
-          <div className="preview__board-wrap">
+          <div
+            className="preview__board-wrap"
+            data-teaser-cycle-ms={plan.cycleMs}
+            style={{ "--teaser-cycle": `${plan.cycleMs}ms` } as CSSProperties}
+          >
+            <style>{plan.css}</style>
             <div className="preview__yesno" aria-hidden="true">
               <span>YES</span>
               <span>NO</span>
             </div>
-            <MiniBoard word={fullEntry.verdict} />
+            <MiniBoard word={fullEntry.verdict} plan={plan} />
             <div className="preview__word">
               <span className="preview__verdict" style={{ fontSize: `${previewWordSize(fullEntry.verdict)}px` }}>
                 {fullEntry.verdict}

@@ -152,3 +152,36 @@ describe("IncidentHeader", () => {
     expect(screen.getByTestId("verdict-tile")).toHaveTextContent("no claim supported");
   });
 });
+
+describe("IncidentHeader ambient pulses (Req 16, 17)", () => {
+  const css = readFileSync(resolve(__dirname, "./IncidentHeader.css"), "utf8");
+  const motion = readFileSync(resolve(__dirname, "../styles/motion.css"), "utf8");
+
+  it("renders an aria-hidden amber glow element inside the header", () => {
+    renderHeader(worker);
+    const glow = document.querySelector(".incident-bar > .incident-bar__glow");
+    expect(glow).not.toBeNull();
+    expect(glow).toHaveAttribute("aria-hidden", "true");
+    expect(glow?.textContent).toBe("");
+  });
+
+  it("pulses the glow with pulse-amber every 1.1s, pure CSS", () => {
+    expect(css).toMatch(/\.incident-bar__glow\s*\{[^}]*animation:\s*pulse-amber 1\.1s/);
+    const kf = /@keyframes pulse-amber\s*\{[\s\S]*?\n\}/.exec(motion)?.[0] ?? "";
+    expect(kf).toMatch(/opacity:\s*0\.55/);
+    expect(kf).toMatch(/opacity:\s*1;/);
+  });
+
+  it("pulses the live dot with pulse-mint", () => {
+    renderHeader(worker);
+    expect(document.querySelector(".live-pill__dot")).toHaveAttribute("aria-hidden", "true");
+    expect(css).toMatch(/\.live-pill__dot\s*\{[^}]*animation:\s*pulse-mint/);
+  });
+
+  it("animates only transform, opacity, filter and box-shadow", () => {
+    const kf = /@keyframes pulse-(?:amber|mint)\s*\{[\s\S]*?\n\}/g;
+    const props = new Set<string>();
+    for (const block of motion.match(kf) ?? []) for (const m of block.matchAll(/^\s+([a-z-]+):/gm)) props.add(m[1]!);
+    for (const p of props) expect(["opacity", "box-shadow", "transform", "filter"]).toContain(p);
+  });
+});

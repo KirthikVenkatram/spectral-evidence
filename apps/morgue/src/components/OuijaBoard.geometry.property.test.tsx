@@ -81,24 +81,24 @@ describe("Dial spelling budget", () => {
     );
   });
 
-  it("uses a duration-based spring per letter whose durations sum to the planned travel", async () => {
+  // The board paces itself at 720ms per letter (Req 16.4) and does not use the domain budget.
+  it("uses one duration-based 720ms spring per letter", async () => {
+    const shortWord = fc.string({ unit: fc.constantFrom(...LETTERS.split("")), minLength: 1, maxLength: 2 });
     await fc.assert(
-      fc.asyncProperty(wordArb, async (word) => {
+      fc.asyncProperty(shortWord, async (word) => {
         cleanup();
         moves.calls.length = 0;
         render(<OuijaBoard verdictWord={word} askCount={1} />);
-        await waitFor(() => expect(screen.getByTestId("ouija-text").textContent).toBe(word));
+        await waitFor(() => expect(screen.getByTestId("ouija-text").textContent).toBe(word), { timeout: 5000 });
         // Two values (x and y) move per letter.
         const perLetter = moves.calls.filter((_, i) => i % 2 === 0);
         expect(perLetter).toHaveLength(word.length);
         for (const c of moves.calls) expect(c.type).toBe("spring");
-        const seconds = perLetter.reduce((s, c) => s + (c.duration ?? 0), 0);
-        expect(seconds * 1000).toBeLessThanOrEqual(SPELLING_BUDGET_MS + 1e-6);
-        expect(seconds * 1000).toBeCloseTo(spellPath(word).reduce((s, x) => s + x.delayMs, 0), 6);
+        for (const c of perLetter) expect(c.duration).toBeCloseTo(0.72, 6);
       }),
-      { numRuns: 20 },
+      { numRuns: 3 },
     );
-  });
+  }, 30000);
 
   it("builds the spring options from the per-letter delay", () => {
     expect(lensMove(300)).toEqual({ type: "spring", duration: 0.3, bounce: 0.25 });

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from "react";
-import { motion } from "motion/react";
 import { REMOVED_REASON, type Claim, type EvidenceBundle } from "@spectral/schema";
 import { prefersReducedMotion, useReducedMotion } from "../hooks/useReducedMotion.js";
 import { citedQuotesFor, claimIdsCiting } from "../domain/claimSource.js";
 import { kindLabel } from "../domain/evidenceSummary.js";
+import { BURN_STAGE_MS, BurnFx, type BurnStage } from "./BurnFx.js";
 import { BurnedGrave, EmptyGrave } from "./EmptyGrave.js";
 import { EvidenceCard } from "./EvidenceCard.js";
 import { FilterControl, type EvidenceFilter } from "./FilterControl.js";
@@ -43,13 +43,15 @@ export interface EvidenceBoardProps {
   citedIds?: ReadonlySet<string>;
   /** The displayed claims, used to show which claims cite each card. */
   claims?: readonly Pick<Claim, "id" | "citations">[];
+  /** Called with true while a Burn_Sequence ghost is on screen, false when it ends. */
+  onBurnPhase?: (running: boolean) => void;
   ref?: Ref<EvidenceBoardHandle>;
 }
 
-/** Length of the ember-to-ash dissolve (Req 10.4). */
-export const DISSOLVE_MS = 600;
-/** Safety timer: removes any ghost still mounted if the animation callback never fires. */
-export const DISSOLVE_SAFETY_MS = 700;
+/** Length of the Burn_Sequence, from ember to commit (Req 12.2). */
+export const DISSOLVE_MS = BURN_STAGE_MS[3];
+/** Safety timer: removes any ghost still mounted if its stage timers never finish. */
+export const DISSOLVE_SAFETY_MS = DISSOLVE_MS + 100;
 
 interface Ghost {
   id: string;
@@ -58,6 +60,39 @@ interface Ghost {
   left: number;
   width: number;
   height: number;
+  kind: "card" | "row";
+}
+
+/** One Burn_Sequence ghost: walks BurnFx through its stages at BURN_STAGE_MS, then reports done. */
+function BurnGhost({ ghost, onDone }: { ghost: Ghost; onDone: (id: string) => void }) {
+  const [stage, setStage] = useState<BurnStage>(0);
+  useEffect(() => {
+    const timers = [
+      window.setTimeout(() => setStage(1), BURN_STAGE_MS[1]),
+      window.setTimeout(() => setStage(2), BURN_STAGE_MS[2]),
+      window.setTimeout(() => onDone(ghost.id), BURN_STAGE_MS[3]),
+    ];
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [ghost.id, onDone]);
+  return (
+    <div
+      className="dissolve-ghost"
+      data-testid="dissolve-ghost"
+      data-label={ghost.label}
+      data-kind={ghost.kind}
+      data-stage={stage}
+      inert
+      style={{
+        top: ghost.top,
+        left: ghost.left,
+        width: ghost.width,
+        height: ghost.height,
+        ["--burn-h" as string]: `${ghost.height}px`,
+      }}
+    >
+      <BurnFx stage={stage} kind={ghost.kind} />
+    </div>
+  );
 }
 
 const byId = <T extends { id: string }>(a: T, b: T): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -72,6 +107,7 @@ export function EvidenceBoard({
   original,
   citedIds,
   claims,
+  onBurnPhase,
   ref,
 }: EvidenceBoardProps) {
   const rootRef = useRef<HTMLElement>(null);
@@ -147,9 +183,9 @@ export function EvidenceBoard({
     if (focusEvidenceId) focusCard(focusEvidenceId);
   }, [focusEvidenceId, focusCard]);
 
-  // Burn dissolve (Req 10.4 to 10.6). A visual layer only: the domain state has already changed.
+  // Burn_Sequence (Req 12.1 to 12.6). A visual layer only: the domain state has already changed.
   // After each commit we remember where every live item sits. When an item leaves the live set,
-  // a text-free ghost plays ember-to-ash at its last position for 600 ms.
+  // a text-free BurnFx ghost plays the Burn_Sequence at its last position for 1100 ms.
   const reduced = useReducedMotion();
   const lastRects = useRef(new Map<string, Ghost>());
   const lastLive = useRef<Set<string>>(new Set(bundle.evidence.map((e) => e.id)));
@@ -163,6 +199,7 @@ export function EvidenceBoard({
     }
     if (removed.length > 0 && !reduced) setGhosts((g) => [...g, ...removed.filter((r) => !g.some((x) => x.id === r.id))]);
 
+    const rowIds = new Set(rows.map((e) => e.id));
     const root = rootRef.current?.getBoundingClientRect();
     const next = new Map<string, Ghost>();
     if (root) {
@@ -177,12 +214,25 @@ export function EvidenceBoard({
           left: r.left - root.left,
           width: r.width,
           height: r.height,
+          kind: rowIds.has(item.id) ? "row" : "card",
         });
       }
     }
     lastRects.current = next;
     lastLive.current = now;
   });
+  const ghostsRef = useRef(ghosts);
+  ghostsRef.current = ghosts;
+  const dropGhost = useCallback((id: string) => setGhosts((all) => all.filter((x) => x.id !== id)), []);
+  // Req 12.6: while a Burn_Sequence runs, no other one starts.
+  const guardedBurn = useMemo(
+    () => (onBurn ? (id: string) => void (ghostsRef.current.length === 0 && onBurn(id)) : undefined),
+    [onBurn],
+  );
+  const running = ghosts.length > 0;
+  useEffect(() => {
+    onBurnPhase?.(running);
+  }, [running, onBurnPhase]);
   useEffect(() => {
     if (ghosts.length === 0) return;
     const timer = window.setTimeout(() => setGhosts([]), DISSOLVE_SAFETY_MS);
@@ -221,7 +271,7 @@ export function EvidenceBoard({
               item={item}
               quotes={selectedClaimId ? highlightedCitations?.get(item.id) : undefined}
               selectedClaimId={selectedClaimId}
-              onBurn={onBurn}
+              onBurn={guardedBurn}
               citedBy={citedIds && claims ? claimIdsCiting(claims, item.id) : undefined}
               citedQuotes={claims ? citedQuotesFor(claims, item.id) : undefined}
             />
@@ -232,7 +282,7 @@ export function EvidenceBoard({
                 Not cited
               </p>
               {liveRows.map((item) => (
-                <EvidenceCard key={item.id} item={item} variant="row" onBurn={onBurn} />
+                <EvidenceCard key={item.id} item={item} variant="row" onBurn={guardedBurn} />
               ))}
             </div>
           ) : null}
@@ -262,23 +312,7 @@ export function EvidenceBoard({
       {ghosts.length > 0 ? (
         <div className="dissolve-layer" aria-hidden="true" data-testid="dissolve-layer">
           {ghosts.map((g) => (
-            <motion.div
-              key={g.id}
-              className="dissolve-ghost"
-              data-testid="dissolve-ghost"
-              data-label={g.label}
-              inert
-              style={{ top: g.top, left: g.left, width: g.width, height: g.height }}
-              initial={{ opacity: 1, scaleY: 1, filter: "blur(0px)", backgroundColor: "rgba(251,191,36,0.45)" }}
-              animate={{
-                opacity: 0,
-                scaleY: 0.6,
-                filter: "blur(6px)",
-                backgroundColor: ["rgba(251,191,36,0.45)", "rgba(251,113,133,0.35)", "rgba(107,115,133,0)"],
-              }}
-              transition={{ duration: DISSOLVE_MS / 1000, ease: "easeOut" }}
-              onAnimationComplete={() => setGhosts((all) => all.filter((x) => x.id !== g.id))}
-            />
+            <BurnGhost key={g.id} ghost={g} onDone={dropGhost} />
           ))}
         </div>
       ) : null}

@@ -79,6 +79,19 @@
 
 .board__candle {
   opacity: 0.8;
+  animation: candle-flicker 1.3s ease-in-out infinite;
+}
+
+/* The wobble sits on an inner group so it does not fight the x/y motion values on the outer one. */
+.board__planchette-sway {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sway 1.3s ease-in-out infinite;
+}
+
+.board__text--word,
+.board__summary {
+  animation: rise 500ms ease-out both;
 }
 
 .board__glyph {

@@ -68,11 +68,14 @@
   border-radius: 50%;
   background: var(--amber);
   box-shadow: 0 0 5px rgb(242 179 90 / 90%);
+  animation: pulse-amber 1.1s ease-in-out infinite;
 }
 
+/* Burned events stay ember and do not pulse. */
 .timeline__item--burned .timeline__dot {
   background: var(--ember);
   box-shadow: none;
+  animation: none;
 }
 
 .timeline__tag {

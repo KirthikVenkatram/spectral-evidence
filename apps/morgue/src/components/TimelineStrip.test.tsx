@@ -1,5 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { timelineEvents } from "../domain/timeline.js";
 import { bundleByPod } from "../testing/fixtures.js";
@@ -106,5 +108,21 @@ describe("TimelineStrip", () => {
     expect(burned).toHaveLength(1);
     expect(within(burned[0] as HTMLElement).getByText("burned")).toHaveClass("timeline__tag");
     expect(document.querySelectorAll(".timeline__tag")).toHaveLength(1);
+  });
+});
+
+describe("TimelineStrip ambient pulses (Req 17)", () => {
+  const css = readFileSync(resolve(__dirname, "./TimelineStrip.css"), "utf8");
+
+  it("pulses live dots amber and keeps burned dots still", () => {
+    expect(css).toMatch(/\.timeline__dot\s*\{[^}]*animation:\s*pulse-amber 1\.1s/);
+    expect(css).toMatch(/\.timeline__item--burned \.timeline__dot\s*\{[^}]*background:\s*var\(--ember\)[^}]*animation:\s*none/);
+  });
+
+  it("puts burned dots inside the burned item, live dots outside it", () => {
+    const present = new Set([...allIds].filter((id) => id !== "E001"));
+    render(<TimelineStrip events={events} presentEvidenceIds={present} />);
+    expect(document.querySelectorAll(".timeline__item--burned .timeline__dot")).toHaveLength(1);
+    expect(document.querySelectorAll(".timeline__item:not(.timeline__item--burned) .timeline__dot")).toHaveLength(events.length - 1);
   });
 });

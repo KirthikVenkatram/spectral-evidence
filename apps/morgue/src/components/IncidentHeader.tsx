@@ -28,6 +28,7 @@ export function IncidentHeader({ bundle, working, caseNumber, burnedCount, onRes
   return (
     <>
       <header className="incident-bar panel">
+        <span className="incident-bar__glow" aria-hidden="true" />
         <nav aria-label="Breadcrumb" className="incident-bar__nav">
           <span className="incident-bar__logo" aria-hidden="true" />
           <a href={HOME} className="incident-bar__brand hit">

@@ -62,10 +62,36 @@
 
 /* Hero */
 .hero {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 40px 56px;
+}
+
+/* Cursor light. Position comes from --mx/--my, written by one rAF per frame. Alpha stays in 0.07-0.11. */
+.hero__light {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle 380px at var(--mx, 50%) var(--my, 50%),
+    rgb(242 179 90 / 9%),
+    rgb(242 179 90 / 0%) 70%
+  );
+  transition: opacity 200ms ease;
+}
+
+.hero__light[data-active="true"] {
+  opacity: 1;
+}
+
+.hero__copy,
+.hero__preview {
+  position: relative;
+  z-index: 1;
 }
 
 .rise {
@@ -243,6 +269,11 @@
   fill: var(--mint);
 }
 
+.preview__letter-cover {
+  fill: var(--paper-lo);
+  opacity: 0;
+  pointer-events: none;
+}
 .preview__planchette-body {
   fill: #c79b62;
   stroke: #3a2716;
@@ -501,6 +532,9 @@
 
 .drawer-face {
   position: relative;
+  transition:
+    transform 2200ms ease-in-out,
+    filter 2200ms ease-in-out;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -513,6 +547,15 @@
   transform-origin: 50% 0;
 }
 
+/* Hover and focus: the tag snaps to -1.5x its resting angle in 500ms, then swings back over 2200ms (15.10). */
+.drawer:hover .drawer-face,
+.drawer:focus-visible .drawer-face {
+  transform: rotate(calc(var(--drawer-rot, 0deg) * -1.5));
+  filter: brightness(1.1);
+  transition:
+    transform 500ms ease-out,
+    filter 500ms ease-out;
+}
 .drawer-hole {
   position: absolute;
   top: 8px;
@@ -682,4 +725,24 @@
 .home[data-motion="off"] .drawer:hover,
 .home[data-motion="off"] .drawer:focus-visible {
   transform: none;
+}
+
+/* Home loops (15.4, 15.7 to 15.9). Final state above; loops only while motion is on. */
+.home[data-motion="on"] .hero__title .accent {
+  animation: flicker 900ms steps(1, end) infinite;
+}
+.home[data-motion="on"] .preview__planchette {
+  animation: preview-hop var(--teaser-cycle, 12000ms) linear infinite;
+}
+.home[data-motion="on"] .preview__planchette-sway {
+  animation: sway 1.4s ease-in-out infinite;
+}
+.home[data-motion="on"] .preview__word {
+  animation: preview-word var(--teaser-cycle, 12000ms) linear infinite;
+}
+.home[data-motion="on"] .drawer--featured:not(:hover, :focus-visible) .drawer-face {
+  animation: toe-swing 2.2s ease-in-out infinite;
+}
+.home[data-motion="off"] .drawer-face {
+  transition: none;
 }

@@ -1,0 +1,102 @@
+/* Burn_Sequence overlay (docs/mockup-v2/BurnPaper.dc.html). Decorative and text-free.
+   Only transform, opacity, filter and box-shadow animate; max-height collapses at stage 2 (Req 17.2). */
+.burn-fx {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: var(--burn-h, 400px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.burn-fx__paper {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  background: linear-gradient(0deg, #7a2e14 0%, #c46a2c 18%, #dccdad 45%, #efe4cb 100%);
+  box-shadow:
+    0 0 0 2px #ff6a4d,
+    0 0 22px rgb(255 106 77 / 45%);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 380ms ease,
+    transform 380ms ease,
+    filter 380ms ease,
+    box-shadow 380ms ease;
+}
+
+.burn-fx__ash {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(0deg, #3a332c, #5a534a);
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+
+.burn-fx__spark {
+  position: absolute;
+  bottom: 6%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffb06a;
+  box-shadow: 0 0 8px #ff6a4d;
+  opacity: 0;
+  animation: burn-spark-rise 900ms ease-out infinite;
+}
+
+/* Stage 1 (380 ms): grey, lift, tilt, ash overlay. */
+.burn-fx[data-stage="1"] .burn-fx__paper {
+  opacity: 0.55;
+  transform: translateY(-10px) rotate(-1.5deg);
+  filter: grayscale(0.8);
+  box-shadow:
+    0 0 0 1px #5a534a,
+    0 0 0 rgb(255 106 77 / 0%);
+}
+
+.burn-fx[data-stage="1"] .burn-fx__ash,
+.burn-fx[data-stage="2"] .burn-fx__ash,
+.burn-fx[data-stage="3"] .burn-fx__ash {
+  opacity: 0.75;
+}
+
+/* Stage 2 (760 ms): collapse. */
+.burn-fx[data-stage="2"],
+.burn-fx[data-stage="3"] {
+  max-height: 0;
+  transition: max-height 340ms ease;
+}
+
+.burn-fx[data-stage="2"] .burn-fx__paper,
+.burn-fx[data-stage="3"] .burn-fx__paper {
+  opacity: 0;
+  transform: translateY(-10px) rotate(-1.5deg);
+  filter: grayscale(1);
+  transition: opacity 340ms ease;
+}
+
+/* Compact row: ember wash, slide 12px right and grey, collapse. */
+.burn-fx[data-kind="row"] .burn-fx__paper {
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgb(251 113 133 / 35%), rgb(251 191 36 / 18%) 80%);
+  box-shadow: 0 0 14px rgb(255 106 77 / 35%);
+}
+
+.burn-fx[data-kind="row"][data-stage="1"] .burn-fx__paper {
+  transform: translateX(12px);
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.burn-fx[data-kind="row"] .burn-fx__spark {
+  display: none;
+}
+
+/* @keyframes burn-spark-rise lives in styles/motion.css. */
+
+.burn-fx[data-motion="off"] * {
+  animation: none;
+  transition: none;
+}

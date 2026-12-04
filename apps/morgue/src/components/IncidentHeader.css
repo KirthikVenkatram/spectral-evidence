@@ -7,6 +7,24 @@
   gap: 8px 16px;
   padding: 10px 14px;
   border-radius: 6px;
+  position: relative;
+}
+
+/* Amber glow behind the header. Pure CSS pulse; keyframe lives in styles/motion.css. */
+.incident-bar__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 50% 0%, rgb(242 179 90 / 18%), rgb(242 179 90 / 0%) 70%);
+  pointer-events: none;
+  animation: pulse-amber 1.1s ease-in-out infinite;
+}
+
+.incident-bar__nav,
+.incident-bar__actions {
+  position: relative;
+  z-index: 1;
 }
 
 .incident-bar__nav {

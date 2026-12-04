@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../hooks/useReducedMotion.js";
 
 export interface ThreadOverlayProps {
@@ -7,6 +6,10 @@ export interface ThreadOverlayProps {
   claimId: string | null;
   /** Evidence IDs the claim cites that still exist. Order is kept. */
   evidenceIds: readonly string[];
+  /** Hide every Thread at once (Burn_Sequence, Req 16.9). The DOM is removed, so showing again redraws. */
+  hidden?: boolean;
+  /** Wait this long before the draw starts. Read once when a Thread mounts (Req 16.7, 16.10). */
+  delayMs?: number;
 }
 
 export interface Thread {
@@ -19,7 +22,11 @@ export interface Thread {
   y2: number;
 }
 
-export const THREAD_DURATION_S = 0.3;
+export const THREAD_DURATION_S = 0.9;
+/** Normalised path length, so the 1400 → 0 dash offset covers any route. */
+export const THREAD_DASH = 1400;
+/** The end dots fade in this long after the draw starts. */
+export const THREAD_DOT_DELAY_MS = 600;
 export const DESKTOP_QUERY = "(min-width: 1100px)";
 
 /** True at 1100px and wider. Treated as true when `matchMedia` is unavailable (jsdom). */
@@ -82,7 +89,27 @@ export function threadPath(claim: DOMRect, card: DOMRect, origin: DOMRect): stri
  * Decorative threads from the selected claim to each cited, visible evidence card.
  * Render inside a `position: relative` wrapper around the columns.
  */
-export function ThreadOverlay({ claimId, evidenceIds }: ThreadOverlayProps) {
+function ThreadGroup({ thread: t, delayMs, reduced }: { thread: Thread; delayMs: number; reduced: boolean }) {
+  // The delay is fixed when the Thread mounts, so later page timers never restart a drawn Thread.
+  const [delay] = useState(reduced ? 0 : delayMs);
+  const style = { ["--thread-delay" as string]: `${delay}ms` } as CSSProperties;
+  return (
+    <g style={style}>
+      <path
+        className="thread-overlay__path"
+        data-thread-for={t.evidenceId}
+        data-draw-delay={delay}
+        d={t.d}
+        fill="none"
+        pathLength={THREAD_DASH}
+      />
+      <circle className="thread-overlay__dot" data-dot-for={t.evidenceId} data-end="card" cx={t.x2} cy={t.y2} r={4} aria-hidden="true" />
+      <circle className="thread-overlay__dot" data-dot-for={t.evidenceId} data-end="claim" cx={t.x1} cy={t.y1} r={4} aria-hidden="true" />
+    </g>
+  );
+}
+
+export function ThreadOverlay({ claimId, evidenceIds, hidden = false, delayMs = 0 }: ThreadOverlayProps) {
   const reduced = useReducedMotion();
   const desktop = useDesktop();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -174,7 +201,7 @@ export function ThreadOverlay({ claimId, evidenceIds }: ThreadOverlayProps) {
 
   if (!desktop) return null; // Mobile_Layout has no gutters, so no overlay DOM.
 
-  const shown = claimId === null ? [] : threads;
+  const shown = claimId === null || hidden ? [] : threads;
 
   return (
     <svg
@@ -186,19 +213,7 @@ export function ThreadOverlay({ claimId, evidenceIds }: ThreadOverlayProps) {
       data-motion={reduced ? "off" : "on"}
     >
       {shown.map((t) => (
-        <g key={`${claimId}:${t.evidenceId}`}>
-          <motion.path
-            className="thread-overlay__path"
-            data-thread-for={t.evidenceId}
-            d={t.d}
-            fill="none"
-            initial={reduced ? false : { pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: reduced ? 0 : THREAD_DURATION_S }}
-          />
-          <circle className="thread-overlay__dot" data-dot-for={t.evidenceId} data-end="card" cx={t.x2} cy={t.y2} r={4} aria-hidden="true" />
-          <circle className="thread-overlay__dot" data-dot-for={t.evidenceId} data-end="claim" cx={t.x1} cy={t.y1} r={4} aria-hidden="true" />
-        </g>
+        <ThreadGroup key={`${claimId}:${t.evidenceId}`} thread={t} delayMs={delayMs} reduced={reduced} />
       ))}
     </svg>
   );

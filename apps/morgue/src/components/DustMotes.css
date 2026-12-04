@@ -1,0 +1,26 @@
+.dust-motes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dust-mote {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(242 179 90 / 80%);
+  opacity: 0;
+  animation: mote-rise 9s ease-in-out infinite;
+}
+
+.dust-mote--mint {
+  background: rgb(159 242 207 / 80%);
+}
+
+.dust-motes[data-motion="off"] .dust-mote {
+  animation: none;
+  opacity: 0.25;
+}

@@ -41,6 +41,19 @@
 .answer-card {
   position: relative;
   text-decoration: none;
+  transition: box-shadow 400ms ease;
+}
+/* While Threads are on, the answer card carries a mint glow ring (Req 16.11). */
+.incident__columns[data-threads="on"] .answer-card {
+  box-shadow:
+    0 0 0 1.5px var(--mint),
+    0 0 18px 2px color-mix(in srgb, var(--mint) 45%, transparent),
+    0 8px 22px rgb(0 0 0 / 45%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .answer-card {
+    transition: none;
+  }
 }
 
 .answer-card__inner {

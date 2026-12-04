@@ -48,18 +48,27 @@
   stroke-linejoin: round;
   opacity: 0.8;
   filter: drop-shadow(0 0 4px var(--mint));
+  /* pathLength is normalised to 1400 in ThreadOverlay. */
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 0;
+  animation: thread-draw 900ms cubic-bezier(0.4, 0, 0.2, 1) var(--thread-delay, 0ms) both;
 }
+/* @keyframes thread-draw lives in styles/motion.css. */
 
-/* End dots fade in 600ms after the 300ms path draw. Opacity only. */
+/* End dots fade in 600ms after the draw starts. Opacity only. */
 .thread-overlay__dot {
   fill: var(--mint);
   opacity: 1;
-  animation: thread-dot-in 200ms ease-out 900ms backwards;
+  animation: thread-dot-in 300ms ease calc(var(--thread-delay, 0ms) + 600ms) backwards;
 }
 
 /* @keyframes thread-dot-in lives in styles/motion.css. */
 
 @media (prefers-reduced-motion: reduce) {
+  .thread-overlay__path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
   .thread-overlay__dot {
     animation: none;
     opacity: 1;

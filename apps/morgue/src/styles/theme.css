@@ -201,3 +201,10 @@ button:not(:disabled):hover,
     scroll-behavior: auto !important;
   }
 }
+
+/* Pause every ambient loop while the page is hidden (Req 17.4). */
+[data-page-hidden="true"] *,
+[data-page-hidden="true"] *::before,
+[data-page-hidden="true"] *::after {
+  animation-play-state: paused !important;
+}
