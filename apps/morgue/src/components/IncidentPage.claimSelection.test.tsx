@@ -64,6 +64,7 @@ function answer(): PrecomputedAnswer {
       promptTrimmed: false,
       trimmedEvidenceIds: [],
       failureReasons: [],
+      quotesSnapped: 0,
     },
   };
 }
@@ -83,7 +84,7 @@ async function renderAnswered() {
       <IncidentPage bundle={bundle} />
     </DataContext.Provider>,
   );
-  await userEvent.click(screen.getByRole("button", { name: "Ask the spirits" }));
+  await userEvent.click(screen.getByRole("button", { name: "Summon the answer" }));
   await screen.findByText("The container was killed for memory");
 }
 
@@ -193,7 +194,7 @@ describe("IncidentPage claim selection", () => {
 
   it("clicking a citation chip moves focus to its card (7.5)", async () => {
     await renderAnswered();
-    await userEvent.click(screen.getByRole("button", { name: "E010" }));
+    await userEvent.click(screen.getByRole("button", { name: /^E010/ }));
     expect(card("E010")).toHaveFocus();
     await userEvent.click(screen.getByRole("button", { name: "E004" }));
     expect(card("E004")).toHaveFocus();

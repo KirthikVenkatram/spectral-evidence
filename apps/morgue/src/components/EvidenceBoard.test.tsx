@@ -2,6 +2,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { REMOVED_REASON, type EvidenceBundle } from "@spectral/schema";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { burnName } from "../testing/burn.js";
 import { EvidenceBoard } from "./EvidenceBoard.js";
 import { PREVIEW_CHARS } from "./EvidenceCard.js";
 
@@ -109,8 +110,8 @@ describe("EvidenceBoard Burn button", () => {
         onBurn={onBurn}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Burn evidence E002" }));
-    expect(screen.getByRole("button", { name: "Burn evidence E001" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: burnName("E002") }));
+    expect(screen.getByRole("button", { name: burnName("E001") })).toBeTruthy();
     expect(onBurn).toHaveBeenCalledExactlyOnceWith("E002");
   });
 });

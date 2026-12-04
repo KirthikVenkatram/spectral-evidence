@@ -1,25 +1,33 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { EvidenceBundle } from "@spectral/schema";
 import { useMorgueData } from "../data/DataContext.js";
-import { formatRoute } from "../domain/route.js";
+import { drawerSort } from "../domain/liveVerdict.js";
+import { timelineEvents } from "../domain/timeline.js";
 import { verdictWord } from "../domain/spelling.js";
 import { citedEvidenceFor } from "../domain/claimSelection.js";
+import { citedIdSet, claimSummary } from "../domain/claimSource.js";
 import { useIncidentState } from "../hooks/useIncidentState.js";
 import { ChangeSummary } from "./ChangeSummary.js";
 import { EvidenceBoard, type EvidenceBoardHandle } from "./EvidenceBoard.js";
+import { IncidentHeader } from "./IncidentHeader.js";
 import { OuijaBoard } from "./OuijaBoard.js";
 import { Parchment } from "./Parchment.js";
+import { NO_PRESET_TEXT, QuestionPicker, SUMMON_NAME } from "./QuestionPicker.js";
+import { ThreadOverlay } from "./ThreadOverlay.js";
+import { TimelineStrip } from "./TimelineStrip.js";
+import "./IncidentPage.css";
 
 export interface IncidentPageProps {
   /** The validated bundle for the current `#/incident/<bundleId>` route. */
   bundle: EvidenceBundle;
 }
 
-export const NO_PRESET_TEXT = "No pre-computed question for this incident";
+export { NO_PRESET_TEXT };
 export const NEXT_ACTION_TEXT = "Burn another card, ask a different question, or Restore all";
+export const ANSWER_HINT_TEXT = "The answer appears here after you press Summon the answer.";
 
 export function IncidentPage({ bundle }: IncidentPageProps) {
-  const { answerIndex, loader } = useMorgueData();
+  const { answerIndex, loader, bundles } = useMorgueData();
   const inc = useIncidentState(bundle, answerIndex, loader);
   const { state, questions, displayed, loading, notice, hasBurned, burnedIds, lastIssue } = inc;
   const { challenge, question } = state;
@@ -49,101 +57,108 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
     [displayed, inc.selectedClaimId],
   );
   const highlighted = useMemo(() => citedEvidenceFor(selectedClaim, presentIds), [selectedClaim, presentIds]);
+  // Evidence cited by any displayed claim is a card. Everything else is a compact row.
+  const citedIds = useMemo(() => citedIdSet(displayed?.claims ?? []), [displayed]);
+
+  const caseNumber = useMemo(() => {
+    const sorted = [...bundles].sort(drawerSort);
+    const at = sorted.findIndex((b) => b.bundleId === bundle.bundleId);
+    return at >= 0 ? at + 1 : 1;
+  }, [bundles, bundle.bundleId]);
+  // Events come from the loaded bundle, so a burned event stays visible as "burned" (Req 4.5).
+  const timeline = useMemo(() => timelineEvents(bundle), [bundle]);
 
   const asked = inc.askCount > 0 || hasBurned;
   // A burn respells the board even before the first ask (Req 9.16).
   const boardAskCount = asked ? Math.max(inc.askCount, 1) : 0;
-  const askIsPrimary = !asked;
+  // One line under the verdict, taken from the displayed answer's first claim (Req 7.6).
+  const summary = displayed && !displayed.silent ? claimSummary(displayed.claims[0]) : undefined;
+  const focusCard = (evidenceId: string) => boardRef.current?.focusCard(evidenceId);
 
   return (
-    <section>
-      <a href={formatRoute({ kind: "home" })}>Back to the morgue</a>
-      <h1 tabIndex={-1}>{bundle.pod.name}</h1>
-      <dl>
-        <dt>Pod</dt>
-        <dd>{bundle.pod.name}</dd>
-        <dt>Namespace</dt>
-        <dd>{bundle.namespace}</dd>
-        <dt>Trigger</dt>
-        <dd>{bundle.trigger}</dd>
-        <dt>Cluster</dt>
-        <dd>{bundle.cluster}</dd>
-        <dt>Collected at</dt>
-        <dd>
-          <time dateTime={bundle.collectedAt}>{bundle.collectedAt}</time>
-        </dd>
-      </dl>
-
-      {questions.length > 0 ? (
-        <fieldset>
-          <legend>Question the spirits</legend>
-          {questions.map((q, i) => (
-            <label key={q} style={{ display: "block" }}>
-              <input
-                type="radio"
-                name={`question-${bundle.bundleId}`}
-                value={q}
-                checked={question === q}
-                onChange={() => inc.setQuestion(q)}
-                data-testid={`question-${i}`}
-              />{" "}
-              {q}
-            </label>
-          ))}
-          <button
-            type="button"
-            onClick={inc.ask}
-            disabled={loading || question === null}
-            data-primary={askIsPrimary ? "true" : undefined}
-          >
-            Ask the spirits
-          </button>
-        </fieldset>
-      ) : (
-        <p>{NO_PRESET_TEXT}</p>
-      )}
-
-      <div className="challenge-controls">
-        <button
-          type="button"
-          onClick={inc.restoreAll}
-          disabled={!hasBurned}
-          data-primary={asked && hasBurned ? "true" : undefined}
-        >
-          {hasBurned ? `Restore all (${burnedIds.length} burned)` : "Restore all"}
-        </button>
-        {asked ? <p data-testid="next-action">{NEXT_ACTION_TEXT}</p> : null}
-      </div>
-      {lastIssue ? <p role="alert">{lastIssue}</p> : null}
-
-      {loading ? <p role="status">Summoning the answer…</p> : null}
-      {notice ? <p role="alert">{notice}</p> : null}
-
-      <OuijaBoard
-        verdictWord={displayed ? verdictWord(displayed) : null}
-        askCount={boardAskCount}
-        silent={displayed?.silent ?? false}
+    <section className="incident">
+      <IncidentHeader
+        bundle={bundle}
+        working={working}
+        caseNumber={caseNumber}
+        burnedCount={burnedIds.length}
+        onRestoreAll={inc.restoreAll}
       />
+      <TimelineStrip events={timeline} presentEvidenceIds={presentIds} onActivate={focusCard} />
 
-      {changeLines ? <ChangeSummary lines={changeLines} headingRef={summaryRef} /> : null}
-
-      {displayed ? (
-        <Parchment
-          answer={displayed}
+      <div className="incident__columns">
+        <EvidenceBoard
+          ref={boardRef}
+          bundle={working}
+          original={bundle}
+          citedIds={citedIds}
+          {...(displayed ? { claims: displayed.claims } : {})}
+          highlightedCitations={highlighted}
           selectedClaimId={selectedClaim ? selectedClaim.id : null}
-          onSelectClaim={inc.toggle}
-          onCitationActivate={(evidenceId) => boardRef.current?.focusCard(evidenceId)}
-          presentEvidenceIds={presentIds}
+          onBurn={inc.burn}
         />
-      ) : null}
-      <EvidenceBoard
-        ref={boardRef}
-        bundle={working}
-        original={bundle}
-        highlightedCitations={highlighted}
-        selectedClaimId={selectedClaim ? selectedClaim.id : null}
-        onBurn={inc.burn}
-      />
+
+        <section className="dial-col glass" aria-label="Spirit dial">
+          <QuestionPicker bundleId={bundle.bundleId} questions={questions} selected={question} onSelect={inc.setQuestion} />
+          <OuijaBoard
+            verdictWord={displayed ? verdictWord(displayed) : null}
+            askCount={boardAskCount}
+            silent={displayed?.silent ?? false}
+            summary={summary}
+          />
+          {questions.length > 0 ? (
+            <button
+              type="button"
+              className="btn btn--primary summon"
+              onClick={inc.ask}
+              disabled={loading || question === null}
+            >
+              {SUMMON_NAME}
+            </button>
+          ) : null}
+
+          {loading ? (
+            <p role="status" className="dial-col__message">
+              Summoning the answer…
+            </p>
+          ) : null}
+          {notice ? (
+            <p role="alert" className="dial-col__message">
+              {notice}
+            </p>
+          ) : null}
+          {lastIssue ? (
+            <p role="alert" className="dial-col__message">
+              {lastIssue}
+            </p>
+          ) : null}
+
+          {changeLines ? <ChangeSummary lines={changeLines} headingRef={summaryRef} burnedIds={burnedIds} /> : null}
+          {asked ? (
+            <p data-testid="next-action" className="dial-col__next">
+              {NEXT_ACTION_TEXT}
+            </p>
+          ) : null}
+        </section>
+
+        <div className="answer-col">
+          {displayed ? (
+            <Parchment
+              answer={displayed}
+              selectedClaimId={selectedClaim ? selectedClaim.id : null}
+              onSelectClaim={inc.toggle}
+              onCitationActivate={focusCard}
+              presentEvidenceIds={presentIds}
+            />
+          ) : (
+            <p className="answer-col__hint">{ANSWER_HINT_TEXT}</p>
+          )}
+        </div>
+        <ThreadOverlay
+          claimId={selectedClaim ? selectedClaim.id : null}
+          evidenceIds={Array.from(highlighted.keys())}
+        />
+      </div>
     </section>
   );
 }

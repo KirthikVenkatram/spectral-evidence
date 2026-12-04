@@ -1,0 +1,79 @@
+/* Values from docs/mockup/incident.dc.html (question input and chips). */
+.question-picker {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.question-picker__none {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.question-picker__label {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.question-picker__input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgb(167 139 250 / 50%);
+  background: rgb(7 8 12 / 60%);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(167 139 250 / 12%);
+}
+
+.question-picker__input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.question-picker__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.question-picker__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  color: var(--text-3);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.question-picker__chip:has(input:checked) {
+  border-color: rgb(167 139 250 / 60%);
+  background: rgb(167 139 250 / 12%);
+  color: var(--text);
+}
+
+.question-picker__chip:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* The radio is visually hidden but stays in the tab order. */
+.question-picker__radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  opacity: 0;
+}

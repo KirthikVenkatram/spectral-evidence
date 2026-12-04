@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DataContext, type MorgueData } from "./data/DataContext.js";
 import { createDataLoader, type DataLoader, type RejectedFile } from "./data/loader.js";
+import { Aurora } from "./components/Aurora.js";
 import { HomeScreen } from "./components/HomeScreen.js";
+import "./App.css";
 import { IncidentPage } from "./components/IncidentPage.js";
 import { useHashRoute } from "./hooks/useHashRoute.js";
 import { formatRoute } from "./domain/route.js";
@@ -86,42 +88,49 @@ export function App({ loader }: AppProps = {}) {
   }, [routeKey, ready]);
 
   return (
-    <main ref={mainRef}>
-      {state.status === "loading" && <p role="status">Loading the morgue…</p>}
+    <div className="app-root">
+      <Aurora variant={route.kind === "home" ? "home" : "incident"} />
+      <main ref={mainRef} className="app-main">
+        {state.status === "loading" && (
+          <p role="status" className="app-status">
+            Loading the morgue…
+          </p>
+        )}
 
-      {state.status === "failed" && (
-        <section aria-labelledby="load-failed-heading">
-          <h1 id="load-failed-heading" tabIndex={-1}>
-            The morgue could not be opened
-          </h1>
-          <ul>
-            {state.failures.map((f) => (
-              <li key={f.file}>
-                Could not load <code>{f.file}</code>: {f.issues.join("; ")}
-              </li>
-            ))}
-          </ul>
-          <button type="button" onClick={retry}>
-            Try again
-          </button>
-        </section>
-      )}
-
-      {state.status === "ready" && (
-        <DataContext.Provider value={{ ...state.data, loader: activeLoader }}>
-          {state.data.rejected.length > 0 && (
-            <div role="status">
-              {state.data.rejected.map((r) => (
-                <p key={r.file}>
-                  One bundle was rejected: <code>{r.file}</code> ({r.issues.join("; ")})
-                </p>
+        {state.status === "failed" && (
+          <section aria-labelledby="load-failed-heading" className="app-card glass">
+            <h1 id="load-failed-heading" tabIndex={-1}>
+              The morgue could not be opened
+            </h1>
+            <ul>
+              {state.failures.map((f) => (
+                <li key={f.file}>
+                  Could not load <code>{f.file}</code>: {f.issues.join("; ")}
+                </li>
               ))}
-            </div>
-          )}
-          <Routed bundles={state.data.bundles} />
-        </DataContext.Provider>
-      )}
-    </main>
+            </ul>
+            <button type="button" className="btn btn--primary app-button" onClick={retry}>
+              Try again
+            </button>
+          </section>
+        )}
+
+        {state.status === "ready" && (
+          <DataContext.Provider value={{ ...state.data, loader: activeLoader }}>
+            {state.data.rejected.length > 0 && (
+              <div role="status" className="app-notice">
+                {state.data.rejected.map((r) => (
+                  <p key={r.file}>
+                    One bundle was rejected: <code>{r.file}</code> ({r.issues.join("; ")})
+                  </p>
+                ))}
+              </div>
+            )}
+            <Routed bundles={state.data.bundles} />
+          </DataContext.Provider>
+        )}
+      </main>
+    </div>
   );
 }
 
@@ -131,9 +140,9 @@ function Routed({ bundles }: { bundles: MorgueData["bundles"] }) {
   const bundle = bundles.find((b) => b.bundleId === route.bundleId);
   if (!bundle) {
     return (
-      <section>
+      <section className="app-card glass">
         <h1 tabIndex={-1}>No such incident</h1>
-        <a href={formatRoute({ kind: "home" })}>Back to the morgue</a>
+        <a className="hit" href={formatRoute({ kind: "home" })}>Back to the morgue</a>
       </section>
     );
   }

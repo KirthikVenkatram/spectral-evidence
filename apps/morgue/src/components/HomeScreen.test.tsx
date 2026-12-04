@@ -60,13 +60,15 @@ afterEach(() => {
 describe("HomeScreen", () => {
   it("shows the tagline, the three-step strip and the instruction", async () => {
     render(<App loader={loaderFor(fixtures())} />);
-    expect(await screen.findByText("No spectral evidence. Only what the pod left behind.")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "No spectral evidence. Only what the pod left behind." }),
+    ).toBeInTheDocument();
     const steps = within(screen.getByRole("list", { name: "How it works" })).getAllByRole("listitem");
-    expect(steps.map((s) => s.textContent)).toEqual([
-      "1. The collector captures what the pod left behind",
-      "2. The classifier and investigator answer only from that evidence",
-      "3. Burn evidence and ask again to test the answer",
-    ]);
+    expect(steps).toHaveLength(3);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(steps[0]).toHaveTextContent("01 · Capture");
+    expect(steps[1]).toHaveTextContent("02 · Classify");
+    expect(steps[2]).toHaveTextContent("03 · Interrogate");
     expect(screen.getByText("Open a drawer to question the spirits")).toBeInTheDocument();
   });
 
@@ -106,11 +108,11 @@ describe("HomeScreen", () => {
     await screen.findByText("Open a drawer to question the spirits");
     await activate(userEvent.setup());
     await waitFor(() => expect(window.location.hash).toBe(`#/incident/${oom.bundleId}`));
-    const heading = await screen.findByRole("heading", { level: 1, name: oom.pod.name });
+    const heading = await screen.findByRole("heading", { level: 1, name: new RegExp(oom.pod.name) });
     // 4.5: focus moves to the main heading after the route change.
     await waitFor(() => expect(heading).toHaveFocus());
     // 4.4: back link.
-    const back = screen.getByRole("link", { name: "Back to the morgue" });
+    const back = screen.getByRole("link", { name: /back to the morgue/i });
     expect(back).toHaveAttribute("href", "#/");
   });
 
@@ -135,8 +137,8 @@ describe("routing", () => {
     const probe = podByName(bundles, "probe-ghost");
     window.location.hash = `#/incident/${probe.bundleId}`;
     render(<App loader={loaderFor(bundles)} />);
-    expect(await screen.findByRole("heading", { level: 1, name: probe.pod.name })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to the morgue" })).toHaveAttribute("href", "#/");
+    expect(await screen.findByRole("heading", { level: 1, name: new RegExp(probe.pod.name) })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /back to the morgue/i })).toHaveAttribute("href", "#/");
   });
 
   it("shows 'No such incident' with a back link for an unknown bundle id", async () => {
@@ -147,7 +149,7 @@ describe("routing", () => {
     });
     const heading = await screen.findByRole("heading", { name: "No such incident" });
     await waitFor(() => expect(heading).toHaveFocus());
-    expect(screen.getByRole("link", { name: "Back to the morgue" })).toHaveAttribute("href", "#/");
+    expect(screen.getByRole("link", { name: /back to the morgue/i })).toHaveAttribute("href", "#/");
   });
 
   it("moves focus to the home heading when the back link is followed", async () => {
@@ -155,9 +157,9 @@ describe("routing", () => {
     const oom = podByName(bundles, "oom-ghost");
     window.location.hash = `#/incident/${oom.bundleId}`;
     render(<App loader={loaderFor(bundles)} />);
-    await screen.findByRole("heading", { level: 1, name: oom.pod.name });
-    await userEvent.click(screen.getByRole("link", { name: "Back to the morgue" }));
-    const home = await screen.findByRole("heading", { level: 1, name: "Spectral Evidence" });
+    await screen.findByRole("heading", { level: 1, name: new RegExp(oom.pod.name) });
+    await userEvent.click(screen.getByRole("link", { name: /back to the morgue/i }));
+    const home = await screen.findByRole("heading", { level: 1, name: "No spectral evidence. Only what the pod left behind." });
     await waitFor(() => expect(home).toHaveFocus());
     expect(window.location.hash).toBe("#/");
   });

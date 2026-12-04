@@ -50,6 +50,7 @@ function sampleAnswer(): PrecomputedAnswer {
       promptTrimmed: false,
       trimmedEvidenceIds: [],
       failureReasons: [],
+      quotesSnapped: 0,
     },
   } as PrecomputedAnswer;
 }

@@ -1,0 +1,61 @@
+.aurora-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  animation: aurora 16s ease-in-out infinite;
+}
+
+/* Incident page (docs/mockup/incident.dc.html). */
+.aurora-root[data-variant="incident"] .aurora--a {
+  top: -220px;
+  left: 18%;
+  width: 620px;
+  height: 520px;
+  background: radial-gradient(circle, rgb(124 58 237 / 28%), rgb(124 58 237 / 0%) 65%);
+  filter: blur(30px);
+}
+
+.aurora-root[data-variant="incident"] .aurora--b {
+  top: 120px;
+  right: -160px;
+  width: 560px;
+  height: 480px;
+  background: radial-gradient(circle, rgb(20 184 166 / 20%), rgb(20 184 166 / 0%) 65%);
+  filter: blur(30px);
+  animation-delay: -7s;
+}
+
+/* Home (docs/mockup/home.dc.html). */
+.aurora-root[data-variant="home"] .aurora {
+  animation-name: aurora-home;
+}
+
+.aurora-root[data-variant="home"] .aurora--a {
+  top: -260px;
+  left: 8%;
+  width: 760px;
+  height: 620px;
+  background: radial-gradient(circle, rgb(124 58 237 / 32%), rgb(124 58 237 / 0%) 65%);
+  filter: blur(40px);
+}
+
+.aurora-root[data-variant="home"] .aurora--b {
+  top: 40px;
+  right: -120px;
+  width: 620px;
+  height: 540px;
+  background: radial-gradient(circle, rgb(20 184 166 / 24%), rgb(20 184 166 / 0%) 65%);
+  filter: blur(40px);
+  animation-delay: -8s;
+}
+
+.aurora-root[data-motion="off"] .aurora {
+  animation: none;
+}

@@ -1,0 +1,47 @@
+/*
+ * Design tokens, taken from docs/mockup/*.dc.html.
+ *
+ * Contrast (WCAG), text on --bg #07080c / on glass blended over it (#10121a):
+ *   --text       #e6e8ef  16.35 / 15.27
+ *   --text-3     #c3c9d6  ~12.5 / ~11.7
+ *   --text-2     #9aa3b5   7.89 /  7.37
+ *   --teal       #5eead4  13.53 / 12.64
+ *   --violet     #a78bfa   7.36 /  6.87
+ *   --rose       #fb7185   7.44 /  6.95
+ *   --amber      #fbbf24  11.99 / 11.20
+ *   --muted      #6b7385   4.21 /  3.93   <- below 4.5:1: decoration and large text only.
+ * Small text that the mockup sets in muted uses --text-2 instead.
+ */
+:root {
+  color-scheme: dark;
+
+  --bg: #07080c;
+  --glass: rgb(16 18 26 / 65%);
+  --glass-solid: #10121a;
+  --glass-border: rgb(255 255 255 / 8%);
+  --radius-panel: 18px;
+
+  --text: #e6e8ef;
+  --text-3: #c3c9d6;
+  --text-2: #9aa3b5;
+  --muted: #6b7385;
+
+  --teal: #5eead4;
+  --violet: #a78bfa;
+  --rose: #fb7185;
+  --amber: #fbbf24;
+  --blue: #93c5fd;
+
+  --link: #a5b4fc;
+  --link-hover: #c7d2fe;
+
+  --aurora-violet: rgb(124 58 237 / 30%);
+  --aurora-teal: rgb(20 184 166 / 22%);
+
+  --hit: 44px;
+  --focus-ring: var(--violet);
+
+  --font-ui: Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-accent: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}

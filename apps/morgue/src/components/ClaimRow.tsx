@@ -1,4 +1,5 @@
 import type { Claim } from "@spectral/schema";
+import type { ReactNode } from "react";
 import { LevelBadge } from "./LevelBadge.js";
 import "./Parchment.css";
 
@@ -9,15 +10,97 @@ export interface ClaimRowProps {
   onCitationActivate?: ((evidenceId: string) => void) | undefined;
   /** Cited IDs absent from this set render as "burned" with no link. Omitted means all present. */
   presentEvidenceIds?: ReadonlySet<string> | undefined;
+  /** "headline" is the answer card claim (quotes on chips); "supporting" is a row (IDs only). */
+  variant?: "headline" | "supporting" | undefined;
+  /** Headline only: rendered between the claim and its chips (the Certainty_Meter). */
+  children?: ReactNode;
+}
+
+function Citations({
+  claim,
+  withQuote,
+  onCitationActivate,
+  presentEvidenceIds,
+}: Pick<ClaimRowProps, "claim" | "onCitationActivate" | "presentEvidenceIds"> & { withQuote: boolean }) {
+  return (
+    <ul
+      className={`claim-row__citations${withQuote ? "" : " claim-row__citations--ids"}`}
+      aria-label={`Citations for claim ${claim.id}`}
+    >
+      {claim.citations.map((c, i) => {
+        const present = presentEvidenceIds ? presentEvidenceIds.has(c.evidenceId) : true;
+        return (
+          <li key={`${c.evidenceId}:${i}`}>
+            {present ? (
+              <button
+                type="button"
+                className={`citation-chip hit${withQuote ? "" : " citation-chip--id"}`}
+                onClick={() => onCitationActivate?.(c.evidenceId)}
+              >
+                <span className="citation-chip__id">{c.evidenceId}</span>
+                {withQuote ? <span className="citation-chip__quote">{`\u201C${c.quote}\u201D`}</span> : null}
+              </button>
+            ) : (
+              <span className="citation-chip citation-chip--burned">{c.evidenceId} burned</span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 /**
  * One claim. The claim body is a native button (click, Enter, Space; aria-pressed).
  * Citation chips are siblings of that button, not children, because buttons cannot nest.
+ *
+ * The headline variant returns three list items (claim, extra slot, chips) so that the meter's
+ * level names never sit inside the claim's own list item.
  */
-export function ClaimRow({ claim, selected = false, onSelect, onCitationActivate, presentEvidenceIds }: ClaimRowProps) {
+export function ClaimRow({
+  claim,
+  selected = false,
+  onSelect,
+  onCitationActivate,
+  presentEvidenceIds,
+  variant = "supporting",
+  children,
+}: ClaimRowProps) {
+  const cls = `claim-row claim-row--${variant}${selected ? " claim-row--selected" : ""}`;
+  const citations = (
+    <Citations
+      claim={claim}
+      withQuote={variant === "headline"}
+      onCitationActivate={onCitationActivate}
+      presentEvidenceIds={presentEvidenceIds}
+    />
+  );
+
+  if (variant === "headline") {
+    return (
+      <>
+        <li className={cls} data-claim-id={claim.id}>
+          <div className="claim-row__head">
+            <span className="claim-row__label">Answer · {claim.id}</span>
+            <LevelBadge level={claim.level} />
+          </div>
+          <button
+            type="button"
+            className="claim-row__body"
+            aria-pressed={selected}
+            onClick={() => onSelect?.(claim.id)}
+          >
+            <span className="claim-row__text">{claim.text}</span>
+          </button>
+        </li>
+        {children ? <li className="claim-row__extra">{children}</li> : null}
+        <li className="claim-row__chips">{citations}</li>
+      </>
+    );
+  }
+
   return (
-    <li className={`claim-row${selected ? " claim-row--selected" : ""}`} data-claim-id={claim.id}>
+    <li className={cls} data-claim-id={claim.id}>
       <button
         type="button"
         className="claim-row__body"
@@ -27,26 +110,7 @@ export function ClaimRow({ claim, selected = false, onSelect, onCitationActivate
         <LevelBadge level={claim.level} />
         <span className="claim-row__text">{claim.text}</span>
       </button>
-      <ul className="claim-row__citations" aria-label={`Citations for claim ${claim.id}`}>
-        {claim.citations.map((c, i) => {
-          const present = presentEvidenceIds ? presentEvidenceIds.has(c.evidenceId) : true;
-          return (
-            <li key={`${c.evidenceId}:${i}`}>
-              {present ? (
-                <button
-                  type="button"
-                  className="citation-chip"
-                  onClick={() => onCitationActivate?.(c.evidenceId)}
-                >
-                  {c.evidenceId}
-                </button>
-              ) : (
-                <span className="citation-chip citation-chip--burned">{c.evidenceId} burned</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {citations}
     </li>
   );
 }

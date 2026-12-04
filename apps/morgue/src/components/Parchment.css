@@ -1,28 +1,59 @@
+/* Answer column. Values from the "Mockup measurements" table in design.md. */
 .parchment {
-  background: var(--bg-1);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.parchment__heading {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.parchment__heading:not(:has(.parchment__rules-only)) {
+  display: contents;
 }
 
 .parchment__rules-only {
-  font-family: var(--font-body);
-  font-size: 0.8rem;
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
   letter-spacing: 0.04em;
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 0 0.4em;
-  margin-left: 0.5em;
-  vertical-align: middle;
+  color: var(--amber);
+  background: rgb(251 191 36 / 14%);
+  border: 1px dashed rgb(251 191 36 / 50%);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+/* Answer card: 1px gradient border, inner panel. */
+.answer-card {
+  padding: 1px;
+  border-radius: 18px;
+  background: linear-gradient(140deg, rgb(167 139 250 / 70%), rgb(94 234 212 / 40%), rgb(255 255 255 / 6%));
+}
+
+.answer-card__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 20px;
+  border-radius: 17px;
+  background: var(--glass-solid);
+  list-style: none;
 }
 
 .parchment__silent {
-  font-family: var(--font-heading);
-  font-size: 1.4rem;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  margin: 1rem 0;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  color: var(--rose);
 }
 
 .parchment__claims,
@@ -32,101 +63,263 @@
   padding: 0;
 }
 
-.claim-row {
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--bg-2);
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 0.75rem;
+.claim-row--headline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.claim-row--selected {
-  border: 2px solid var(--accent);
-  padding: calc(0.5rem - 1px) calc(0.75rem - 1px);
+.claim-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.claim-row__label {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.claim-row__extra,
+.claim-row__chips {
+  list-style: none;
 }
 
 .claim-row__body {
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: 0.4rem;
+  gap: 10px;
   width: 100%;
   background: none;
   border: 0;
-  padding: 0.25rem 0;
-  color: var(--text);
+  border-radius: 8px;
+  padding: 0;
+  color: var(--text-3);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.claim-row__body[aria-pressed="true"] .claim-row__text {
+.claim-row--headline .claim-row__body {
+  color: var(--text);
+}
+
+.claim-row--headline .claim-row__text {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.claim-row--supporting .claim-row__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.claim-row--selected .claim-row__text {
   text-decoration: underline;
+  text-decoration-color: var(--violet);
   text-underline-offset: 0.2em;
+}
+
+.claim-row--supporting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+
+.claim-row--supporting.claim-row--selected {
+  border-color: rgb(167 139 250 / 60%);
+  background: rgb(167 139 250 / 8%);
 }
 
 .claim-row__citations {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-top: 0.4rem;
+  gap: 6px;
+}
+
+.claim-row__citations--ids {
+  padding-left: 92px;
 }
 
 .citation-chip {
-  display: inline-block;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
   font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: var(--text);
-  background: var(--bg-0);
-  border: 1px solid var(--text-muted);
-  border-radius: 999px;
-  padding: 0.1rem 0.6rem;
+  font-size: 12px;
+  color: var(--teal);
+  background: rgb(94 234 212 / 10%);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 4px 9px;
   cursor: pointer;
 }
 
+.citation-chip--id {
+  font-size: 11px;
+}
+
+.citation-chip__quote {
+  min-width: 0;
+  max-width: 26ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-3);
+}
+
 .citation-chip--burned {
-  color: var(--text-muted);
-  border-style: dashed;
+  color: var(--rose);
+  background: transparent;
+  border: 1px dashed rgb(251 113 133 / 40%);
   text-decoration: line-through;
   cursor: default;
 }
 
+/* Level pill */
 .level-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  border: 1px solid currentcolor;
-  border-radius: 3px;
-  padding: 0 0.45rem;
+  justify-content: center;
+  gap: 5px;
+  min-width: 82px;
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: capitalize;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 3px 8px;
+}
+
+.claim-row--headline .level-badge {
+  min-width: 0;
+  font-size: 12px;
+  padding: 4px 10px;
 }
 
 .level-badge--confirmed {
-  color: var(--accent);
+  color: var(--teal);
+  background: rgb(94 234 212 / 15%);
+  border-color: rgb(94 234 212 / 15%);
 }
 
 .level-badge--probable {
-  color: var(--text);
+  color: var(--amber);
+  background: rgb(251 191 36 / 14%);
+  border-color: rgb(251 191 36 / 14%);
 }
 
 .level-badge--hypothesis {
-  color: var(--text-muted);
+  color: var(--violet);
+  background: transparent;
   border-style: dashed;
+  border-color: rgb(167 139 250 / 60%);
 }
 
+/* Certainty meter */
+.certainty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.certainty__bar,
+.certainty__labels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.certainty__segment {
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 10%);
+  transition: background-color 0.4s ease;
+}
+
+.certainty--confirmed .certainty__segment--on {
+  background: var(--teal);
+}
+
+.certainty--probable .certainty__segment--on {
+  background: var(--amber);
+}
+
+.certainty--hypothesis .certainty__segment--on {
+  background: var(--violet);
+}
+
+.certainty__label {
+  font-size: 11px;
+  color: var(--text-2);
+  transition: color 0.4s ease;
+}
+
+.certainty__label:nth-child(2) {
+  text-align: center;
+}
+
+.certainty__label:nth-child(3) {
+  text-align: right;
+}
+
+.certainty__label--current {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Supporting facts */
+.supporting {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+}
+
+.supporting__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.supporting__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Can't see */
 .cannot-see {
-  margin-top: 1rem;
-}
-
-.cannot-see--empty {
-  color: var(--text-muted);
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px dashed rgb(255 255 255 / 12%);
+  font-size: 14px;
+  color: var(--text-3);
 }
 
 .cannot-see__heading {
-  font-size: 1rem;
-  margin: 0 0 0.25rem;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
 }
 
 .cannot-see__list {
@@ -134,34 +327,30 @@
   padding-left: 1.25rem;
 }
 
+/* Provenance */
 .provenance {
-  margin-top: 1rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--border);
-  color: var(--text-muted);
-  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-2);
 }
 
 .provenance__list {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
+  gap: 6px 14px;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.provenance__list dt {
-  display: inline;
+.provenance__chip--ok {
+  color: var(--teal);
 }
 
-.provenance__list dt::after {
-  content: ": ";
+.provenance__key {
+  color: var(--text-2);
 }
 
-.provenance__list dd {
-  display: inline;
-  margin: 0;
-}
-
-.provenance__note {
-  margin: 0.25rem 0 0;
+.provenance__key::after {
+  content: ":";
 }

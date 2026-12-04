@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { EvidenceItem } from "@spectral/schema";
+import { evidenceSummary, kindLabel } from "../domain/evidenceSummary.js";
 import { splitByQuote, type ContentSegment } from "../domain/quoteMark.js";
 import "./EvidenceBoard.css";
 
@@ -53,10 +54,22 @@ export interface EvidenceCardProps {
   quotes?: readonly string[] | undefined;
   selectedClaimId?: string | null;
   onBurn?: ((id: string) => void) | undefined;
+  /** "card" (default) is the full card for cited evidence. "row" is the compact form. */
+  variant?: "card" | "row";
+  /** IDs of the displayed claims that cite this item. Shown as "cited · a1 a2". */
+  citedBy?: readonly string[] | undefined;
 }
 
-/** Evidence_Card (Req 6.2, 6.3, 6.5, 6.8, 7.2, 7.3, 7.7, 7.9, 7.11). Content is rendered as text nodes and <mark> only. */
-export function EvidenceCard({ item, quotes, selectedClaimId, onBurn }: EvidenceCardProps) {
+function Flame() {
+  return (
+    <svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z" />
+    </svg>
+  );
+}
+
+/** Evidence_Card (Req 6.5 to 6.8, 7.2, 7.3, 7.7, 7.9, 7.11). Content is rendered as text nodes and <mark> only. */
+export function EvidenceCard({ item, quotes, selectedClaimId, onBurn, variant = "card", citedBy }: EvidenceCardProps) {
   const highlighted = quotes !== undefined;
   const cited = quotes ?? [];
   const [manual, setManual] = useState(false);
@@ -73,13 +86,58 @@ export function EvidenceCard({ item, quotes, selectedClaimId, onBurn }: Evidence
   const shown = expanded || !truncatable ? item.content : item.content.slice(0, PREVIEW_CHARS);
   const segments = markSegments(shown, cited);
   const headingId = `evidence-heading-${item.id}`;
+  const contentId = useId();
 
+  if (variant === "row") {
+    return (
+      <div
+        className="evidence-row"
+        id={`evidence-${item.id}`}
+        data-evidence-id={item.id}
+        data-expanded={expanded ? "true" : undefined}
+        tabIndex={-1}
+        aria-labelledby={headingId}
+      >
+        <div className="evidence-row__line">
+          <button
+            type="button"
+            className="evidence-row__toggle hit"
+            aria-expanded={expanded}
+            aria-controls={contentId}
+            onClick={() => setManual(!manual)}
+          >
+            <span id={headingId} className="evidence-row__id">
+              {item.id}
+            </span>
+            <span className="evidence-row__summary">{evidenceSummary(item)}</span>
+            <span className="evidence-row__kind">{kindLabel(item.kind)}</span>
+          </button>
+          {onBurn ? (
+            <button
+              type="button"
+              className="evidence-row__burn hit"
+              aria-label={`Burn evidence ${item.id}`}
+              onClick={() => onBurn(item.id)}
+            >
+              Burn
+            </button>
+          ) : null}
+        </div>
+        <pre id={contentId} className="evidence-card-content evidence-row__content" hidden={!expanded}>
+          {expanded ? item.content : null}
+        </pre>
+      </div>
+    );
+  }
+
+  const citedText = citedBy && citedBy.length > 0 ? `cited · ${citedBy.join(" ")}` : highlighted ? "cited" : null;
   return (
     <article
       className="evidence-card"
       id={`evidence-${item.id}`}
       data-evidence-id={item.id}
       data-highlighted={highlighted ? "true" : undefined}
+      data-cited={citedBy && citedBy.length > 0 ? "true" : undefined}
       tabIndex={-1}
       aria-labelledby={headingId}
     >
@@ -90,15 +148,11 @@ export function EvidenceCard({ item, quotes, selectedClaimId, onBurn }: Evidence
             <span className="visually-hidden"> cited by claim {selectedClaimId}</span>
           ) : null}
         </h3>
-        <span className="evidence-card-kind">{item.kind}</span>
-        <time className="evidence-card-time" dateTime={item.capturedAt}>
+        <span className="evidence-card-kind">{kindLabel(item.kind)}</span>
+        <time className="evidence-card-time visually-hidden" dateTime={item.capturedAt}>
           {item.capturedAt}
         </time>
-        {highlighted ? (
-          <span className="evidence-card-badge" aria-hidden="true">
-            cited
-          </span>
-        ) : null}
+        {citedText ? <span className="evidence-card-badge">{citedText}</span> : null}
       </header>
       <pre className="evidence-card-content" data-truncated={!expanded && truncatable ? "true" : undefined}>
         {segments.map((seg, i) =>
@@ -113,18 +167,24 @@ export function EvidenceCard({ item, quotes, selectedClaimId, onBurn }: Evidence
       </pre>
       <div className="evidence-card-actions">
         {truncatable ? (
-          <button type="button" className="evidence-card-toggle" aria-expanded={expanded} onClick={() => setManual(!manual)}>
+          <button
+            type="button"
+            className="evidence-card-toggle hit"
+            aria-expanded={expanded}
+            onClick={() => setManual(!manual)}
+          >
             {expanded ? "Show less" : "Show full content"}
           </button>
         ) : null}
         {onBurn ? (
           <button
             type="button"
-            className="evidence-card-burn"
-            aria-label={`Burn evidence ${item.id}`}
+            className="evidence-card-burn hit"
+            aria-label={`Burn and ask again, evidence ${item.id}`}
             onClick={() => onBurn(item.id)}
           >
-            Burn
+            <Flame />
+            Burn and ask again
           </button>
         ) : null}
       </div>

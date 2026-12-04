@@ -1,77 +1,169 @@
+/* Values from docs/mockup/incident.dc.html (the dial). */
 .ouija {
-  margin: 1rem 0;
-}
-
-.ouija__layout {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+  flex-direction: column;
   align-items: center;
+  max-width: 100%;
 }
 
-.ouija__svg {
-  flex: 1 1 24rem;
-  max-width: 40rem;
-  height: auto;
+.dial {
+  position: relative;
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 24px;
 }
 
-.ouija__plate {
-  fill: var(--bg-2);
-  stroke: var(--border);
-  stroke-width: 3;
+.dial__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgb(94 234 212 / 0%), #5eead4, #a78bfa, rgb(167 139 250 / 0%) 55%);
+  animation: spin 16s linear infinite;
 }
 
-.ouija__char,
-.ouija__word {
-  fill: var(--text);
-  font-family: var(--font-heading);
+.dial__disc {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #151827, #0a0b12 70%);
+}
+
+.dial__inner {
+  position: absolute;
+  inset: 46px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 7%);
+}
+
+.dial__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Unlit letters are decorative: the verdict is text in the centre. */
+.dial__char {
+  font: 500 14px var(--font-mono);
+  fill: rgb(230 232 239 / 32%);
   text-anchor: middle;
-  dominant-baseline: middle;
-  user-select: none;
+  dominant-baseline: central;
 }
 
-.ouija__char {
-  font-size: 26px;
+.dial__char--lit {
+  fill: var(--teal);
+  filter: drop-shadow(0 0 6px #5eead4);
+  animation: lit 1.4s ease-in-out infinite;
 }
 
-.ouija__word {
-  font-size: 24px;
-  fill: var(--accent);
-  letter-spacing: 0.1em;
+.dial__word {
+  font: 600 12px var(--font-ui);
+  letter-spacing: 0.14em;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.dial__word--yes {
+  fill: var(--teal);
+}
+
+.dial__word--no {
+  fill: var(--text-2);
+}
+
+.dial__lens {
+  filter: drop-shadow(0 0 12px rgb(94 234 212 / 60%));
 }
 
 .ouija__lens {
-  fill: rgb(240 178 74 / 12%);
-  stroke: var(--accent);
-  stroke-width: 3;
+  fill: rgb(94 234 212 / 12%);
+  stroke: var(--teal);
+  stroke-width: 2;
 }
 
-.ouija__lens-core {
-  fill: var(--accent);
+.dial__lens-float {
+  animation: float 3.4s ease-in-out infinite;
 }
 
-.ouija__result {
-  flex: 1 1 12rem;
+.dial__lens-float--still {
+  animation: none;
 }
 
-.ouija__verdict {
+.dial__centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 56px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.dial__caption {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--text-2);
+}
+
+.dial__word-big {
   margin: 0;
-  font-family: var(--font-heading);
-  font-size: 1.5rem;
+  font-size: 64px;
+  font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--accent);
+  line-height: 1;
+  background: linear-gradient(180deg, #ffffff, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
-.ouija__verdict--silent {
-  color: var(--text);
+/* Idle, spelling and long texts do not fit at 64px. */
+.dial__word-big[data-state="idle"],
+.dial__word-big[data-state="spelling"] {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.35;
+  background: none;
+  -webkit-text-fill-color: currentcolor;
+  color: var(--text-3);
 }
 
-/* Visually hidden, still announced by assistive technology. */
+.dial__word-big[data-long="true"][data-state="done"] {
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.dial__summary {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--violet);
+}
+
 .ouija__live {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
   overflow: hidden;
   clip-path: inset(50%);
-  white-space: nowrap;
+}
+
+.ouija[data-motion="off"] .dial__ring,
+.ouija[data-motion="off"] .dial__char--lit,
+.ouija[data-motion="off"] .dial__lens-float {
+  animation: none;
 }

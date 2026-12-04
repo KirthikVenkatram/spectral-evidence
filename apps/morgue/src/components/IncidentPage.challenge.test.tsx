@@ -7,6 +7,7 @@ import { parseBundle, type AnswerIndex, type EvidenceBundle, type PrecomputedAns
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DataContext } from "../data/DataContext.js";
 import type { DataLoader } from "../data/loader.js";
+import { burnName } from "../testing/burn.js";
 import { IncidentPage } from "./IncidentPage.js";
 
 /** Validates: Requirements 9.1, 9.3, 9.10, 9.11, 9.12, 9.17, 10.4, 12.14 */
@@ -40,6 +41,7 @@ function make(removed: string | null, verdict: string, claims: PrecomputedAnswer
       promptTrimmed: false,
       trimmedEvidenceIds: [],
       failureReasons: [],
+      quotesSnapped: 0,
     },
   };
 }
@@ -83,12 +85,12 @@ async function renderAnswered() {
       <IncidentPage bundle={bundle} />
     </DataContext.Provider>,
   );
-  await userEvent.click(screen.getByRole("button", { name: "Ask the spirits" }));
+  await userEvent.click(screen.getByRole("button", { name: "Summon the answer" }));
   await screen.findByText(C1_TEXT);
 }
 
-const burnButton = (id: string) => screen.queryByRole("button", { name: `Burn evidence ${id}` });
-const burn = (id: string) => userEvent.click(screen.getByRole("button", { name: `Burn evidence ${id}` }));
+const burnButton = (id: string) => screen.queryByRole("button", { name: burnName(id) });
+const burn = (id: string) => userEvent.click(screen.getByRole("button", { name: burnName(id) }));
 const restore = () => screen.getByRole("button", { name: /^Restore all/ });
 const ouija = () => screen.getByTestId("ouija-text");
 const grave = (id: string) => document.querySelector(`[data-burned-id="${id}"]`);
@@ -119,7 +121,7 @@ afterEach(() => {
 });
 
 describe("IncidentPage evidence challenge", () => {
-  it("Burn removes the card and shows an Empty_Grave in its place (9.1, 12.14)", async () => {
+  it("Burn removes the card and lists it in the Gone section (9.1, 12.14)", async () => {
     await renderAnswered();
     expect(card("E001")).not.toBeNull();
     expect(grave("E001")).toBeNull();
@@ -132,12 +134,10 @@ describe("IncidentPage evidence challenge", () => {
     expect(g).not.toBeNull();
     expect(g).toHaveTextContent("E001");
     expect(g).toHaveTextContent("burned in Evidence Challenge");
-    // The grave occupies the card's slot: neighbours stay in ID order.
-    const order = Array.from(
-      document.querySelectorAll<HTMLElement>(".evidence-cards > [data-evidence-id], .evidence-cards > [data-burned-id]"),
-    ).map((el) => el.dataset["evidenceId"] ?? el.dataset["burnedId"]);
-    expect(order).toEqual([...order].sort());
-    expect(order).toContain("E001");
+    // The burned item moves to the Gone section and leaves the live list.
+    expect(g?.closest(".gone")).not.toBeNull();
+    expect(g?.closest(".evidence-cards")).toBeNull();
+    expect(document.querySelector(".evidence-cards [data-burned-id]")).toBeNull();
     expect(card("E002")).not.toBeNull();
   });
 
@@ -153,7 +153,7 @@ describe("IncidentPage evidence challenge", () => {
     await screen.findAllByText(GONE_TEXT);
     expect(screen.queryByText(C1_TEXT)).not.toBeInTheDocument();
     expect(screen.getByText(C2_TEXT)).toBeInTheDocument();
-    expect(screen.queryByText(/rules only/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/rules only/i)).not.toBeInTheDocument();
   });
 
   it("Restore all is disabled with nothing burned and enabled with the count after a burn (9.11, 9.12)", async () => {
@@ -234,13 +234,13 @@ describe("IncidentPage evidence challenge", () => {
     await renderAnswered();
     await burn("E001");
     await screen.findAllByText(GONE_TEXT);
-    expect(screen.queryByText(/rules only/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/rules only/i)).not.toBeInTheDocument();
     const callsAfterOne = loadAnswer.mock.calls.length;
 
     await burn("E004");
 
-    expect(await screen.findByText(/rules only/)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /rules only/ })).toBeInTheDocument();
+    expect(await screen.findByText(/rules only/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /rules only/i })).toBeInTheDocument();
     expect(restore()).toHaveTextContent("2 burned");
     expect(loadAnswer.mock.calls.length).toBe(callsAfterOne);
     expect(grave("E001")).not.toBeNull();

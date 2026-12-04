@@ -88,7 +88,7 @@ describe("citation highlighting", () => {
               expect(burned).toBeNull();
               const btn = li.querySelector("button.citation-chip");
               expect(btn).not.toBeNull();
-              expect(btn!.textContent).toBe(id);
+              expect(btn!.querySelector(".citation-chip__id")?.textContent).toBe(id);
             } else {
               expect(burned).not.toBeNull();
               expect(burned!.textContent).toContain(id);

@@ -1,5 +1,6 @@
 import type { AnswerView } from "./answerView.js";
 import { CannotSeeList } from "./CannotSeeList.js";
+import { CertaintyMeter } from "./CertaintyMeter.js";
 import { ClaimRow } from "./ClaimRow.js";
 import { ProvenanceFooter } from "./ProvenanceFooter.js";
 import "./Parchment.css";
@@ -13,7 +14,12 @@ export interface ParchmentProps {
   heading?: string | undefined;
 }
 
-/** The answer panel: claims, Cannot_See_List and Provenance_Footer (5.5 to 5.10, 5.12). */
+/** The visible label for an answer built from classifier Findings (9.1). */
+export function RulesOnlyLabel() {
+  return <span className="parchment__rules-only">Rules only</span>;
+}
+
+/** The answer column: answer card, supporting facts, can't-see card and provenance (8.1 to 8.13). */
 export function Parchment({
   answer,
   selectedClaimId = null,
@@ -22,30 +28,70 @@ export function Parchment({
   presentEvidenceIds,
   heading = "The spirits answer",
 }: ParchmentProps) {
+  const [headline, ...others] = answer.claims;
+
   return (
     <section className="parchment" aria-labelledby="parchment-heading">
       <h2 id="parchment-heading" className="parchment__heading">
-        {heading}
-        {answer.rulesOnly ? <span className="parchment__rules-only"> rules only</span> : null}
+        <span className="visually-hidden">{heading}</span>
+        {answer.rulesOnly ? (
+          <>
+            {" "}
+            <RulesOnlyLabel />
+          </>
+        ) : null}
       </h2>
+
       {answer.silent ? (
-        <p className="parchment__silent">THE SPIRITS ARE SILENT</p>
+        <div className="answer-card">
+          <div className="answer-card__inner">
+            <p className="parchment__silent">THE SPIRITS ARE SILENT</p>
+          </div>
+        </div>
       ) : (
-        <ul className="parchment__claims">
-          {answer.claims.map((claim) => (
-            <ClaimRow
-              key={claim.id}
-              claim={claim}
-              selected={selectedClaimId === claim.id}
-              onSelect={onSelectClaim}
-              onCitationActivate={onCitationActivate}
-              presentEvidenceIds={presentEvidenceIds}
-            />
-          ))}
-        </ul>
+        <>
+          {headline ? (
+            <div className="answer-card">
+              <ul className="answer-card__inner parchment__claims">
+                <ClaimRow
+                  variant="headline"
+                  claim={headline}
+                  selected={selectedClaimId === headline.id}
+                  onSelect={onSelectClaim}
+                  onCitationActivate={onCitationActivate}
+                  presentEvidenceIds={presentEvidenceIds}
+                >
+                  <CertaintyMeter level={headline.level} />
+                </ClaimRow>
+              </ul>
+            </div>
+          ) : null}
+          {others.length > 0 ? (
+            <div className="supporting">
+              <h3 className="supporting__title">Supporting facts</h3>
+              <ul className="parchment__claims supporting__list">
+                {others.map((claim) => (
+                  <ClaimRow
+                    key={claim.id}
+                    claim={claim}
+                    selected={selectedClaimId === claim.id}
+                    onSelect={onSelectClaim}
+                    onCitationActivate={onCitationActivate}
+                    presentEvidenceIds={presentEvidenceIds}
+                  />
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </>
       )}
+
       <CannotSeeList items={answer.cannotEstablish} />
-      {answer.provenance ? <ProvenanceFooter provenance={answer.provenance} /> : null}
+      {answer.provenance ? (
+        <ProvenanceFooter provenance={answer.provenance} />
+      ) : answer.rulesOnly ? (
+        <ProvenanceFooter classifier />
+      ) : null}
     </section>
   );
 }

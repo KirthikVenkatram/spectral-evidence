@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useMotionValue, type AnimationPlaybackControls } from "motion/react";
+import { useReducedMotion } from "../hooks/useReducedMotion.js";
 import { spellPath } from "../domain/spelling.js";
 import "./OuijaBoard.css";
 
 export const SILENT_TEXT = "THE SPIRITS ARE SILENT";
-export const INSTRUCTION_TEXT = "Pick a question, then press Ask the spirits";
+export const INSTRUCTION_TEXT = "Pick a question, then press Summon the answer";
 
 export interface OuijaBoardProps {
   /**
@@ -13,52 +14,53 @@ export interface OuijaBoardProps {
    */
   verdictWord: string | null;
   /**
-   * Number of times the user has pressed "Ask the spirits". Each increment
+   * Number of times the user has pressed "Summon the answer". Each increment
    * respells the word, even when the word is unchanged. 0 means "not asked yet".
    * A change of `verdictWord` (for example after a Burn) also respells.
    */
   askCount: number;
   /** When true the board spells "SILENT" and shows "THE SPIRITS ARE SILENT". */
   silent?: boolean;
+  /** One line shown under the verdict once it is spelled, such as "probable, by E009" (Req 7.6). Not read by the live region. */
+  summary?: string | undefined;
 }
 
-interface Point {
+export interface Point {
   x: number;
   y: number;
 }
 
-const VIEW_W = 640;
-const VIEW_H = 340;
-const REST: Point = { x: VIEW_W / 2, y: 112 };
+/** Dial geometry from docs/mockup/incident.dc.html: a 340px square, letters on a 140px radius. */
+export const DIAL_SIZE = 340;
+export const DIAL_CENTER: Point = { x: DIAL_SIZE / 2, y: DIAL_SIZE / 2 };
+export const DIAL_RADIUS = 140;
+export const LENS_RADIUS = 23;
+/** The mockup's lens sits at (-11px, +159px) from the centre while idle. */
+const REST: Point = { x: DIAL_CENTER.x - 11, y: DIAL_CENTER.y + 159 };
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
-const ROW_ONE = "ABCDEFGHIJKLM".split("");
-const ROW_TWO = "NOPQRSTUVWXYZ".split("");
-const DIGITS = "0123456789".split("");
-
-function buildLayout(): Map<string, Point> {
+/** Letter `i` sits at angle `i * 360 / 26` clockwise from the top. */
+export function buildLayout(): Map<string, Point> {
   const map = new Map<string, Point>();
-  const rowStep = (VIEW_W - 104) / 12;
-  ROW_ONE.forEach((c, i) => map.set(c, { x: 52 + i * rowStep, y: 160 }));
-  ROW_TWO.forEach((c, i) => map.set(c, { x: 52 + i * rowStep, y: 215 }));
-  const digitStep = 48;
-  const digitStart = VIEW_W / 2 - (digitStep * (DIGITS.length - 1)) / 2;
-  DIGITS.forEach((c, i) => map.set(c, { x: digitStart + i * digitStep, y: 270 }));
+  ALPHABET.forEach((ch, i) => {
+    const angle = (i * 2 * Math.PI) / ALPHABET.length;
+    map.set(ch, {
+      x: DIAL_CENTER.x + DIAL_RADIUS * Math.sin(angle),
+      y: DIAL_CENTER.y - DIAL_RADIUS * Math.cos(angle),
+    });
+  });
   return map;
 }
 
 const LAYOUT = buildLayout();
 const WORDS: ReadonlyArray<{ label: string; at: Point }> = [
-  { label: "YES", at: { x: 110, y: 64 } },
-  { label: "NO", at: { x: 530, y: 64 } },
-  { label: "GOODBYE", at: { x: VIEW_W / 2, y: 318 } },
+  { label: "YES", at: { x: 140, y: 88 } },
+  { label: "NO", at: { x: 205, y: 88 } },
 ];
 
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+/** Motion options for one lens move (Req 7.4). A duration-based spring settles within `delayMs`. */
+export function lensMove(delayMs: number) {
+  return { type: "spring", duration: delayMs / 1000, bounce: 0.25 } as const;
 }
 
 /** Points for the letters of `word` that exist on the board, in order. */
@@ -71,14 +73,17 @@ function pointsFor(word: string): Array<{ letter: string; at: Point; delayMs: nu
   return out;
 }
 
+type DialState = "idle" | "spelling" | "done";
+
 /**
- * Ouija_Board (Req 8). SVG board with a Planchette that spells the word with
- * Motion, a text rendering of the word beside it, and one aria-live
- * announcement per ask. Plays no sound.
+ * The Dial (Req 7). A CSS conic ring and disc sit behind an SVG that holds the 26 letters,
+ * YES, NO and the lens. The lens spells the word with Motion springs, a text rendering of the
+ * word sits in the centre, and one `aria-live` announcement is made per ask. Plays no sound.
  */
-export function OuijaBoard({ verdictWord, askCount, silent = false }: OuijaBoardProps) {
+export function OuijaBoard({ verdictWord, askCount, silent = false, summary }: OuijaBoardProps) {
   const word = silent ? "SILENT" : verdictWord;
   const text = silent ? SILENT_TEXT : word;
+  const reduced = useReducedMotion();
 
   const x = useMotionValue(REST.x);
   const y = useMotionValue(REST.y);
@@ -110,7 +115,7 @@ export function OuijaBoard({ verdictWord, askCount, silent = false }: OuijaBoard
       setShownText(finalText);
     };
 
-    if (prefersReducedMotion()) {
+    if (reduced) {
       finish();
       return;
     }
@@ -124,7 +129,7 @@ export function OuijaBoard({ verdictWord, askCount, silent = false }: OuijaBoard
       for (const step of steps) {
         if (cancelled) return;
         setAt(step.letter);
-        const options = { duration: step.delayMs / 1000, ease: "easeInOut" } as const;
+        const options = lensMove(step.delayMs);
         running = [animate(x, step.at.x, options), animate(y, step.at.y, options)];
         await Promise.all(running.map((c) => c.finished ?? c));
       }
@@ -140,51 +145,77 @@ export function OuijaBoard({ verdictWord, askCount, silent = false }: OuijaBoard
         y.set(last.at.y);
       }
     };
-  }, [askCount, word, x, y]);
+  }, [askCount, word, x, y, reduced]);
 
   const asked = askCount > 0 && word !== null;
+  const state: DialState = !asked ? "idle" : spelling || shownText === null ? "spelling" : "done";
   const status = useMemo(() => {
-    if (!asked) return INSTRUCTION_TEXT;
-    if (spelling || shownText === null) return "The spirits are spelling…";
-    return shownText;
-  }, [asked, spelling, shownText]);
+    if (state === "idle") return INSTRUCTION_TEXT;
+    if (state === "spelling") return "The spirits are spelling…";
+    return shownText ?? "";
+  }, [state, shownText]);
+  const caption = state === "done" ? "THE SPIRITS SAY" : state === "spelling" ? "THE SPIRITS SPELL" : "THE SPIRITS WAIT";
+  const lit = useMemo(() => new Set(state === "done" && word ? Array.from(word) : []), [state, word]);
 
   return (
-    <section className="ouija" aria-labelledby="ouija-heading">
-      <h2 id="ouija-heading" className="ouija__heading">
+    <section className="ouija" aria-labelledby="ouija-heading" data-motion={reduced ? "off" : "on"}>
+      <h2 id="ouija-heading" className="visually-hidden">
         The spirit board
       </h2>
-      <div className="ouija__layout">
+      <div className="dial" style={{ width: DIAL_SIZE }}>
+        <div className="dial__ring" aria-hidden="true" data-testid="dial-ring" />
+        <div className="dial__disc" aria-hidden="true" />
+        <div className="dial__inner" aria-hidden="true" />
         <svg
-          className="ouija__svg"
-          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+          className="dial__svg"
+          viewBox={`0 0 ${DIAL_SIZE} ${DIAL_SIZE}`}
           role="img"
-          aria-label="Ouija board with the alphabet, digits, YES, NO and GOODBYE"
+          aria-label="Spirit dial with the letters A to Z, YES and NO"
           data-testid="ouija-svg"
         >
-          <rect className="ouija__plate" x="4" y="4" width={VIEW_W - 8} height={VIEW_H - 8} rx="24" />
           {WORDS.map((w) => (
-            <text key={w.label} className="ouija__word" x={w.at.x} y={w.at.y} data-word={w.label}>
+            <text
+              key={w.label}
+              className={`dial__word dial__word--${w.label.toLowerCase()}`}
+              x={w.at.x}
+              y={w.at.y}
+              data-word={w.label}
+            >
               {w.label}
             </text>
           ))}
           {[...LAYOUT.entries()].map(([ch, p]) => (
-            <text key={ch} className="ouija__char" x={p.x} y={p.y} data-letter={ch}>
+            <text
+              key={ch}
+              className={`dial__char${lit.has(ch) ? " dial__char--lit" : ""}`}
+              x={p.x}
+              y={p.y}
+              data-letter={ch}
+            >
               {ch}
             </text>
           ))}
-          <motion.g className="ouija__planchette" style={{ x, y }} data-testid="planchette" data-at={at ?? ""}>
-            <circle className="ouija__lens" r="20" cx="0" cy="0" />
-            <circle className="ouija__lens-core" r="3" cx="0" cy="0" />
+          <motion.g className="ouija__planchette dial__lens" style={{ x, y }} data-testid="planchette" data-at={at ?? ""}>
+            <g className={`dial__lens-float${spelling ? " dial__lens-float--still" : ""}`}>
+              <circle className="ouija__lens" r={LENS_RADIUS - 1} cx="0" cy="0" />
+            </g>
           </motion.g>
         </svg>
-        <div className="ouija__result">
+        <div className="dial__centre">
+          <div className="dial__caption">{caption}</div>
           <p
-            className={`ouija__verdict${silent ? " ouija__verdict--silent" : ""}`}
+            className={`ouija__verdict dial__word-big${silent ? " ouija__verdict--silent" : ""}`}
+            data-state={state}
+            data-long={status.length > 8 ? "true" : undefined}
             data-testid="ouija-text"
           >
             {status}
           </p>
+          {state === "done" && summary ? (
+            <p className="dial__summary" data-testid="ouija-summary">
+              {summary}
+            </p>
+          ) : null}
         </div>
       </div>
       <div className="ouija__live" role="status" aria-live="polite" aria-atomic="true" data-testid="ouija-live">

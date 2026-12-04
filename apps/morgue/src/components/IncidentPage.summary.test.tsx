@@ -7,6 +7,7 @@ import { parseBundle, type AnswerIndex, type EvidenceBundle, type PrecomputedAns
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DataContext } from "../data/DataContext.js";
 import type { DataLoader } from "../data/loader.js";
+import { burnName } from "../testing/burn.js";
 import { ChangeSummary } from "./ChangeSummary.js";
 import { IncidentPage, NEXT_ACTION_TEXT } from "./IncidentPage.js";
 
@@ -42,6 +43,7 @@ function make(removed: string | null, verdict: string, claims: PrecomputedAnswer
       promptTrimmed: false,
       trimmedEvidenceIds: [],
       failureReasons: [],
+      quotesSnapped: 0,
     },
   };
 }
@@ -92,11 +94,11 @@ async function renderAnswered() {
       <IncidentPage bundle={bundle} />
     </DataContext.Provider>,
   );
-  await userEvent.click(screen.getByRole("button", { name: "Ask the spirits" }));
+  await userEvent.click(screen.getByRole("button", { name: "Summon the answer" }));
   await screen.findByText(C1_TEXT);
 }
 
-const burn = (id: string) => userEvent.click(screen.getByRole("button", { name: `Burn evidence ${id}` }));
+const burn = (id: string) => userEvent.click(screen.getByRole("button", { name: burnName(id) }));
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();

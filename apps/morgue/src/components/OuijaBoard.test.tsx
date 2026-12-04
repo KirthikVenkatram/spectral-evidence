@@ -30,19 +30,32 @@ afterEach(() => {
 });
 
 describe("OuijaBoard board (Req 8.1)", () => {
-  it("draws the alphabet, digits, YES, NO and GOODBYE in SVG", () => {
+  it("draws the 26 letters, YES and NO in SVG, and no digits or GOODBYE (Req 7.3)", () => {
     const { container } = render(<OuijaBoard verdictWord={null} askCount={0} />);
     const svg = screen.getByTestId("ouija-svg");
     expect(svg.tagName.toLowerCase()).toBe("svg");
     const letters = [...container.querySelectorAll("[data-letter]")].map((n) => n.textContent);
-    expect(letters.join("")).toBe("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789");
+    expect(letters.join("")).toBe("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
     const words = [...container.querySelectorAll("[data-word]")].map((n) => n.textContent);
-    expect(words.sort()).toEqual(["GOODBYE", "NO", "YES"]);
+    expect(words.sort()).toEqual(["NO", "YES"]);
+    expect(svg.textContent).not.toMatch(/GOODBYE|[0-9]/);
+  });
+
+  it("keeps the ring decorative and the centre structure in order: caption, word, summary (7.5, 7.6)", async () => {
+    mockReducedMotion(true);
+    const { container } = render(<OuijaBoard verdictWord="OOM" askCount={1} summary="probable, by E001" />);
+    expect(screen.getByTestId("dial-ring")).toHaveAttribute("aria-hidden", "true");
+    const centre = container.querySelector(".dial__centre") as HTMLElement;
+    expect([...centre.children].map((n) => n.textContent)).toEqual(["THE SPIRITS SAY", "OOM", "probable, by E001"]);
+    expect(screen.getByTestId("ouija-live")).not.toContainElement(screen.getByTestId("ouija-summary"));
+    expect(live()).toBe("OOM");
+    const lit = [...container.querySelectorAll(".dial__char--lit")].map((n) => n.textContent).sort();
+    expect(lit).toEqual(["M", "O"]);
   });
 
   it("shows the instruction before the first ask", () => {
     render(<OuijaBoard verdictWord="OOM" askCount={0} />);
-    expect(text()).toBe("Pick a question, then press Ask the spirits");
+    expect(text()).toBe("Pick a question, then press Summon the answer");
     expect(text()).toBe(INSTRUCTION_TEXT);
     expect(live()).toBe("");
   });
