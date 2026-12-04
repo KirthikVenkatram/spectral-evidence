@@ -40,6 +40,10 @@ describe("global stylesheet rules", () => {
     expect(px).toBeGreaterThanOrEqual(2);
   });
 
+  it("shows no ring on a page heading focused from code, and keeps :focus-visible for controls", () => {
+    expect(theme).toMatch(/h1\[tabindex="-1"\]:focus\s*{[^}]*outline:\s*none/);
+    expect(theme).toMatch(/(^|\n):focus-visible\s*{/);
+  });
   it("defines the 44px hit-area helper", () => {
     expect(readFileSync(resolve(here, "tokens.css"), "utf8")).toMatch(/--hit:\s*44px/);
     expect(theme).toMatch(/\.hit::after\s*{[^}]*width:\s*max\(100%,\s*var\(--hit\)\)/);

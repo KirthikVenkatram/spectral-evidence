@@ -105,6 +105,11 @@ mark {
   border: 0;
 }
 
+/* Page headings take focus from code after navigation. That is not keyboard focus: no ring. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
 /* Visible keyboard focus on every interactive element. */
 :focus-visible {
   outline: 2px solid var(--focus-ring);
