@@ -76,3 +76,12 @@ describe("ChangeSummary diff source (Requirement 18.2)", () => {
     expect(summary).not.toHaveTextContent(/\bC\d+:/);
   });
 });
+
+describe("ChangeSummary wording", () => {
+  it("says 'burned by you', never 'Evidence Challenge'", () => {
+    render(<ChangeSummary lines={[{ kind: "cannotEstablish", text: "events: removed in Evidence Challenge" }]} />);
+    const summary = screen.getByTestId("change-summary");
+    expect(summary).toHaveTextContent("events: burned by you");
+    expect(summary.textContent).not.toMatch(/Evidence Challenge/);
+  });
+});

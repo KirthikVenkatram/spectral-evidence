@@ -18,3 +18,11 @@ describe("CannotSeeList", () => {
     expect(screen.getByText("The spirits cannot see: nothing recorded as missing")).toBeTruthy();
   });
 });
+
+describe("CannotSeeList wording", () => {
+  it("says 'burned by you', never 'Evidence Challenge'", () => {
+    render(<CannotSeeList items={["events: removed in Evidence Challenge"]} />);
+    expect(screen.getByText("events: burned by you")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/Evidence Challenge/);
+  });
+});

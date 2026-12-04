@@ -1,4 +1,5 @@
 import { REMOVED_REASON, type MissingEvidence } from "@spectral/schema";
+import { burnedWording } from "../domain/burnedWording.js";
 import { ToeTag } from "./ToeTag.js";
 import "./EvidenceBoard.css";
 
@@ -25,7 +26,7 @@ export function EmptyGrave({ record }: { record: MissingEvidence }) {
     <li className={burned ? "empty-grave empty-grave--burned" : "empty-grave"} data-burned={burned ? "true" : undefined}>
       <span className="empty-grave-kind">{record.kind}</span>
       <span className="empty-grave-body">
-        <span className="empty-grave-reason">{burned ? BURNED_TEXT : record.reason}</span>
+        <span className="empty-grave-reason">{burned ? BURNED_TEXT : burnedWording(record.reason)}</span>
       </span>
       <ToeTag tone={burned ? "ember" : "plain"}>{burned ? "burned" : "missing"}</ToeTag>
     </li>

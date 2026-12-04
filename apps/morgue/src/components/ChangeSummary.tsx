@@ -1,4 +1,5 @@
 import type { Ref } from "react";
+import { burnedWording } from "../domain/burnedWording.js";
 import type { ChangeLine } from "../domain/changeSummary.js";
 import "./ChangeSummary.css";
 
@@ -27,8 +28,9 @@ export function loweredToUnknown(lines: ChangeLine[]): boolean {
 const ROW = /^(.+?): (.+) -> (.+)$/;
 
 function Row({ line }: { line: ChangeLine }) {
-  const m = line.kind === "cannotEstablish" ? null : ROW.exec(line.text);
-  if (!m) return <li data-kind={line.kind} className="change-summary__row">{line.text}</li>;
+  const text = burnedWording(line.text);
+  const m = line.kind === "cannotEstablish" ? null : ROW.exec(text);
+  if (!m) return <li data-kind={line.kind} className="change-summary__row">{text}</li>;
   const [, key, from, to] = m;
   return (
     <li data-kind={line.kind} className="change-summary__row">

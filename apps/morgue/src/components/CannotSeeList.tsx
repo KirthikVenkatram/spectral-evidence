@@ -1,3 +1,4 @@
+import { burnedWording } from "../domain/burnedWording.js";
 import "./CannotSeeList.css";
 
 export interface CannotSeeListProps {
@@ -39,7 +40,7 @@ export function CannotSeeList({ items }: CannotSeeListProps) {
       </h3>
       <ul className="cannot-see__list">
         {items.map((item, i) => (
-          <li key={`${i}:${item}`}>{item}</li>
+          <li key={`${i}:${item}`}>{burnedWording(item)}</li>
         ))}
       </ul>
     </section>
