@@ -142,7 +142,7 @@ describe("IncidentPage", () => {
     const summary = await screen.findByTestId("ouija-summary", undefined, { timeout: 4000 });
     expect(summary).toHaveTextContent(`probable, by ${first} and ${second}`);
     expect(screen.getByTestId("ouija-live")).not.toContainElement(summary);
-    expect(screen.getByTestId("dial-ring")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByTestId("board-wood")).toHaveAttribute("aria-hidden", "true");
   });
 
   it("shows THE SPIRITS ARE SILENT with no claims, the cannot-see list and provenance (5.10)", async () => {

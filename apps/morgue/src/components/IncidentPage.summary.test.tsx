@@ -130,9 +130,9 @@ describe("IncidentPage change summary", () => {
     await burn("E001");
     const summary = await screen.findByTestId("change-summary");
     // Lines diff the live classifier findings (stable ids), never the LLM claim ids.
-    expect(summary).toHaveTextContent("oom: confirmed -> gone");
+    expect(summary).toHaveTextContent("oom: confirmed → gone");
     expect(summary).not.toHaveTextContent("C1:");
-    expect(summary).toHaveTextContent("verdict: OOM -> UNKNOWN");
+    expect(summary).toHaveTextContent("verdict: OOM → UNKNOWN");
     expect(summary).toHaveTextContent(GONE_TEXT);
   });
 
@@ -141,7 +141,8 @@ describe("IncidentPage change summary", () => {
     await burn("E002");
     const summary = await screen.findByTestId("change-summary");
     expect(summary).toHaveTextContent("No change: the remaining evidence supports the same answer");
-    expect(summary.querySelector("li")).toBeNull();
+    expect(summary.querySelectorAll("li")).toHaveLength(1);
+    expect(summary).toHaveTextContent("verdict: OOM (unchanged)");
   });
 
   it("moves focus to the summary heading after a burn (10.1)", async () => {
@@ -169,7 +170,7 @@ describe("IncidentPage change summary", () => {
     await burn("E004");
     await screen.findByTestId("change-summary");
     expect(NEXT_ACTION_TEXT).toBe("Burn another card, ask a different question, or Restore all");
-    expect(screen.getByText(NEXT_ACTION_TEXT)).toBeInTheDocument();
+    expect(screen.getByTestId("change-summary-next")).toHaveTextContent(NEXT_ACTION_TEXT);
   });
 });
 

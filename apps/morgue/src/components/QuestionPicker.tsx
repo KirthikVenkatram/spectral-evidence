@@ -46,6 +46,12 @@ export function QuestionPicker({ bundleId, questions, selected, onSelect }: Ques
               value={q}
               checked={selected === q}
               onChange={() => onSelect(q)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  onSelect(q);
+                }
+              }}
               data-testid={`question-${i}`}
             />
             <span className="question-picker__chip-text">{q}</span>

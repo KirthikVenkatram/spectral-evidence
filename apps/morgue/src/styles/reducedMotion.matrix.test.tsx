@@ -46,9 +46,6 @@ describe("reduced motion: CSS-only animations are switched off by the global blo
     ["home rise", css.home, /\.rise\s*{[^}]*animation:\s*rise/],
     ["hover lift", css.home, /\.drawer\s*{[^}]*transition:[^;]*transform/],
     ["certainty meter fill", css.parchment, /transition:\s*background-color/],
-    ["dial ring", css.ouija, /animation:\s*spin/],
-    ["lit letters", css.ouija, /animation:\s*lit/],
-    ["lens float", css.ouija, /animation:\s*float/],
     ["aurora drift", css.aurora, /animation:\s*aurora/],
   ];
 
@@ -72,9 +69,6 @@ describe("reduced motion: CSS-only animations are switched off by the global blo
 
   it("the data-motion=off rules cover the aurora, dial, home rise and hover lift", () => {
     expect(css.aurora).toMatch(/\.aurora-root\[data-motion="off"\] \.aurora\s*{[^}]*animation:\s*none/);
-    for (const sel of ["dial__ring", "dial__char--lit", "dial__lens-float"]) {
-      expect(css.ouija).toContain(`.ouija[data-motion="off"] .${sel}`);
-    }
     expect(css.home).toMatch(/\.home\[data-motion="off"\] \.rise\s*{[^}]*animation:\s*none/);
     expect(css.home).not.toContain(".preview__ring");
     expect(css.home).toMatch(/\.home\[data-motion="off"\] \.drawer\s*{[^}]*transition:\s*none/);
@@ -96,7 +90,6 @@ describe("reduced motion: components report data-motion=off and still render sta
   it("Dial ring, lens and lit letters (7.12): word, lens position and lit letters are final at once", () => {
     render(<OuijaBoard verdictWord="OOM" askCount={1} summary="probable, by E009" />);
     expect(document.querySelector(".ouija")).toHaveAttribute("data-motion", "off");
-    expect(screen.getByTestId("dial-ring")).toBeInTheDocument();
     expect(screen.getByTestId("ouija-text")).toHaveAttribute("data-state", "done");
     expect(screen.getByTestId("ouija-text")).toHaveTextContent("OOM");
     expect(screen.getByTestId("planchette")).toHaveAttribute("data-at", "M");

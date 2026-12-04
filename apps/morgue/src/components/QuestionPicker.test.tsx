@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -57,6 +59,23 @@ describe("QuestionPicker", () => {
     screen.getByTestId("question-0").focus();
     await userEvent.keyboard("{ArrowDown}");
     expect(screen.getByTestId("question-1")).toBeChecked();
+  });
+
+  it("selects the focused chip with Enter", async () => {
+    const onSelect = vi.fn();
+    render(<Harness onSelect={onSelect} />);
+    screen.getByTestId("question-2").focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenCalledWith(QUESTIONS[2]);
+    expect(screen.getByLabelText("Ask the spirits")).toHaveValue(QUESTIONS[2]);
+  });
+
+  it("styles the selected chip with an amber outline, 44px targets and no legacy tokens", () => {
+    const css = readFileSync(resolve(__dirname, "QuestionPicker.css"), "utf8");
+    expect(css).toMatch(/\.question-picker__chip:has\(input:checked\)\s*{[^}]*border-color:\s*var\(--amber\)/);
+    expect(css).toMatch(/\.question-picker__chip\s*{[^}]*min-height:\s*var\(--hit\)/);
+    expect(css).not.toMatch(/var\(--(teal|violet|rose|blue|glass|text|text-2|text-3)\b/);
+    expect(css).not.toMatch(/gradient/);
   });
 
   it("gives every chip the hit-area class", () => {

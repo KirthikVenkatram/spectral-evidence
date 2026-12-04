@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { EvidenceBundle } from "@spectral/schema";
 import { useMorgueData } from "../data/DataContext.js";
 import { drawerSort } from "../domain/liveVerdict.js";
@@ -69,6 +69,7 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
   // Events come from the loaded bundle, so a burned event stays visible as "burned" (Req 4.5).
   const timeline = useMemo(() => timelineEvents(bundle), [bundle]);
 
+  const [boardSpelling, setBoardSpelling] = useState(false);
   const asked = inc.askCount > 0 || hasBurned;
   // A burn respells the board even before the first ask (Req 9.16).
   const boardAskCount = asked ? Math.max(inc.askCount, 1) : 0;
@@ -112,14 +113,20 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
             askCount={boardAskCount}
             silent={displayed?.silent ?? false}
             summary={summary}
+            onSpellingChange={setBoardSpelling}
           />
           {questions.length > 0 ? (
             <button
               type="button"
               className="btn btn--primary summon"
               onClick={inc.ask}
-              disabled={loading || question === null}
+              disabled={loading || question === null || boardSpelling}
+              aria-busy={boardSpelling}
             >
+              <svg aria-hidden="true" width="16" height="20" viewBox="0 0 16 20" fill="none">
+                <path d="M8 1c1.5 2 3 3.4 3 5.2A3 3 0 0 1 5 6.2C5 4.6 6.5 3 8 1z" fill="currentColor" />
+                <rect x="4.5" y="9" width="7" height="10" rx="1" fill="currentColor" />
+              </svg>
               {SUMMON_NAME}
             </button>
           ) : null}
@@ -140,11 +147,14 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
             </p>
           ) : null}
 
-          {changeLines ? <ChangeSummary lines={changeLines} headingRef={summaryRef} burnedIds={burnedIds} /> : null}
-          {asked ? (
-            <p data-testid="next-action" className="dial-col__next">
-              {NEXT_ACTION_TEXT}
-            </p>
+          {changeLines ? (
+            <ChangeSummary
+              lines={changeLines}
+              headingRef={summaryRef}
+              burnedIds={burnedIds}
+              {...(displayed ? { verdict: displayed.verdict } : {})}
+              onRestoreAll={inc.restoreAll}
+            />
           ) : null}
         </section>
 

@@ -71,8 +71,8 @@ describe("2. Change summary diffs the live classifier findings", () => {
     await renderAsked(payments());
     await userEvent.click(screen.getByRole("button", { name: burnName("E001") }));
     const summary = await screen.findByTestId("change-summary");
-    expect(summary).toHaveTextContent("oom: confirmed -> gone");
-    expect(summary).toHaveTextContent("verdict: OOM -> ROLLOUT");
+    expect(summary).toHaveTextContent("oom: confirmed → gone");
+    expect(summary).toHaveTextContent("verdict: OOM → ROLLOUT");
     // LLM claim ids are numbered fresh per answer and are never diffed.
     expect(summary).not.toHaveTextContent(/\ba\d+:/);
   });

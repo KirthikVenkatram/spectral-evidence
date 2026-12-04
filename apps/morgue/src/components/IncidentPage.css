@@ -57,10 +57,23 @@
 }
 
 .summon {
-  min-height: 48px;
+  width: 100%;
+  min-height: 52px;
   padding: 0 28px;
-  border-radius: 12px;
-  font-size: 15px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  gap: 10px;
+  border: 1px solid #ffd08a;
+  box-shadow: 0 8px 36px rgb(242 179 90 / 28%);
+}
+.summon[aria-busy="true"] {
+  cursor: progress;
+  opacity: 1;
+  border-color: #6b4e2e;
+  background: #1d150e;
+  color: var(--amber);
+  box-shadow: none;
 }
 
 .dial-col__message {
