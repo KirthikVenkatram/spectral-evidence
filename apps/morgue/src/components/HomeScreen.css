@@ -746,3 +746,106 @@
 .home[data-motion="off"] .drawer-face {
   transition: none;
 }
+
+/*
+ * Below 1100px: the mobile home from docs/mockup-v2/MorgueMobile.dc.html (Req 5.9, 5.10).
+ * 1100px is the only layout breakpoint. There is no intermediate layout. The page never scrolls
+ * sideways from 390px to 1440px: only the Drawer row scrolls, inside its own container.
+ */
+@media (max-width: 1099.98px) {
+  .home {
+    gap: 44px;
+    overflow-x: clip;
+  }
+
+  .home-header {
+    gap: 8px 12px;
+  }
+
+  .home-header__brand {
+    font-size: 19px;
+  }
+
+  .home-header__link {
+    padding: 0 8px;
+  }
+
+  /* Single column hero. Flex bases would turn into heights in a column, so reset them. */
+  .hero {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 32px;
+  }
+
+  .hero__copy,
+  .hero__preview {
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .hero__badge {
+    max-width: 100%;
+    flex-wrap: wrap;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .hero__title {
+    font-size: clamp(34px, 9.5vw, 56px);
+    overflow-wrap: anywhere;
+  }
+
+  .hero__lead {
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .hero__actions > .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .cases__head h2,
+  .how__title {
+    font-size: 34px;
+  }
+
+  /* Drawers: one horizontal scroll-snap row inside its own container. */
+  .drawer-list {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    -webkit-overflow-scrolling: touch;
+    /* Room for the hover lift and the featured glow, which would otherwise be clipped. */
+    padding: 16px 16px 24px;
+    margin-inline: calc(-1 * clamp(16px, 4vw, 48px));
+  }
+
+  .drawer-item {
+    flex: 0 0 min(78vw, 280px);
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .home-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .step {
+    padding: 24px 20px 26px;
+  }
+
+  /* Full-bleed band without the 100vw trick, which includes the scrollbar width. */
+  .home-footer {
+    margin: 0 calc(-1 * clamp(16px, 4vw, 48px));
+    padding: 24px clamp(16px, 4vw, 48px) 32px;
+    flex-direction: column;
+  }
+}

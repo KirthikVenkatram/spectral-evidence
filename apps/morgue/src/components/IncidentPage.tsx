@@ -136,27 +136,8 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
       <TimelineStrip events={timeline} presentEvidenceIds={presentIds} onActivate={focusCard} />
 
       <div className="incident__columns" data-threads={threadsOn ? "on" : "off"}>
-        <EvidenceBoard
-          ref={boardRef}
-          bundle={working}
-          original={bundle}
-          citedIds={citedIds}
-          {...(displayed ? { claims: displayed.claims } : {})}
-          highlightedCitations={highlighted}
-          selectedClaimId={selectedClaim ? selectedClaim.id : null}
-          onBurn={inc.burn}
-          onBurnPhase={setBurning}
-        />
-
         <section className="dial-col panel" aria-label="Spirit dial">
           <QuestionPicker bundleId={bundle.bundleId} questions={questions} selected={question} onSelect={inc.setQuestion} />
-          <OuijaBoard
-            verdictWord={displayed ? verdictWord(displayed) : null}
-            askCount={boardAskCount}
-            silent={displayed?.silent ?? false}
-            summary={summary}
-            onSpellingChange={setBoardSpelling}
-          />
           {questions.length > 0 ? (
             <button
               type="button"
@@ -172,6 +153,13 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
               {SUMMON_NAME}
             </button>
           ) : null}
+          <OuijaBoard
+            verdictWord={displayed ? verdictWord(displayed) : null}
+            askCount={boardAskCount}
+            silent={displayed?.silent ?? false}
+            summary={summary}
+            onSpellingChange={setBoardSpelling}
+          />
 
           {loading ? (
             <p role="status" className="dial-col__message">
@@ -215,6 +203,17 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
             <p className="answer-col__hint">{ANSWER_HINT_TEXT}</p>
           )}
         </div>
+        <EvidenceBoard
+          ref={boardRef}
+          bundle={working}
+          original={bundle}
+          citedIds={citedIds}
+          {...(displayed ? { claims: displayed.claims } : {})}
+          highlightedCitations={highlighted}
+          selectedClaimId={selectedClaim ? selectedClaim.id : null}
+          onBurn={inc.burn}
+          onBurnPhase={setBurning}
+        />
         {threadsOn ? (
           <ThreadOverlay
             claimId={selectedClaim ? selectedClaim.id : null}

@@ -295,3 +295,14 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* The board scales to its container width and never exceeds it (Req 7.6). */
+.ouija,
+.board {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.board__svg {
+  display: block;
+}

@@ -127,3 +127,9 @@
   text-decoration: line-through;
   cursor: default;
 }
+
+.claim-row__body,
+.claim-row__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

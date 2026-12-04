@@ -234,3 +234,15 @@
   flex-direction: column;
   gap: 12px;
 }
+
+/* Long claim text and mono names wrap inside the answer card (Req 7.6). */
+.answer-card,
+.answer-card__inner,
+.parchment__claims {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.answer-card__inner {
+  overflow-wrap: anywhere;
+}

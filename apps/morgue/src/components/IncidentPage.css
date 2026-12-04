@@ -153,3 +153,36 @@
     grid-row: 1;
   }
 }
+
+/*
+ * No page-level horizontal scroll from 390px to 1440px (Req 7.6, 3.4). Grid and flex children may
+ * shrink below their content, and long mono names wrap inside their own panel.
+ */
+.incident,
+.incident > *,
+.incident__columns,
+.incident__columns > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dial-col > *,
+.answer-col > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dial-col__message,
+.dial-col__next,
+.answer-col__hint {
+  overflow-wrap: anywhere;
+}
+
+/* The Summon button label may wrap instead of widening the column. */
+.summon {
+  flex-wrap: wrap;
+  justify-content: center;
+  height: auto;
+  padding-block: 8px;
+  text-align: center;
+}

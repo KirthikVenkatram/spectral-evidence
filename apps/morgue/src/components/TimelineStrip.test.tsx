@@ -111,6 +111,23 @@ describe("TimelineStrip", () => {
   });
 });
 
+describe("TimelineStrip at 390px (Req 7.5)", () => {
+  const css = readFileSync(resolve(__dirname, "./TimelineStrip.css"), "utf8");
+  const phone = css.slice(css.indexOf("@media (max-width: 599.98px)"));
+
+  it("scrolls horizontally inside the strip without wrapping", () => {
+    expect(phone).toMatch(/\.timeline:not\(\.timeline--empty\)\s*\{[^}]*display:\s*flex/);
+    expect(phone).toMatch(/\.timeline:not\(\.timeline--empty\)\s*\{[^}]*flex-wrap:\s*nowrap/);
+    expect(phone).toMatch(/\.timeline:not\(\.timeline--empty\)\s*\{[^}]*overflow-x:\s*auto/);
+  });
+
+  it("keeps the strip within its parent and gives items a minimum width", () => {
+    expect(phone).toMatch(/\.timeline:not\(\.timeline--empty\)\s*\{[^}]*max-width:\s*100%/);
+    expect(phone).toMatch(/\.timeline:not\(\.timeline--empty\)\s*\{[^}]*min-width:\s*0/);
+    expect(phone).toMatch(/\.timeline__item\s*\{[^}]*flex:\s*0 0 auto[^}]*min-width:\s*200px/);
+  });
+});
+
 describe("TimelineStrip ambient pulses (Req 17)", () => {
   const css = readFileSync(resolve(__dirname, "./TimelineStrip.css"), "utf8");
 

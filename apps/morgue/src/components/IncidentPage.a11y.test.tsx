@@ -49,15 +49,15 @@ describe("IncidentPage accessibility: tab order (12.6)", () => {
     }
   });
 
-  it("visits the regions in visual order: header, timeline, evidence, dial, answer", async () => {
+  it("visits the regions in visual order: header, timeline, dial, answer, evidence", async () => {
     await renderAsked(bundle);
     const seen = await tabThrough();
     const region = (el: HTMLElement): number => {
       if (el.closest(".incident-bar")) return 0;
       if (el.closest("[aria-label='Timeline']") || el.closest(".timeline")) return 1;
-      if (el.closest(".evidence-board")) return 2;
-      if (el.closest(".dial-col")) return 3;
-      if (el.closest(".answer-col")) return 4;
+      if (el.closest(".dial-col")) return 2;
+      if (el.closest(".answer-col")) return 3;
+      if (el.closest(".evidence-board")) return 4;
       return -1;
     };
     const regions = seen.map(region);

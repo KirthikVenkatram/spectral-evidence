@@ -111,3 +111,27 @@
   font: 700 14px/1.2 var(--font-ui);
   cursor: pointer;
 }
+
+/* Long mono ids and pre blocks wrap or scroll inside the card (Req 7.6). */
+.evidence-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.evidence-card-header {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.evidence-card-id {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.evidence-card .evidence-card-content {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

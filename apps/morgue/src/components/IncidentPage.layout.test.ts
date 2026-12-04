@@ -55,6 +55,25 @@ describe("incident page column layout (Req 7.1, 7.4, 7.6)", () => {
     expect(body).toMatch(/padding:\s*20px clamp\(16px, 3vw, 40px\) 48px;/);
   });
 
+  it("writes the mobile DOM order: ask, board, answer, evidence (Req 7.2)", () => {
+    const at = (needle: string) => {
+      const i = tsx.indexOf(needle);
+      expect(i).toBeGreaterThan(-1);
+      return i;
+    };
+    const order = [
+      at("<IncidentHeader"),
+      at("<TimelineStrip"),
+      at("<QuestionPicker"),
+      at('className="btn btn--primary summon"'),
+      at("<OuijaBoard"),
+      at('className="answer-col panel"'),
+      at("<EvidenceBoard\n"),
+    ];
+    // Header (with verdict), timeline, ask (picker + Summon), board, answer, evidence (Gone is its last block).
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
   it("never reorders columns with CSS order", () => {
     const declaration = /^\s*order\s*:/m;
     expect(page).not.toMatch(declaration);

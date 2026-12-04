@@ -176,3 +176,29 @@
   padding: 0;
   list-style: none;
 }
+
+/* Header wrapping at narrow widths (Req 7.6). */
+.incident-bar,
+.incident-bar__nav,
+.incident-bar__actions,
+.incident-title,
+.chips,
+.chips > li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.incident-bar__nav > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.incident-bar__restore {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+}
+
+.chips > li {
+  overflow-wrap: anywhere;
+}
