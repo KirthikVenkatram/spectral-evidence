@@ -1,0 +1,28 @@
+/* One polygon: clipped left corners with a punched hole traced as a notch. Decorative only. */
+.toe-tag {
+  display: inline-block;
+  padding: 4px 12px 4px 22px;
+  background: var(--tag);
+  color: var(--ink);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  line-height: 1.4;
+  clip-path: polygon(
+    0 50%, 8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%,
+    8px 50%, 11px 42%, 14px 42%, 17px 50%, 14px 58%, 11px 58%, 8px 50%
+  );
+  pointer-events: none;
+}
+
+.toe-tag--ember {
+  color: var(--ember-ink);
+}
+
+.toe-tag--mint {
+  background: var(--mint-hl-bg);
+  color: var(--mint-hl-fg);
+}
+
+.toe-tag--plain {
+  color: var(--ink);
+}

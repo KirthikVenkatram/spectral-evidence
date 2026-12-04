@@ -66,9 +66,9 @@ describe("HomeScreen", () => {
     const steps = within(screen.getByRole("list", { name: "How it works" })).getAllByRole("listitem");
     expect(steps).toHaveLength(3);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(steps[0]).toHaveTextContent("01 · Capture");
-    expect(steps[1]).toHaveTextContent("02 · Classify");
-    expect(steps[2]).toHaveTextContent("03 · Interrogate");
+    expect(steps[0]).toHaveTextContent("I · 01Capture");
+    expect(steps[1]).toHaveTextContent("II · 02Classify");
+    expect(steps[2]).toHaveTextContent("III · 03Interrogate");
     expect(screen.getByText("Open a drawer to question the spirits")).toBeInTheDocument();
   });
 

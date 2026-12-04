@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App.js";
 import { Aurora } from "../components/Aurora.js";
@@ -8,9 +8,8 @@ import { CertaintyMeter } from "../components/CertaintyMeter.js";
 import { EvidenceBoard } from "../components/EvidenceBoard.js";
 import { OuijaBoard } from "../components/OuijaBoard.js";
 import { ThreadOverlay } from "../components/ThreadOverlay.js";
-import type { DataLoader } from "../data/loader.js";
 import { citedIdSet } from "../domain/claimSource.js";
-import { bundleByPod, capturedBundles, publicAnswer, publicAnswerIndex } from "../testing/fixtures.js";
+import { bundleByPod, capturedBundles, publicAnswer, publicAnswerIndex, publicLoader } from "../testing/fixtures.js";
 import { clearMatchMedia, setReducedMotion } from "../testing/motion.js";
 
 // Feature: morgue-ui-redesign, task 15.3: reduced-motion matrix.
@@ -45,7 +44,6 @@ describe("reduced motion: CSS-only animations are switched off by the global blo
     ["live dot", css.header, /\.live-pill__dot\s*{[^}]*animation:\s*lit/],
     ["cited-card pulse", css.board, /\.evidence-card\[data-cited="true"\]\s*{[^}]*animation:\s*pulse/],
     ["home rise", css.home, /\.rise\s*{[^}]*animation:\s*rise/],
-    ["preview ring", css.home, /\.preview__ring\s*{[^}]*animation:\s*spin/],
     ["hover lift", css.home, /\.drawer\s*{[^}]*transition:[^;]*transform/],
     ["certainty meter fill", css.parchment, /transition:\s*background-color/],
     ["dial ring", css.ouija, /animation:\s*spin/],
@@ -72,12 +70,13 @@ describe("reduced motion: CSS-only animations are switched off by the global blo
     );
   });
 
-  it("the data-motion=off rules cover the aurora, dial, home rise, preview ring and hover lift", () => {
+  it("the data-motion=off rules cover the aurora, dial, home rise and hover lift", () => {
     expect(css.aurora).toMatch(/\.aurora-root\[data-motion="off"\] \.aurora\s*{[^}]*animation:\s*none/);
     for (const sel of ["dial__ring", "dial__char--lit", "dial__lens-float"]) {
       expect(css.ouija).toContain(`.ouija[data-motion="off"] .${sel}`);
     }
-    expect(css.home).toMatch(/\.home\[data-motion="off"\] \.rise,\s*\.home\[data-motion="off"\] \.preview__ring\s*{[^}]*animation:\s*none/);
+    expect(css.home).toMatch(/\.home\[data-motion="off"\] \.rise\s*{[^}]*animation:\s*none/);
+    expect(css.home).not.toContain(".preview__ring");
     expect(css.home).toMatch(/\.home\[data-motion="off"\] \.drawer\s*{[^}]*transition:\s*none/);
     expect(css.home).toMatch(/\.home\[data-motion="off"\] \.drawer:hover[^{]*{[^}]*transform:\s*none/);
   });
@@ -170,20 +169,15 @@ describe("reduced motion: components report data-motion=off and still render sta
     });
   });
 
-  describe("Home screen (11.10): rise, hover lift and preview ring", () => {
-    const loader: DataLoader = {
-      loadBundles: async () => ({ bundles: capturedBundles(), rejected: [] }),
-      loadAnswerIndex: async () => ({ ok: true, value: [] }),
-      loadAnswer: async (file) => ({ ok: false, file, issues: ["unused"] }),
-    };
-
-    it("marks the home root off and still renders the cases, the preview ring and the hero at once", async () => {
-      const { container } = render(<App loader={loader} />);
+  describe("Home screen (11.10): rise, hover lift and preview mini board", () => {
+    it("marks the home root off and still renders the cases, the preview mini board and the hero at once", async () => {
+      const { container } = render(<App loader={publicLoader()} />);
       await screen.findByText("Open a drawer to question the spirits");
       expect(container.querySelector(".home")).toHaveAttribute("data-motion", "off");
       expect(screen.queryByTestId("aurora")).toBeNull();
       expect(container.querySelectorAll(".drawer").length).toBe(capturedBundles().length);
-      expect(container.querySelector(".preview__ring")).not.toBeNull();
+      await waitFor(() => expect(container.querySelector("svg.preview__board")).not.toBeNull());
+      expect(container.querySelector(".preview__verdict")?.textContent).toBeTruthy();
       expect(container.querySelector(".rise")).not.toBeNull();
       expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     });

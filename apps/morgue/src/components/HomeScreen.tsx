@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { useMorgueData } from "../data/DataContext.js";
 import { pickGrimstone } from "../domain/caseStats.js";
 import { drawerSort } from "../domain/liveVerdict.js";
@@ -10,35 +10,62 @@ import { PreviewCard } from "./PreviewCard.js";
 import "./HomeScreen.css";
 
 interface Step {
-  label: string;
-  tone: "teal" | "violet" | "rose";
+  numeral: string;
   title: string;
   text: string;
+  icon: ReactNode;
 }
+
+const ICON_PROPS = {
+  "aria-hidden": true,
+  width: 44,
+  height: 44,
+  viewBox: "0 0 48 48",
+  fill: "none",
+  strokeWidth: 1.6,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
 
 const STEPS: Step[] = [
   {
-    label: "01 · Capture",
-    tone: "teal",
-    title: "Evidence before it expires",
-    text: "A read-only collector saves status, logs, events, rollout and node conditions, hashes each item and redacts secrets.",
+    numeral: "I · 01",
+    title: "Capture",
+    text: "The collector keeps what the dead pod left: status, logs, events, rollout and node conditions. Secrets are redacted first.",
+    icon: (
+      <svg {...ICON_PROPS} className="step__icon">
+        <path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z" />
+        <circle cx="24" cy="24" r="6" />
+        <circle cx="24" cy="24" r="1.5" className="step__icon-dot" stroke="none" />
+      </svg>
+    ),
   },
   {
-    label: "02 · Classify",
-    tone: "violet",
-    title: "Rules decide certainty",
-    text: "Deterministic rules reach the verdict and set the ceiling: confirmed, probable or hypothesis. They run right in your browser.",
+    numeral: "II · 02",
+    title: "Classify",
+    text: "Deterministic rules weigh the evidence, give a verdict, and set how certain any answer may be.",
+    icon: (
+      <svg {...ICON_PROPS} className="step__icon">
+        <path d="M24 6v36M10 14h28M10 14l-6 12h12zM38 14l-6 12h12z" />
+        <path d="M16 42h16" />
+      </svg>
+    ),
   },
   {
-    label: "03 · Interrogate",
-    tone: "rose",
-    title: "AI that can't overclaim",
-    text: "The model explains in plain words. Every quote must exist verbatim, and it can never be surer than the rules.",
+    numeral: "III · 03",
+    title: "Interrogate",
+    text: "Ask a question. Every quote must exist verbatim. Burn evidence and watch the certainty fall.",
+    icon: (
+      <svg {...ICON_PROPS} viewBox="0 0 56 64" width={40} height={46} strokeWidth={2.4} className="step__icon">
+        <path d="M28 3 C45 14 54 30 52 44 C50 56 40 61 28 61 C16 61 6 56 4 44 C2 30 11 14 28 3 Z" />
+        <circle cx="28" cy="31" r="9" className="step__icon-lens" />
+      </svg>
+    ),
   },
 ];
 
 /**
- * Home screen (Req 11). Contract: no props, reads `bundles` from `useMorgueData()`,
+ * Home screen. Contract: no props, reads `bundles` from `useMorgueData()`,
  * renders exactly one `<h1 tabIndex={-1}>` because `App` focuses it on route change.
  */
 export function HomeScreen() {
@@ -51,7 +78,7 @@ export function HomeScreen() {
   const howRef = useRef<HTMLElement>(null);
   const howHeadingRef = useRef<HTMLHeadingElement>(null);
 
-  // Scroll and focus only. `location.hash` is left alone (11.4).
+  // Scroll and focus only. `location.hash` is left alone.
   const scrollTo = (section: HTMLElement | null, heading: HTMLElement | null) => {
     section?.scrollIntoView?.({ behavior: reduced ? "auto" : "smooth", block: "start" });
     heading?.focus({ preventScroll: true });
@@ -71,18 +98,27 @@ export function HomeScreen() {
 
       <section className="hero" aria-label="Introduction">
         <div className="hero__copy rise">
-          <span className="hero__badge">Kubernetes incident forensics · Kiroween 2026</span>
+          <span className="hero__badge">
+            <span className="hero__badge-dot" aria-hidden="true" />
+            Kubernetes incident forensics · Kiroween 2026
+            <span className="hero__badge-dot" aria-hidden="true" />
+          </span>
           <h1 tabIndex={-1} className="hero__title">
             No spectral evidence.{" "}
             <br />
             <span className="accent">Only what the pod left behind.</span>
           </h1>
           <p className="hero__lead">
-            Capture a dead pod's last evidence, then ask why it died. Every answer quotes the evidence word for word,
-            and when the evidence is gone, the spirits go silent.
+            A collector captures a dead pod's status, logs, events, rollout and node conditions. Rules set the verdict
+            and how certain any answer may be. Then we ask the spirits, and every word they quote must exist in the
+            evidence.
           </p>
           <div className="hero__actions">
             <button type="button" className="btn btn--primary hero__primary" onClick={openGrimstone} disabled={!grimstone}>
+              <svg aria-hidden="true" width="16" height="18" viewBox="0 0 16 20" fill="none" className="hero__candle">
+                <path d="M8 1c1.5 2 3 3.4 3 5.2A3 3 0 0 1 5 6.2C5 4.6 6.5 3 8 1z" fill="currentColor" />
+                <rect x="4.5" y="9" width="7" height="10" rx="1" fill="currentColor" />
+              </svg>
               Open the Grimstone case
             </button>
             <button
@@ -95,7 +131,7 @@ export function HomeScreen() {
           </div>
         </div>
         <div className="hero__preview rise rise--late">
-          <PreviewCard bundle={grimstone} />
+          <PreviewCard bundle={grimstone} index={grimstone ? sorted.indexOf(grimstone) : undefined} />
         </div>
       </section>
 
@@ -105,10 +141,10 @@ export function HomeScreen() {
             The morgue
           </h2>
           <span className="cases__caption">
-            {sorted.length} {sorted.length === 1 ? "case" : "cases"} · captured from a local kind demo cluster
+            {sorted.length} {sorted.length === 1 ? "case" : "cases"} · pick a drawer
           </span>
         </div>
-        <p className="home-instruction">Open a drawer to question the spirits</p>
+        <p className="home-instruction visually-hidden">Open a drawer to question the spirits</p>
         <ul className="drawer-list">
           {sorted.map((b, i) => (
             <Drawer key={b.bundleId} bundle={b} index={i} featured={b === grimstone} />
@@ -117,13 +153,14 @@ export function HomeScreen() {
       </section>
 
       <section id="how" ref={howRef} className="how" aria-labelledby="how-heading">
-        <h2 id="how-heading" ref={howHeadingRef} tabIndex={-1} className="visually-hidden">
+        <h2 id="how-heading" ref={howHeadingRef} tabIndex={-1} className="how__title">
           How it works
         </h2>
         <ol className="home-steps" aria-label="How it works">
           {STEPS.map((s) => (
-            <li key={s.label} className="step">
-              <span className={`step__label step__label--${s.tone}`}>{s.label}</span>
+            <li key={s.numeral} className="step">
+              <span className="step__label">{s.numeral}</span>
+              {s.icon}
               <h3>{s.title}</h3>
               <p>{s.text}</p>
             </li>

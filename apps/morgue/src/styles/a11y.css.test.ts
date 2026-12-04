@@ -132,10 +132,10 @@ describe("global stylesheet rules", () => {
     }
   });
 
-  it("uses muted only as a decoration colour, never as a text colour", () => {
+  it("uses muted only as a text colour, never as a surface colour", () => {
     const offenders = files
       .filter((f) => !f.file.startsWith("styles/tokens"))
-      .filter((f) => /(^|[;{\s])color:\s*var\(--muted\)/.test(f.text))
+      .filter((f) => /(^|[;{\s])background(?:-color)?:\s*var\(--muted\)/.test(f.text))
       .map((f) => f.file);
     expect(offenders).toEqual([]);
   });

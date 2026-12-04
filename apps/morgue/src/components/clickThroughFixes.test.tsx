@@ -11,12 +11,13 @@ import { burn, initChallenge } from "../domain/challenge.js";
 import { dialFontSize } from "../domain/dialFont.js";
 import { evidenceSummary } from "../domain/evidenceSummary.js";
 import { excerptFor } from "../domain/excerpt.js";
-import { bundleByPod, capturedBundles } from "../testing/fixtures.js";
+import { bundleByPod, capturedBundles, publicAnswerIndex, publicLoader } from "../testing/fixtures.js";
+import { DataContext } from "../data/DataContext.js";
+import { PREVIEW_GLYPH_EM, PREVIEW_WORD_USABLE_PX, PreviewCard, previewWordSize } from "./PreviewCard.js";
 import { burnName } from "../testing/burn.js";
 import { renderAsked } from "../testing/renderIncident.js";
 import { ClaimRow } from "./ClaimRow.js";
 import { EvidenceCard } from "./EvidenceCard.js";
-import { PreviewCard } from "./PreviewCard.js";
 import { inViewport } from "./ThreadOverlay.js";
 import { VerdictTile } from "./VerdictTile.js";
 
@@ -89,7 +90,7 @@ describe("3. Home opens and features the container_terminated Grimstone bundle",
   it("Open the Grimstone case goes to dd7bede6 and that drawer is featured", async () => {
     render(<App loader={loaderFor(capturedBundles())} />);
     await screen.findByText("Open a drawer to question the spirits");
-    expect(screen.getByText(/FEATURED/).closest("li, a, button, article")).toHaveTextContent(PAYMENTS);
+    expect(screen.getByText("Featured · the Grimstone case").closest("li, a, button, article")).toHaveTextContent(PAYMENTS);
     await userEvent.click(screen.getByRole("button", { name: "Open the Grimstone case" }));
     await waitFor(() => expect(window.location.hash).toMatch(/^#\/incident\/dd7bede6-/));
   });
@@ -103,11 +104,24 @@ describe("3. Home opens and features the container_terminated Grimstone bundle",
     expect(dialFontSize("DELETED")).toBeLessThan(dialFontSize("OOM"));
   });
 
-  it("the preview disc of the pod_deleted case uses the scaled size", () => {
-    render(<PreviewCard bundle={bundleByPod("payments-worker-744897fb67-p29tq")} />);
-    const disc = document.querySelector<HTMLElement>(".preview__disc");
-    expect(disc).toHaveTextContent("DELETED");
-    expect(disc?.style.fontSize).toBe(`${dialFontSize("DELETED")}px`);
+  it("the mini board of the pod_deleted case uses the scaled size", async () => {
+    const bundle = bundleByPod("payments-worker-744897fb67-p29tq");
+    expect(bundle.trigger).toBe("pod_deleted");
+    const { container } = render(
+      <DataContext.Provider value={{ bundles: [], rejected: [], answerIndex: publicAnswerIndex(), loader: publicLoader() }}>
+        <PreviewCard bundle={bundle} index={0} />
+      </DataContext.Provider>,
+    );
+    await waitFor(() => expect(container.querySelector(".preview__verdict")).not.toBeNull());
+    const word = container.querySelector<HTMLElement>(".preview__verdict")!;
+    expect(word).toHaveTextContent("DELETED");
+    expect(word.style.fontSize).toBe(`${previewWordSize("DELETED")}px`);
+    expect(container.querySelector("svg.preview__board")).not.toBeNull();
+    const lit = Array.from(container.querySelectorAll(".preview__letter--lit")).map((t) => t.textContent);
+    expect(new Set(lit)).toEqual(new Set("DELETED"));
+    for (const w of ["OOM", "PROBE", "IMAGE", "ROLLOUT", "DELETED", "UNKNOWN"]) {
+      expect(w.length * previewWordSize(w) * PREVIEW_GLYPH_EM).toBeLessThanOrEqual(PREVIEW_WORD_USABLE_PX);
+    }
   });
 });
 

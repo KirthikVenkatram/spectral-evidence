@@ -7,10 +7,10 @@ import type { DataLoader } from "../data/loader.js";
 import { caseStats, pickGrimstone } from "../domain/caseStats.js";
 import { classifySafely, drawerSort } from "../domain/liveVerdict.js";
 import { formatHm } from "../domain/time.js";
-import { capturedBundles } from "../testing/fixtures.js";
+import { headlineClaim } from "../domain/headlineClaim.js";
+import { capturedBundles, publicAnswer, publicAnswerIndex, publicLoader } from "../testing/fixtures.js";
 import { clearMatchMedia, setReducedMotion } from "../testing/motion.js";
 import { GITHUB_URL } from "./HomeHeader.js";
-import { PreviewCard } from "./PreviewCard.js";
 
 const TAGLINE = "No spectral evidence. Only what the pod left behind.";
 
@@ -106,23 +106,58 @@ describe("HomeScreen scrolling (11.4)", () => {
   });
 });
 
-describe("PreviewCard (11.5)", () => {
-  it("shows pod, namespace, verdict, first claim, level and burn lines for the Grimstone case", async () => {
+describe("PreviewCard on the home page (4.6, 4.7)", () => {
+  it("shows the featured case under its drawer number with real teaser lines", async () => {
     const bundles = capturedBundles();
-    const g = pickGrimstone([...bundles].sort(drawerSort))!;
-    await renderHome(bundles);
-    const card = screen.getByRole("complementary", { name: "Sample Evidence Challenge" });
-    expect(card).toHaveTextContent(g.pod.name);
+    const sorted = [...bundles].sort(drawerSort);
+    const g = pickGrimstone(sorted)!;
+    render(<App loader={publicLoader(bundles)} />);
+    await screen.findByText("Open a drawer to question the spirits");
+    const card = screen.getByRole("article", { name: "Sample case preview" });
+    expect(card).toHaveTextContent(`DRAWER ${String(sorted.indexOf(g) + 1).padStart(3, "0")}`);
     expect(card).toHaveTextContent(g.namespace);
-    expect(card).toHaveTextContent(classifySafely(g).verdict);
-    expect(card).toHaveTextContent("The first claim");
-    expect(within(card).getAllByText(/^Burn/).length).toBeLessThanOrEqual(2);
+    const list = await within(card).findByRole("list", { name: "Teaser lines" });
+    expect(within(list).getAllByRole("listitem").length).toBeGreaterThan(0);
   });
 
-  it("says so when there is no case to compute from", () => {
-    render(<PreviewCard bundle={null} />);
-    expect(screen.getByText("No case loaded")).toBeInTheDocument();
-    expect(screen.getByText("The spirits could not compute a sample for this case.")).toBeInTheDocument();
+  it("shows pod, namespace, verdict, first claim, level and teaser lines for the Grimstone case", async () => {
+    const bundles = capturedBundles();
+    const g = pickGrimstone([...bundles].sort(drawerSort))!;
+    const full = publicAnswerIndex().find((e) => e.bundleId === g.bundleId && e.removedEvidenceId === null)!;
+    const claim = headlineClaim(publicAnswer(full.file).answer.claims)!;
+    const { container } = render(<App loader={publicLoader(bundles)} />);
+    await screen.findByText("Open a drawer to question the spirits");
+    const card = screen.getByRole("article", { name: "Sample case preview" });
+    await waitFor(() => expect(container.querySelector(".preview__paper")).not.toBeNull());
+    expect(card).toHaveTextContent(g.pod.name);
+    expect(card).toHaveTextContent(g.namespace);
+    expect(container.querySelector(".preview__verdict")).toHaveTextContent(full.verdict);
+    expect(card).toHaveTextContent(claim.text);
+    expect(container.querySelector(".preview__level")).toHaveTextContent(claim.level);
+    const lines = within(within(card).getByRole("list", { name: "Teaser lines" })).getAllByRole("listitem");
+    for (const li of lines) expect(li.textContent).toMatch(/^Burn E\d{3} → /);
+  });
+
+  it("says so when there is no case to compute from", async () => {
+    render(<App loader={publicLoader([])} />);
+    const card = await screen.findByRole("article", { name: "Sample case preview" });
+    expect(within(card).getByText("No case loaded")).toBeInTheDocument();
+    expect(within(card).getByText("The spirits could not compute a sample for this case.")).toBeInTheDocument();
+  });
+});
+
+describe("pickGrimstone regression (18.3)", () => {
+  it("selects the dd7bede6 bundle from the captured bundles in home order", () => {
+    const g = pickGrimstone([...capturedBundles()].sort(drawerSort));
+    expect(g?.bundleId.startsWith("dd7bede6")).toBe(true);
+    expect(g?.trigger).toBe("container_terminated");
+  });
+
+  it("selects dd7bede6 whatever order the bundles arrive in", () => {
+    const bundles = capturedBundles();
+    for (const order of [bundles, [...bundles].reverse(), [...bundles].sort(drawerSort)]) {
+      expect(pickGrimstone(order)?.bundleId.startsWith("dd7bede6")).toBe(true);
+    }
   });
 });
 
@@ -132,7 +167,7 @@ describe("HomeScreen case cards (11.6 to 11.8)", () => {
     const { container } = await renderHome(bundles);
     const cards = Array.from(container.querySelectorAll<HTMLButtonElement>("button.drawer"));
     expect(cards).toHaveLength(bundles.length);
-    expect(screen.getByText(`${bundles.length} cases · captured from a local kind demo cluster`)).toBeInTheDocument();
+    expect(screen.getByText(`${bundles.length} cases · pick a drawer`)).toBeInTheDocument();
     for (const b of bundles) {
       const card = cards.find((c) => c.textContent?.includes(b.pod.name));
       expect(card).toBeDefined();
@@ -152,9 +187,13 @@ describe("HomeScreen case cards (11.6 to 11.8)", () => {
     const { container } = await renderHome(bundles);
     const cards = Array.from(container.querySelectorAll<HTMLButtonElement>("button.drawer"));
     sorted.forEach((b, i) => {
-      const tag = `${b === g ? "FEATURED · " : ""}${String(i + 1).padStart(3, "0")}`;
+      const tag = `CASE ${String(i + 1).padStart(3, "0")}`;
       expect(cards[i]).toHaveTextContent(b.pod.name);
       expect(cards[i]!.querySelector(".drawer-tag")).toHaveTextContent(tag);
+      const label = cards[i]!.querySelector(".drawer-featured");
+      expect(cards[i]!.classList.contains("drawer--featured")).toBe(b === g);
+      if (b === g) expect(label).toHaveTextContent("Featured · the Grimstone case");
+      else expect(label).toBeNull();
     });
   });
 });
