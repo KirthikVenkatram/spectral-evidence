@@ -14,6 +14,8 @@ import { EvidenceBoard, type EvidenceBoardHandle } from "./EvidenceBoard.js";
 import { IncidentHeader } from "./IncidentHeader.js";
 import { OuijaBoard } from "./OuijaBoard.js";
 import { Parchment } from "./Parchment.js";
+import { ProvenanceFooter } from "./ProvenanceFooter.js";
+import { useLocalMode } from "../data/LocalModeContext.js";
 import { NO_PRESET_TEXT, QuestionPicker, SUMMON_NAME } from "./QuestionPicker.js";
 import { ThreadOverlay } from "./ThreadOverlay.js";
 import { TimelineStrip } from "./TimelineStrip.js";
@@ -34,6 +36,7 @@ export const ANSWER_HINT_TEXT = "The answer appears here after you press Summon 
 
 export function IncidentPage({ bundle }: IncidentPageProps) {
   const { answerIndex, loader, bundles } = useMorgueData();
+  const local = useLocalMode();
   const inc = useIncidentState(bundle, answerIndex, loader);
   const { state, questions, displayed, loading, notice, hasBurned, burnedIds, lastIssue } = inc;
   const { challenge, question } = state;
@@ -200,7 +203,11 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
               onToggleThreads={toggleThreads}
             />
           ) : (
-            <p className="answer-col__hint">{ANSWER_HINT_TEXT}</p>
+            <>
+              <p className="answer-col__hint">{ANSWER_HINT_TEXT}</p>
+              {/* A local bundle says from the first render that nothing but rules can answer. */}
+              {local ? <ProvenanceFooter classifier /> : null}
+            </>
           )}
         </div>
         <EvidenceBoard

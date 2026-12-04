@@ -13,6 +13,8 @@ import { diffAnswers, type ChangeLine } from "../domain/changeSummary.js";
 import { toggleClaim } from "../domain/claimSelection.js";
 import { classifySafely } from "../domain/liveVerdict.js";
 import { presetQuestions } from "../domain/presetQuestions.js";
+import { questionsWithFallback } from "../domain/genericQuestions.js";
+import { useLocalMode } from "../data/LocalModeContext.js";
 
 /** In-memory state for one open Incident_Page. Never persisted (9.17). */
 export interface IncidentState {
@@ -48,10 +50,15 @@ export interface IncidentStateApi {
   lastIssue: string | null;
 }
 
-function initialState(bundle: EvidenceBundle, index: AnswerIndex): IncidentState {
+/** Local bundles fall back to the generic questions when none are preset for their id. */
+function questionsFor(index: AnswerIndex, bundleId: string, local: boolean): string[] {
+  return local ? questionsWithFallback(index, bundleId) : presetQuestions(index, bundleId);
+}
+
+function initialState(bundle: EvidenceBundle, index: AnswerIndex, local: boolean): IncidentState {
   return {
     challenge: initChallenge(bundle),
-    question: presetQuestions(index, bundle.bundleId)[0] ?? null,
+    question: questionsFor(index, bundle.bundleId, local)[0] ?? null,
     askedQuestion: null,
     askCount: 0,
     selectedClaimId: null,
@@ -79,25 +86,31 @@ export function useIncidentState(
   answerIndex: AnswerIndex,
   loader: DataLoader,
 ): IncidentStateApi {
-  const [stored, setStored] = useState<IncidentState>(() => initialState(bundle, answerIndex));
+  const local = useLocalMode();
+  // In local mode the index is only used for question text. No answer file is ever looked up.
+  const fileIndex = useMemo<AnswerIndex>(() => (local ? [] : answerIndex), [local, answerIndex]);
+  const [stored, setStored] = useState<IncidentState>(() => initialState(bundle, answerIndex, local));
   const [cache, setCache] = useState<Record<string, PrecomputedAnswer>>({});
   const [failed, setFailed] = useState<Record<string, string>>({});
 
   // Reset when the bundle changes (setState during render, before children see stale state).
   let state = stored;
   if (stored.challenge.bundle !== bundle) {
-    state = initialState(bundle, answerIndex);
+    state = initialState(bundle, answerIndex, local);
     setStored(state);
   }
 
-  const questions = useMemo(() => presetQuestions(answerIndex, bundle.bundleId), [answerIndex, bundle.bundleId]);
+  const questions = useMemo(
+    () => questionsFor(answerIndex, bundle.bundleId, local),
+    [answerIndex, bundle.bundleId, local],
+  );
   const { challenge, question, before } = state;
   const hasBurned = challenge.burnedIds.length > 0;
   const hasAnswer = hasBurned || question === null || state.askedQuestion === question;
 
-  const file = hasAnswer ? neededFile(challenge, question, answerIndex, bundle.bundleId) : null;
+  const file = hasAnswer ? neededFile(challenge, question, fileIndex, bundle.bundleId) : null;
   const beforeFile =
-    hasAnswer && before ? neededFile(before, question, answerIndex, bundle.bundleId) : null;
+    hasAnswer && before ? neededFile(before, question, fileIndex, bundle.bundleId) : null;
 
   // Load the precomputed variants the current and previous states call for.
   useEffect(() => {
@@ -112,12 +125,12 @@ export function useIncidentState(
 
   const derive = useCallback(
     (c: ChallengeState): AnswerView | null => {
-      const f = neededFile(c, question, answerIndex, bundle.bundleId);
+      const f = neededFile(c, question, fileIndex, bundle.bundleId);
       if (f !== null && !cache[f] && failed[f] === undefined) return null; // still loading
-      const shown = selectDisplayedAnswer(c, question ?? "", bundle.bundleId, answerIndex, (x) => cache[x]);
+      const shown = selectDisplayedAnswer(c, question ?? "", bundle.bundleId, fileIndex, (x) => cache[x]);
       return shown.kind === "precomputed" ? fromPrecomputed(shown.answer) : fromFindings(shown.findings);
     },
-    [question, answerIndex, bundle.bundleId, cache, failed],
+    [question, fileIndex, bundle.bundleId, cache, failed],
   );
 
   const displayed = useMemo(() => (hasAnswer ? derive(challenge) : null), [hasAnswer, derive, challenge]);

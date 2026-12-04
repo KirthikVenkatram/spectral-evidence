@@ -3,6 +3,7 @@ import { caseStats } from "../domain/caseStats.js";
 import { incidentTime } from "../domain/incidentTime.js";
 import { formatHm } from "../domain/time.js";
 import { formatRoute } from "../domain/route.js";
+import { useLocalMode } from "../data/LocalModeContext.js";
 import { ToeTag } from "./ToeTag.js";
 import { VerdictTile } from "./VerdictTile.js";
 import "./IncidentHeader.css";
@@ -22,6 +23,7 @@ const HOME = formatRoute({ kind: "home" });
 
 /** Breadcrumb bar, eyebrow, title, chips and verdict tile (Req 3). */
 export function IncidentHeader({ bundle, working, caseNumber, burnedCount, onRestoreAll }: IncidentHeaderProps) {
+  const local = useLocalMode();
   const time = incidentTime(bundle);
   const stats = caseStats(working);
   const hasBurned = burnedCount > 0;
@@ -35,8 +37,12 @@ export function IncidentHeader({ bundle, working, caseNumber, burnedCount, onRes
             Spectral Evidence
           </a>
           <span aria-hidden="true">/</span>
-          <a href={HOME} className="incident-bar__crumb hit" aria-label="Cases, back to the morgue">
-            Cases
+          <a
+            href={HOME}
+            className="incident-bar__crumb hit"
+            aria-label={local ? "Your bundle, back to the morgue" : "Cases, back to the morgue"}
+          >
+            {local ? "Your bundle" : "Cases"}
           </a>
           <span aria-hidden="true">/</span>
           <span className="incident-bar__current" aria-current="page">
@@ -57,7 +63,8 @@ export function IncidentHeader({ bundle, working, caseNumber, burnedCount, onRes
       <section className="incident-title">
         <div className="incident-title__main">
           <div className="incident-title__eyebrow">
-            CASE {String(caseNumber).padStart(3, "0")} · {bundle.namespace.toUpperCase()} · {bundle.cluster.toUpperCase()}
+            {local ? "YOUR BUNDLE" : `CASE ${String(caseNumber).padStart(3, "0")}`} · {bundle.namespace.toUpperCase()} ·{" "}
+            {bundle.cluster.toUpperCase()}
           </div>
           <h1 tabIndex={-1} className="incident-title__h1">
             {bundle.pod.name}{" "}
@@ -72,6 +79,11 @@ export function IncidentHeader({ bundle, working, caseNumber, burnedCount, onRes
             <li>
               <ToeTag tone="ember">{bundle.trigger}</ToeTag>
             </li>
+            {local ? (
+              <li>
+                <ToeTag tone="plain">local bundle</ToeTag>
+              </li>
+            ) : null}
             <li>
               <ToeTag tone="plain">
                 {stats.present} evidence · {stats.missing} missing
