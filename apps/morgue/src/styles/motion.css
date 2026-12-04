@@ -1,4 +1,126 @@
-/* Keyframes from docs/mockup/*.dc.html. */
+/* Keyframes for the Seance look. Animated properties: transform, opacity, filter, box-shadow. */
+@keyframes flicker {
+  0%,
+  100% {
+    text-shadow:
+      0 0 12px rgb(242 179 90 / 55%),
+      0 0 28px rgb(242 179 90 / 30%);
+  }
+
+  20% {
+    text-shadow:
+      0 0 6px rgb(242 179 90 / 35%),
+      0 0 14px rgb(242 179 90 / 15%);
+  }
+
+  45% {
+    text-shadow:
+      0 0 16px rgb(242 179 90 / 65%),
+      0 0 34px rgb(242 179 90 / 35%);
+  }
+
+  70% {
+    text-shadow:
+      0 0 8px rgb(242 179 90 / 40%),
+      0 0 18px rgb(242 179 90 / 20%);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes drift-a {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: translateX(-7%);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateX(7%);
+  }
+}
+
+@keyframes drift-b {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: translateX(7%);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateX(-7%);
+  }
+}
+
+@keyframes mote-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  20%,
+  60% {
+    opacity: 0.8;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-62px);
+  }
+}
+
+@keyframes pulse-amber {
+  0%,
+  100% {
+    opacity: 0.55;
+    box-shadow: 0 0 0 0 rgb(242 179 90 / 0%);
+  }
+
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 18px 2px rgb(242 179 90 / 45%);
+  }
+}
+
+@keyframes pulse-mint {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(159 242 207 / 55%);
+  }
+
+  50% {
+    box-shadow: 0 0 0 6px rgb(159 242 207 / 0%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Legacy keyframes, still used by component CSS that is not migrated yet
+ * (OuijaBoard, IncidentHeader, EvidenceBoard, HomeScreen, Aurora).
+ * Remove each one when its last user is migrated, by the end of group 11.
+ */
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -41,13 +163,13 @@
 @keyframes pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 1px rgb(94 234 212 / 45%);
+    box-shadow: 0 0 0 1px rgb(159 242 207 / 45%);
   }
 
   50% {
     box-shadow:
-      0 0 0 1px rgb(94 234 212 / 95%),
-      0 0 32px rgb(94 234 212 / 22%);
+      0 0 0 1px rgb(159 242 207 / 95%),
+      0 0 32px rgb(159 242 207 / 22%);
   }
 }
 
@@ -59,27 +181,5 @@
 
   50% {
     opacity: 1;
-  }
-}
-
-@keyframes sweep {
-  from {
-    background-position: 200% 0;
-  }
-
-  to {
-    background-position: -200% 0;
-  }
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
   }
 }

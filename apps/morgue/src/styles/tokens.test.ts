@@ -1,44 +1,33 @@
 // @vitest-environment node
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
+// Feature: morgue-ui-seance-restyle, task 1.4.
+// **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 14.3, 18.10**
+
 const here = dirname(fileURLToPath(import.meta.url));
-const css = readFileSync(resolve(here, "tokens.css"), "utf8");
+const read = (name: string) => readFileSync(resolve(here, name), "utf8");
+const css = read("tokens.css");
 
 type Rgba = { r: number; g: number; b: number; a: number };
 
 /** Value of a custom property declared in tokens.css. */
 function token(name: string): string {
-  const m = new RegExp(`${name}:\\s*([^;]+);`).exec(css);
+  const m = new RegExp(`(?:^|[\\s;{])${name}:\\s*([^;]+);`).exec(css);
   if (!m) throw new Error(`token ${name} not found`);
   return (m[1] as string).trim();
 }
 
 function parseColour(value: string): Rgba {
   const v = value.trim();
-  let m = /^#([0-9a-f]{6})$/i.exec(v);
+  const m = /^#([0-9a-f]{6})$/i.exec(v);
   if (m) {
     const h = m[1] as string;
     return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: 1 };
   }
-  m = /^rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*(?:\/\s*([\d.]+)(%?))?\s*\)$/.exec(v);
-  if (m) {
-    const alpha = m[4] === undefined ? 1 : m[5] === "%" ? Number(m[4]) / 100 : Number(m[4]);
-    return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]), a: alpha };
-  }
   throw new Error(`cannot parse colour ${value}`);
-}
-
-function over(fg: Rgba, bg: Rgba): Rgba {
-  const a = fg.a;
-  return {
-    r: fg.r * a + bg.r * (1 - a),
-    g: fg.g * a + bg.g * (1 - a),
-    b: fg.b * a + bg.b * (1 - a),
-    a: 1,
-  };
 }
 
 function luminance(c: Rgba): number {
@@ -54,100 +43,112 @@ function ratio(a: Rgba, b: Rgba): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const bg = parseColour(token("--bg"));
-const glass = over(parseColour(token("--glass")), bg);
+const colour = (name: string) => parseColour(token(name));
 
-/** Text colours used for small text, and the surfaces they sit on. */
-const TEXT_PAIRS = ["--text", "--text-3", "--text-2", "--teal", "--violet", "--rose", "--amber", "--blue", "--link"];
+describe("design tokens (Requirement 2)", () => {
+  const values: Array<[string, string]> = [
+    ["--bg", "#0b0908"],
+    ["--bg-top", "#22170f"],
+    ["--panel-top", "#17110d"],
+    ["--panel-bottom", "#120d0a"],
+    ["--line", "#2a211a"],
+    ["--bone", "#e9dfc9"],
+    ["--bone-hi", "#f1e8d4"],
+    ["--muted", "#b8ac95"],
+    ["--paper", "#e8dcc0"],
+    ["--paper-hi", "#efe4cb"],
+    ["--paper-lo", "#dcc9a3"],
+    ["--tag", "#d9c9a3"],
+    ["--ink", "#2a1f17"],
+    ["--amber", "#f2b35a"],
+    ["--mint", "#9ff2cf"],
+    ["--mint-hl-bg", "#cdebd9"],
+    ["--mint-hl-fg", "#143a2a"],
+    ["--mint-line", "#2f6b50"],
+    ["--ember", "#ff6a4d"],
+    ["--ember-ink", "#8e1f19"],
+  ];
 
-describe("design tokens", () => {
-  it("defines the colours from the brief", () => {
-    expect(token("--bg")).toBe("#07080c");
-    expect(token("--text")).toBe("#e6e8ef");
-    expect(token("--text-2")).toBe("#9aa3b5");
-    expect(token("--muted")).toBe("#6b7385");
-    expect(token("--teal")).toBe("#5eead4");
-    expect(token("--violet")).toBe("#a78bfa");
-    expect(token("--rose")).toBe("#fb7185");
-    expect(token("--amber")).toBe("#fbbf24");
-    expect(token("--radius-panel")).toBe("18px");
+  it.each(values)("%s is %s", (name, hex) => {
+    expect(token(name).toLowerCase()).toBe(hex);
+  });
+
+  it("defines the hit size and uses amber for the focus ring (2.4)", () => {
     expect(token("--hit")).toBe("44px");
+    expect(token("--focus-ring")).toBe("var(--amber)");
   });
 
-  it("defines glass and aurora colours", () => {
-    const g = parseColour(token("--glass"));
-    expect([g.r, g.g, g.b, g.a]).toEqual([16, 18, 26, 0.65]);
-    const b = parseColour(token("--glass-border"));
-    expect([b.r, b.g, b.b, b.a]).toEqual([255, 255, 255, 0.08]);
-    const v = parseColour(token("--aurora-violet"));
-    expect([v.r, v.g, v.b, v.a]).toEqual([124, 58, 237, 0.3]);
-    const t = parseColour(token("--aurora-teal"));
-    expect([t.r, t.g, t.b, t.a]).toEqual([20, 184, 166, 0.22]);
+  it("names the font families with fallbacks", () => {
+    expect(token("--font-label")).toMatch(/^Cinzel,.*serif$/);
+    expect(token("--font-accent")).toMatch(/^"IM Fell English",.*serif$/);
+    expect(token("--font-ui")).toMatch(/^Inter,.*sans-serif$/);
+    expect(token("--font-mono")).toMatch(/^"JetBrains Mono",.*monospace$/);
   });
 
-  it.each(TEXT_PAIRS)("%s has at least 4.5:1 on the page and on glass", (name) => {
-    const fg = parseColour(token(name));
-    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(fg, glass)).toBeGreaterThanOrEqual(4.5);
+  it("defines no violet value anywhere in the token sheet (2.8)", () => {
+    // Legacy --violet is an alias of amber, never a violet hex.
+    expect(token("--violet")).toBe("var(--amber)");
+    for (const hex of css.match(/#[0-9a-f]{6}\b/gi) ?? []) {
+      const { r, g, b } = parseColour(hex);
+      // Violet: blue and red both clearly above green.
+      expect(b > g + 30 && r > g + 20, `${hex} looks violet`).toBe(false);
+    }
+  });
+});
+
+describe("contrast (Requirement 14.3), against --bg #0B0908", () => {
+  const bg = colour("--bg");
+  const pairs: Array<[string, string, string, number]> = [
+    ["--bone", "--bg", "text", 15.0],
+    ["--muted", "--bg", "text", 8.9],
+    ["--muted", "--panel-top", "text", 8.3],
+    ["--amber", "--bg", "text", 10.8],
+    ["--mint", "--bg", "text", 15.2],
+    ["--ember", "--bg", "text", 7.0],
+    ["--ink", "--paper", "text", 11.8],
+    ["--ember-ink", "--tag", "text", 5.4],
+    ["--mint-hl-fg", "--mint-hl-bg", "text", 9.9],
+  ];
+
+  it("is measured against --bg #0B0908", () => {
+    expect(bg).toEqual({ r: 11, g: 9, b: 8, a: 1 });
   });
 
-  it("keeps muted out of the small-text list because it is below 4.5:1", () => {
-    const muted = parseColour(token("--muted"));
-    expect(TEXT_PAIRS).not.toContain("--muted");
-    expect(ratio(muted, bg)).toBeLessThan(4.5);
-    expect(ratio(muted, bg)).toBeGreaterThanOrEqual(3);
+  it.each(pairs)("%s on %s is at least 4.5:1 and matches the design table (%s ~ %d)", (fg, back, _kind, expected) => {
+    const r = ratio(colour(fg), colour(back));
+    expect(r).toBeGreaterThanOrEqual(4.5);
+    expect(Math.abs(r - expected)).toBeLessThan(0.15);
   });
 
-  it("never sets small text in muted: no `color:` declaration in src CSS uses it", () => {
-    const srcDir = resolve(here, "..");
-    const files: string[] = [];
-    const walk = (dir: string) => {
-      for (const entry of readdirSync(dir, { withFileTypes: true })) {
-        const p = resolve(dir, entry.name);
-        if (entry.isDirectory()) walk(p);
-        else if (entry.name.endsWith(".css")) files.push(p);
-      }
-    };
-    walk(srcDir);
-    expect(files.length).toBeGreaterThan(0);
-    const offenders = files.filter((f) =>
-      /(^|[;{\s])color:\s*(var\(--muted\)|#6b7385)/i.test(readFileSync(f, "utf8")),
-    );
-    expect(offenders).toEqual([]);
-  });
-
-  it.each(["--muted", "--violet", "--teal", "--rose", "--amber"])(
-    "%s has at least 3:1 as a border, graphic or large text on the page and on glass",
-    (name) => {
-      const c = parseColour(token(name));
-      expect(ratio(c, bg)).toBeGreaterThanOrEqual(3);
-      expect(ratio(c, glass)).toBeGreaterThanOrEqual(3);
-    },
-  );
-
-  it("blends translucent glass over the page before measuring contrast", () => {
-    const raw = parseColour(token("--glass"));
-    expect(raw.a).toBeLessThan(1);
-    expect(glass.a).toBe(1);
-    expect(Math.round(glass.r)).toBe(Math.round(16 * 0.65 + 7 * 0.35));
-    expect(ratio(parseColour(token("--text")), glass)).not.toBeCloseTo(ratio(parseColour(token("--text")), bg), 2);
-  });
-
-  it("gives the violet focus ring at least 3:1 on the page and on glass", () => {
-    const ring = parseColour(token("--violet"));
-    expect(token("--focus-ring")).toBe("var(--violet)");
+  it("gives the amber focus ring at least 3:1 on the page and the panel", () => {
+    const ring = colour("--amber");
     expect(ratio(ring, bg)).toBeGreaterThanOrEqual(3);
-    expect(ratio(ring, glass)).toBeGreaterThanOrEqual(3);
+    expect(ratio(ring, colour("--panel-top"))).toBeGreaterThanOrEqual(3);
   });
 
-  it("gives the dark button text 4.5:1 on both ends of the primary gradient", () => {
-    const dark = parseColour("#07080c");
-    for (const stop of ["#5eead4", "#a78bfa"]) expect(ratio(dark, parseColour(stop))).toBeGreaterThanOrEqual(4.5);
+  it("gives the primary button text (--bg on --amber) at least 4.5:1", () => {
+    expect(ratio(bg, colour("--amber"))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("migrated files sweep (Requirements 2.7, 2.8, 18.10)", () => {
+  // Only files already migrated. Extend this list as component CSS is migrated.
+  // tokens.css is excluded from the reference check: it defines the legacy aliases on purpose.
+  const migrated = ["theme.css", "motion.css"];
+  const legacyRef = /var\(\s*--(teal|violet|rose|glass(?:-solid|-border)?)\b/;
+  const violetHex = /#(?:a78bfa|7c3aed|8b5cf6|c4b5fd|6d28d9)\b|rgb\(\s*124\s+58\s+237|rgb\(\s*167\s+139\s+250/i;
+  const violetWord = /\bviolet\b|\bpurple\b/i;
+
+  it.each(migrated)("%s has no legacy --teal/--violet/--rose/--glass reference and no violet colour", (file) => {
+    const text = read(file);
+    expect(text).not.toMatch(legacyRef);
+    expect(text).not.toMatch(violetHex);
+    // Comments may not mention it either: strip them, then look for violet-named colour values.
+    const code = text.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(code).not.toMatch(violetWord);
   });
 
-  it("names the three font families with fallbacks", () => {
-    expect(token("--font-ui")).toMatch(/^Geist,.*sans-serif$/);
-    expect(token("--font-accent")).toMatch(/^"Instrument Serif",.*serif$/);
-    expect(token("--font-mono")).toMatch(/^"Geist Mono",.*monospace$/);
+  it("tokens.css defines no violet hex or rgb value", () => {
+    expect(css).not.toMatch(violetHex);
   });
 });

@@ -1,47 +1,73 @@
 /*
- * Design tokens, taken from docs/mockup/*.dc.html.
+ * Design tokens for the Seance look (docs/mockup-v2).
  *
- * Contrast (WCAG), text on --bg #07080c / on glass blended over it (#10121a):
- *   --text       #e6e8ef  16.35 / 15.27
- *   --text-3     #c3c9d6  ~12.5 / ~11.7
- *   --text-2     #9aa3b5   7.89 /  7.37
- *   --teal       #5eead4  13.53 / 12.64
- *   --violet     #a78bfa   7.36 /  6.87
- *   --rose       #fb7185   7.44 /  6.95
- *   --amber      #fbbf24  11.99 / 11.20
- *   --muted      #6b7385   4.21 /  3.93   <- below 4.5:1: decoration and large text only.
- * Small text that the mockup sets in muted uses --text-2 instead.
+ * Contrast (WCAG) of text on --bg #0B0908:
+ *   --bone-hi #F1E8D4, --bone #E9DFC9, --muted #B8AC95: all above 9:1.
+ *   --amber #F2B35A, --mint #9FF2CF, --ember #FF6A4D: all above 7:1.
+ * Text on paper (--paper #E8DCC0): --ink #2A1F17 above 11:1, --ember-ink #8E1F19 above 5:1,
+ * --mint-hl-fg #143A2A on --mint-hl-bg #CDEBD9 above 9:1.
  */
 :root {
   color-scheme: dark;
 
-  --bg: #07080c;
-  --glass: rgb(16 18 26 / 65%);
-  --glass-solid: #10121a;
-  --glass-border: rgb(255 255 255 / 8%);
+  /* Dark surfaces. */
+  --bg: #0b0908;
+  --bg-top: #22170f;
+  --panel-top: #17110d;
+  --panel-bottom: #120d0a;
+  --line: #2a211a;
   --radius-panel: 18px;
 
-  --text: #e6e8ef;
-  --text-3: #c3c9d6;
-  --text-2: #9aa3b5;
-  --muted: #6b7385;
+  /* Text on dark surfaces. */
+  --bone: #e9dfc9;
+  --bone-hi: #f1e8d4;
+  --muted: #b8ac95;
 
-  --teal: #5eead4;
-  --violet: #a78bfa;
-  --rose: #fb7185;
-  --amber: #fbbf24;
-  --blue: #93c5fd;
+  /* Paper cards. */
+  --paper: #e8dcc0;
+  --paper-hi: #efe4cb;
+  --paper-lo: #dcc9a3;
+  --tag: #d9c9a3;
+  --ink: #2a1f17;
 
-  --link: #a5b4fc;
-  --link-hover: #c7d2fe;
+  /* Amber: the next thing to click. */
+  --amber: #f2b35a;
 
-  --aurora-violet: rgb(124 58 237 / 30%);
-  --aurora-teal: rgb(20 184 166 / 22%);
+  /* Mint: spirits (threads, cited glow, quoted spans). */
+  --mint: #9ff2cf;
+  --mint-hl-bg: #cdebd9;
+  --mint-hl-fg: #143a2a;
+  --mint-line: #2f6b50;
+
+  /* Ember: burning, the verdict, Burn buttons. */
+  --ember: #ff6a4d;
+  --ember-ink: #8e1f19;
 
   --hit: 44px;
-  --focus-ring: var(--violet);
+  --focus-ring: var(--amber);
 
-  --font-ui: Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-accent: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* Fonts, each with a system fallback stack. */
+  --font-label: Cinzel, "Trajan Pro", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-accent: "IM Fell English", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --font-ui: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /*
+   * Legacy aliases. Each one stays only while a component CSS file that uses it
+   * is not migrated yet. All are removed by the end of group 11. None is violet.
+   */
+  --text: var(--bone);
+  --text-2: var(--muted);
+  --text-3: var(--bone);
+  --teal: var(--mint);
+  --violet: var(--amber);
+  --rose: var(--ember);
+  --blue: var(--mint);
+  --glass: #17110d;
+  --glass-solid: #17110d;
+  --glass-border: #2a211a;
+  --link: var(--bone-hi);
+  --link-hover: var(--amber);
+  --aurora-violet: rgb(242 179 90 / 18%);
+  --aurora-teal: rgb(159 242 207 / 10%);
 }

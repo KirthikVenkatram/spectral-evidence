@@ -15,15 +15,14 @@ afterEach(() => {
 });
 
 describe("App shell", () => {
-  it("renders the aurora behind a single main landmark", async () => {
+  it("renders no aurora and a single main landmark", async () => {
     render(<App loader={loader} />);
-    expect(screen.getByTestId("aurora")).toHaveAttribute("data-variant", "home");
+    expect(screen.queryByTestId("aurora")).toBeNull();
     expect(screen.getAllByRole("main")).toHaveLength(1);
-    expect(screen.getByTestId("aurora")).not.toContainElement(screen.getByRole("main"));
     await screen.findByText(/only what the pod left behind/i);
   });
 
-  it("switches the aurora variant on an incident route", async () => {
+  it("renders no aurora on an incident route", async () => {
     render(<App loader={loader} />);
     await screen.findByText(/only what the pod left behind/i);
     act(() => {
@@ -31,6 +30,6 @@ describe("App shell", () => {
       window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
     await screen.findByRole("heading", { name: "No such incident" });
-    expect(screen.getByTestId("aurora")).toHaveAttribute("data-variant", "incident");
+    expect(screen.queryByTestId("aurora")).toBeNull();
   });
 });

@@ -40,7 +40,8 @@ const globalBlock = /@media \(prefers-reduced-motion: reduce\)\s*{([\s\S]*?)\n}\
 describe("reduced motion: CSS-only animations are switched off by the global block", () => {
   // Each entry: element, the stylesheet that animates it, and the declaration that animates it.
   const cssOnly: Array<[string, string, RegExp]> = [
-    ["Primary_Button sweep", theme, /\.btn--primary\s*{[^}]*animation:\s*sweep/],
+    // The Primary_Button no longer sweeps (Requirement 2.4); the flicker keyframe replaces it as a theme animation.
+    ["flicker keyframe", read("./motion.css"), /@keyframes flicker\b/],
     ["live dot", css.header, /\.live-pill__dot\s*{[^}]*animation:\s*lit/],
     ["cited-card pulse", css.board, /\.evidence-card\[data-cited="true"\]\s*{[^}]*animation:\s*pulse/],
     ["home rise", css.home, /\.rise\s*{[^}]*animation:\s*rise/],
@@ -180,7 +181,7 @@ describe("reduced motion: components report data-motion=off and still render sta
       const { container } = render(<App loader={loader} />);
       await screen.findByText("Open a drawer to question the spirits");
       expect(container.querySelector(".home")).toHaveAttribute("data-motion", "off");
-      expect(screen.getByTestId("aurora")).toHaveAttribute("data-motion", "off");
+      expect(screen.queryByTestId("aurora")).toBeNull();
       expect(container.querySelectorAll(".drawer").length).toBe(capturedBundles().length);
       expect(container.querySelector(".preview__ring")).not.toBeNull();
       expect(container.querySelector(".rise")).not.toBeNull();

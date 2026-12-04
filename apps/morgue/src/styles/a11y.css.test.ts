@@ -54,8 +54,24 @@ describe("global stylesheet rules", () => {
   });
 
   it("defines every keyframe from the mockup", () => {
-    for (const name of ["spin", "float", "aurora", "pulse", "lit", "sweep", "rise"]) {
+    for (const name of ["flicker", "sway", "drift-a", "drift-b", "mote-rise", "pulse-amber", "pulse-mint", "rise"]) {
       expect(motion).toMatch(new RegExp(`@keyframes ${name}\\b`));
+    }
+  });
+
+  it("animates only transform, opacity, filter and box-shadow in the new keyframes (text-shadow allowed for flicker only)", () => {
+    // Requirement 15.4 has flicker animate text-shadow; that conflicts with 17.2, so flicker alone is exempt.
+    const newNames = ["flicker", "sway", "drift-a", "drift-b", "mote-rise", "pulse-amber", "pulse-mint", "rise"];
+    const allowed = new Set(["transform", "opacity", "filter", "box-shadow"]);
+    for (const name of newNames) {
+      const start = motion.indexOf(`@keyframes ${name}`);
+      expect(start, `${name} exists`).toBeGreaterThanOrEqual(0);
+      // The body ends at the first blank-line-separated top-level close: a line that is just "}".
+      const end = motion.indexOf("\n}\n", start);
+      const body = motion.slice(start, end);
+      const props = [...body.matchAll(/^\s+([a-z-]+):/gm)].map((m) => m[1]!);
+      const ok = name === "flicker" ? new Set([...allowed, "text-shadow"]) : allowed;
+      for (const p of props) expect(ok.has(p), `${name} animates ${p}`).toBe(true);
     }
   });
 

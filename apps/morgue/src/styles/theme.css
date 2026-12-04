@@ -7,15 +7,20 @@
   box-sizing: border-box;
 }
 
+/* Warm radial glow at the top and a fixed edge vignette over --bg. */
 html {
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(0 0 0 / 55%) 100%),
+    radial-gradient(ellipse 120% 70% at 50% 0%, var(--bg-top) 0%, var(--bg) 70%);
+  background-attachment: fixed;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  color: var(--text);
-  background: var(--bg);
+  color: var(--bone);
+  background: transparent;
   font-family: var(--font-ui);
   font-size: 1rem;
   line-height: 1.5;
@@ -26,10 +31,10 @@ h2,
 h3,
 h4 {
   margin: 0;
-  font-family: var(--font-ui);
-  font-weight: 600;
+  font-family: var(--font-accent);
+  font-weight: 400;
   line-height: 1.2;
-  color: var(--text);
+  color: var(--bone-hi);
 }
 
 button,
@@ -57,18 +62,30 @@ pre,
 }
 
 a {
-  color: var(--link);
+  color: var(--bone-hi);
   text-underline-offset: 0.2em;
 }
 
 a:hover {
-  color: var(--link-hover);
+  color: var(--amber);
+}
+
+/* Pointer cursor on Controls only. */
+button:not(:disabled),
+a[href],
+[role="button"],
+[role="tab"],
+summary,
+select,
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
 }
 
 /* Quote marks are not colour-only: underlined as well as tinted. */
 mark {
-  background: rgb(94 234 212 / 22%);
-  color: #ccfbf1;
+  background: var(--mint-hl-bg);
+  color: var(--mint-hl-fg);
   border-radius: 3px;
   padding: 0 3px;
   text-decoration: underline;
@@ -112,18 +129,20 @@ mark {
   transform: translate(-50%, -50%);
 }
 
-/* Glass panels. */
+/* Opaque panel. `.glass` is a legacy alias until App and IncidentHeader are migrated. */
+.panel,
 .glass {
-  background: var(--glass-solid);
-  border: 1px solid var(--glass-border);
+  background: linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
+  border: 1px solid var(--line);
   border-radius: var(--radius-panel);
 }
 
-@supports (backdrop-filter: blur(1px)) {
-  .glass {
-    background: var(--glass);
-    backdrop-filter: blur(14px);
-  }
+/* Paper surface: ink on warm paper. For surfaces only, never a Control. */
+.paper {
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(circle at 30% 20%, var(--paper-hi), var(--paper-lo));
+  border-radius: 4px;
 }
 
 /* Buttons. */
@@ -145,31 +164,34 @@ mark {
   opacity: 0.55;
 }
 
+/* Hover lightens buttons by 6%. */
+button:not(:disabled):hover,
+.btn:not(:disabled):hover {
+  filter: brightness(1.06);
+}
+
 .btn--primary {
   border: 0;
-  color: #07080c;
+  color: var(--bg);
   font-weight: 700;
-  background: linear-gradient(90deg, #5eead4, #a78bfa, #5eead4);
-  background-size: 200% 100%;
-  animation: sweep 6s linear infinite;
+  background: var(--amber);
 }
 
 .btn--primary:hover {
-  color: #07080c;
+  color: var(--bg);
 }
 
 .btn--ghost {
-  border: 1px solid rgb(255 255 255 / 14%);
-  background: rgb(255 255 255 / 4%);
-  color: var(--text);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--bone);
 }
 
 .btn--ghost:hover {
-  color: var(--text);
-  background: rgb(255 255 255 / 8%);
+  color: var(--bone);
 }
 
-/* Reduced motion: every animation and transition off (Req 10.8). */
+/* Reduced motion: every animation and transition off. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

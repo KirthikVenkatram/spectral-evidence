@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DataContext, type MorgueData } from "./data/DataContext.js";
 import { createDataLoader, type DataLoader, type RejectedFile } from "./data/loader.js";
-import { Aurora } from "./components/Aurora.js";
 import { HomeScreen } from "./components/HomeScreen.js";
 import "./App.css";
 import { IncidentPage } from "./components/IncidentPage.js";
@@ -89,7 +88,6 @@ export function App({ loader }: AppProps = {}) {
 
   return (
     <div className="app-root">
-      <Aurora variant={route.kind === "home" ? "home" : "incident"} />
       <main ref={mainRef} className="app-main">
         {state.status === "loading" && (
           <p role="status" className="app-status">

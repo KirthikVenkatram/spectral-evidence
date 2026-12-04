@@ -56,22 +56,22 @@ describe("Aurora", () => {
     expect(screen.getByTestId("aurora")).toHaveAttribute("data-motion", "off");
   });
 
-  it("follows the route when rendered from App: home, then incident", async () => {
+  it("is absent from App on home and incident routes", async () => {
     render(<App loader={loader} />);
     await screen.findByText(/only what the pod left behind/i);
-    expect(screen.getByTestId("aurora")).toHaveAttribute("data-variant", "home");
+    expect(screen.queryByTestId("aurora")).toBeNull();
     act(() => {
       window.location.hash = "#/incident/nope";
       window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
     await screen.findByRole("heading", { name: "No such incident" });
-    expect(screen.getByTestId("aurora")).toHaveAttribute("data-variant", "incident");
+    expect(screen.queryByTestId("aurora")).toBeNull();
   });
 
-  it("is static under reduced motion when rendered from App", async () => {
+  it("is absent from App under reduced motion", async () => {
     reduceMotion(true);
     render(<App loader={loader} />);
     await screen.findByText(/only what the pod left behind/i);
-    expect(screen.getByTestId("aurora")).toHaveAttribute("data-motion", "off");
+    expect(screen.queryByTestId("aurora")).toBeNull();
   });
 });
