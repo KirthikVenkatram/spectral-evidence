@@ -4,9 +4,10 @@ import { useMorgueData } from "../data/DataContext.js";
 import { drawerSort } from "../domain/liveVerdict.js";
 import { timelineEvents } from "../domain/timeline.js";
 import { verdictWord } from "../domain/spelling.js";
-import { isTriggerOnly, verdictLabel } from "../domain/verdictLabel.js";
+import { verdictLabel } from "../domain/verdictLabel.js";
+import { classifySafely } from "../domain/liveVerdict.js";
 import { citedEvidenceFor } from "../domain/claimSelection.js";
-import { citedIdSet, claimSummary } from "../domain/claimSource.js";
+import { citedIdSet } from "../domain/claimSource.js";
 import { useReducedMotion } from "../hooks/useReducedMotion.js";
 import { useIncidentState } from "../hooks/useIncidentState.js";
 import { ChangeSummary } from "./ChangeSummary.js";
@@ -152,14 +153,13 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
   const asked = inc.askCount > 0 || hasBurned;
   // A burn respells the board even before the first ask (Req 9.16).
   const boardAskCount = asked ? Math.max(inc.askCount, 1) : 0;
-  // One line under the verdict, taken from the displayed answer's first claim (Req 7.6).
-  // A trigger-only verdict reads the same as the VerdictTile (Req 6.10, 18.11).
-  const summary =
-    displayed && !displayed.silent
-      ? isTriggerOnly(displayed.verdict, displayed.claims)
-        ? verdictLabel(displayed.verdict, displayed.claims, bundle.trigger)
-        : claimSummary(displayed.claims[0])
-      : undefined;
+  // The line under the verdict is the VerdictTile's line: classifier output for the Working_Bundle,
+  // never the AI claim's level or citations (Req 6.10, 18.1, 18.11).
+  const summary = useMemo(() => {
+    if (!displayed || displayed.silent) return undefined;
+    const findings = classifySafely(working);
+    return verdictLabel(findings.verdict, findings.claims, working.trigger);
+  }, [displayed, working]);
   const focusCard = (evidenceId: string) => boardRef.current?.focusCard(evidenceId);
 
   return (

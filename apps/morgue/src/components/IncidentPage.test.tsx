@@ -119,7 +119,7 @@ describe("IncidentPage", () => {
     expect(screen.getByText("synthetic-model")).toBeInTheDocument();
   });
 
-  it("shows the instruction before asking and the dial summary '<level>, by <id> and <id>' after (7.2, 7.6)", async () => {
+  it("shows the instruction before asking and, after, the VerdictTile's line as the dial summary, never the claim's (7.2, 7.6, 18.1)", async () => {
     const [first, second] = [bundle.evidence[0]!.id, bundle.evidence[1]!.id];
     renderPage({
       answer: precomputed({
@@ -140,7 +140,10 @@ describe("IncidentPage", () => {
     expect(screen.queryByTestId("ouija-summary")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Summon the answer" }));
     const summary = await screen.findByTestId("ouija-summary", undefined, { timeout: 4000 });
-    expect(summary).toHaveTextContent(`probable, by ${first} and ${second}`);
+    const tileLine = screen.getByTestId("verdict-tile").querySelector(".verdict-tile__line")?.textContent;
+    expect(tileLine).toBeTruthy();
+    expect(summary.textContent?.trim()).toBe(tileLine);
+    expect(summary).not.toHaveTextContent(`probable, by ${first} and ${second}`);
     expect(screen.getByTestId("ouija-live")).not.toContainElement(summary);
     expect(screen.getByTestId("board-wood")).toHaveAttribute("aria-hidden", "true");
   });
