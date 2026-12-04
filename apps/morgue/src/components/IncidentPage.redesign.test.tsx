@@ -300,9 +300,14 @@ describe("IncidentPage Evidence Challenge regression", () => {
   it("selecting a claim scrolls to its first cited card (10.1)", async () => {
     await renderChallenge();
     const scroll = vi.mocked(Element.prototype.scrollIntoView);
+    const claim = screen.getByRole("button", { name: new RegExp(FULL_TEXT) });
+    // Selected by default on load, without scrolling the board.
+    expect(claim).toHaveAttribute("aria-pressed", "true");
+    expect(scroll).not.toHaveBeenCalled();
+    await userEvent.click(claim);
     scroll.mockClear();
 
-    await userEvent.click(screen.getByRole("button", { name: new RegExp(FULL_TEXT) }));
+    await userEvent.click(claim);
 
     expect(scroll).toHaveBeenCalled();
     expect(scroll.mock.contexts[0]).toBe(liveCard("E001"));

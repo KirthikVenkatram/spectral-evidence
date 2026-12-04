@@ -43,6 +43,8 @@ export interface IncidentStateApi {
   ask: () => void;
   selectedClaimId: string | null;
   toggle: (claimId: string) => void;
+  /** Selects a claim (no toggle). */
+  select: (claimId: string) => void;
   /** Change_Summary lines for the latest burn; null when no burn happened or the answer is still loading. */
   changeLines: ChangeLine[] | null;
   hasBurned: boolean;
@@ -184,6 +186,10 @@ export function useIncidentState(
     setStored((s) => ({ ...s, selectedClaimId: toggleClaim(s.selectedClaimId, claimId) }));
   }, []);
 
+  const select = useCallback((claimId: string) => {
+    setStored((s) => (s.selectedClaimId === claimId ? s : { ...s, selectedClaimId: claimId }));
+  }, []);
+
   const failure = file !== null ? failed[file] : undefined;
   const notice = failure ? `${failure}. Showing rules-only findings.` : null;
 
@@ -200,6 +206,7 @@ export function useIncidentState(
     ask,
     selectedClaimId,
     toggle,
+    select,
     changeLines,
     hasBurned,
     burnedIds: challenge.burnedIds,

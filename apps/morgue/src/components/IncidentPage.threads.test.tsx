@@ -138,7 +138,8 @@ describe("IncidentPage Threads_Toggle (13.1, 13.2)", () => {
   it("keeps the claim selected and its card marked while Threads are off", async () => {
     await renderAnswered();
     await userEvent.click(document.querySelector<HTMLElement>(".threads-toggle")!);
-    await userEvent.click(screen.getByRole("button", { name: /killed for memory/ }));
+    // The first claim is selected by default and stays selected with Threads off.
+    expect(screen.getByRole("button", { name: /killed for memory/ })).toHaveAttribute("aria-pressed", "true");
     expect(card("E001")).toHaveAttribute("data-highlighted", "true");
     expect(overlay()).toBeNull();
   });

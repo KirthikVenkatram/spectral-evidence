@@ -94,6 +94,13 @@ const card = (id: string): HTMLElement => {
   if (!el) throw new Error(`no card ${id}`);
   return el;
 };
+/** The first claim is selected on load. Clears it so a test can start from no selection. */
+async function deselectDefault() {
+  const first = claimButton("killed for memory");
+  expect(first).toHaveAttribute("aria-pressed", "true");
+  await userEvent.click(first);
+  expect(first).toHaveAttribute("aria-pressed", "false");
+}
 const marks = (el: HTMLElement) => Array.from(el.querySelectorAll("mark")).map((m) => m.textContent);
 
 beforeEach(() => {
@@ -130,6 +137,7 @@ describe("IncidentPage claim selection", () => {
   ] as const) {
     it(`${name} on a claim highlights cited cards and marks exact quotes (7.2, 7.3, 7.11)`, async () => {
       await renderAnswered();
+      await deselectDefault();
       await activate(claimButton("killed for memory"));
 
       expect(claimButton("killed for memory")).toHaveAttribute("aria-pressed", "true");
@@ -150,7 +158,7 @@ describe("IncidentPage claim selection", () => {
 
   it("selecting another claim moves the highlights and marks", async () => {
     await renderAnswered();
-    await userEvent.click(claimButton("killed for memory"));
+    // C1 is selected by default on load.
     await userEvent.click(claimButton("scheduled normally"));
     expect(card("E001")).not.toHaveAttribute("data-highlighted");
     expect(marks(card("E001"))).toEqual([]);
@@ -162,7 +170,7 @@ describe("IncidentPage claim selection", () => {
   it("reactivating the selected claim clears highlights and marks (7.6)", async () => {
     await renderAnswered();
     const button = claimButton("killed for memory");
-    await userEvent.click(button);
+    // Selected by default on load.
     expect(card("E001")).toHaveAttribute("data-highlighted", "true");
     await userEvent.click(button);
 
@@ -174,6 +182,7 @@ describe("IncidentPage claim selection", () => {
 
   it("exposes accessible text 'cited by claim <id>' (7.11)", async () => {
     await renderAnswered();
+    await deselectDefault();
     expect(screen.queryByText("cited by claim C1")).not.toBeInTheDocument();
     await userEvent.click(claimButton("killed for memory"));
     expect(screen.getAllByText("cited by claim C1")).toHaveLength(2);
@@ -181,6 +190,7 @@ describe("IncidentPage claim selection", () => {
 
   it("a quote beyond the preview is shown in a focused excerpt, and Show full content expands it (7.7)", async () => {
     await renderAnswered();
+    await deselectDefault();
     const e010 = card("E010");
     const pre = () => e010.querySelector("pre");
     expect(pre()).toHaveAttribute("data-excerpt", "true");

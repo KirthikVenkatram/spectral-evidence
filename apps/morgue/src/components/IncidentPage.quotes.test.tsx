@@ -75,7 +75,7 @@ const cardQuery = (id: string, sel: string) =>
 describe("selected vs unselected quote marking in the DOM (13.4, 13.5, 18.10)", () => {
   it("marks the selected claim's quote as mark.quote-mark and the other claim's as quote-cited", async () => {
     await renderAnswered();
-    await userEvent.click(screen.getByRole("button", { name: /killed for memory/ }));
+    // The first claim is selected by default on load.
     expect(cardQuery("E001", "mark.quote-mark")?.textContent).toBe("OOMKilled");
     expect(cardQuery("E004", "mark.quote-mark")).toBeNull();
     expect(cardQuery("E004", ".quote-cited")?.textContent).toBe("Successfully assigned");
@@ -93,9 +93,12 @@ describe("selected vs unselected quote marking in the DOM (13.4, 13.5, 18.10)", 
     await renderAnswered();
     const c1 = screen.getByRole("button", { name: /killed for memory/ });
     const c2 = screen.getByRole("button", { name: /scheduled normally/ });
-    await userEvent.click(c1);
+    // C1 is selected by default on load.
     expect(c1).toHaveAttribute("aria-pressed", "true");
     expect(c2).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(c2);
+    expect(c1).toHaveAttribute("aria-pressed", "false");
+    expect(c2).toHaveAttribute("aria-pressed", "true");
   });
 });
 

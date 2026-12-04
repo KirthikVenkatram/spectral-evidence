@@ -45,6 +45,8 @@ export interface EvidenceBoardProps {
   claims?: readonly Pick<Claim, "id" | "citations">[];
   /** Called with true while a Burn_Sequence ghost is on screen, false when it ends. */
   onBurnPhase?: (running: boolean) => void;
+  /** False when the selection was made by default rather than by the user, so the page does not jump. */
+  scrollOnSelect?: boolean;
   ref?: Ref<EvidenceBoardHandle>;
 }
 
@@ -108,6 +110,7 @@ export function EvidenceBoard({
   citedIds,
   claims,
   onBurnPhase,
+  scrollOnSelect = true,
   ref,
 }: EvidenceBoardProps) {
   const rootRef = useRef<HTMLElement>(null);
@@ -174,8 +177,10 @@ export function EvidenceBoard({
   );
 
   // Req 7.4: scroll when the selected claim changes.
+  const scrollOnSelectRef = useRef(scrollOnSelect);
+  scrollOnSelectRef.current = scrollOnSelect;
   useEffect(() => {
-    if (selectedClaimId) scrollToFirstCited();
+    if (selectedClaimId && scrollOnSelectRef.current) scrollToFirstCited();
   }, [selectedClaimId, scrollToFirstCited]);
 
   // Req 7.5: focus the requested card.

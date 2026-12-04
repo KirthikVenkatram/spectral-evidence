@@ -83,6 +83,32 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
 
   // Cited chips and highlights follow the Working_Bundle (burned evidence is absent).
   const presentIds = useMemo(() => new Set(working.evidence.map((e) => e.id)), [working.evidence]);
+  // Each newly shown answer starts with its first claim selected, so Threads draw without a click.
+  // A later deselect is respected: this runs once per displayed answer.
+  // A selection that survives into the new answer is kept (10.4).
+  // A default selection does not scroll the board; a user's selection does (7.4).
+  const defaultedFor = useRef<string | null>(null);
+  const [userSelected, setUserSelected] = useState(false);
+  const { selectedClaimId: currentClaimId, select: selectClaim, toggle: toggleClaim } = inc;
+  const onSelectClaim = useCallback(
+    (id: string) => {
+      setUserSelected(true);
+      toggleClaim(id);
+    },
+    [toggleClaim],
+  );
+  const answerKey = displayed
+    ? [question ?? "", burnedIds.join(","), displayed.verdict, displayed.claims.map((c) => c.id).join(",")].join("|")
+    : null;
+  useEffect(() => {
+    if (!displayed || displayed.silent || answerKey === null || defaultedFor.current === answerKey) return;
+    defaultedFor.current = answerKey;
+    const first = displayed.claims[0];
+    if (first && !displayed.claims.some((c) => c.id === currentClaimId)) {
+      setUserSelected(false);
+      selectClaim(first.id);
+    }
+  }, [displayed, answerKey, currentClaimId, selectClaim]);
   const selectedClaim = useMemo(
     () => (displayed && inc.selectedClaimId ? (displayed.claims.find((c) => c.id === inc.selectedClaimId) ?? null) : null),
     [displayed, inc.selectedClaimId],
@@ -205,7 +231,7 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
             <Parchment
               answer={displayed}
               selectedClaimId={selectedClaim ? selectedClaim.id : null}
-              onSelectClaim={inc.toggle}
+              onSelectClaim={onSelectClaim}
               onCitationActivate={focusCard}
               presentEvidenceIds={presentIds}
               threadsOn={threadsOn}
@@ -229,6 +255,7 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
           selectedClaimId={selectedClaim ? selectedClaim.id : null}
           onBurn={inc.burn}
           onBurnPhase={setBurning}
+          scrollOnSelect={userSelected}
         />
         {threadsOn ? (
           <ThreadOverlay

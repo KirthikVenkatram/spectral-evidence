@@ -198,19 +198,22 @@ describe("IncidentPage evidence challenge", () => {
     expect(card("E004")).toHaveAttribute("data-highlighted", "true");
   });
 
-  it("clears the selected claim when the burn removes it (10.4)", async () => {
+  it("moves the selection to the new first claim when the burn removes the selected one (10.4)", async () => {
     await renderAnswered();
+    // The first claim is selected by default on load.
     const c1 = screen.getByRole("button", { name: new RegExp(C1_TEXT) });
-    await userEvent.click(c1);
+    expect(c1).toHaveAttribute("aria-pressed", "true");
     expect(card("E001")).toHaveAttribute("data-highlighted", "true");
 
     await burn("E001");
     await screen.findAllByText(GONE_TEXT);
 
     expect(screen.queryByText(C1_TEXT)).not.toBeInTheDocument();
-    await waitFor(() => expect(document.querySelectorAll("[data-highlighted]")).toHaveLength(0));
-    expect(document.querySelectorAll("mark")).toHaveLength(0);
-    // Selection is really cleared: restoring the claim does not bring it back selected.
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: new RegExp(C2_TEXT) })).toHaveAttribute("aria-pressed", "true"),
+    );
+    expect(document.querySelectorAll('[data-highlighted][data-evidence-id="E001"]')).toHaveLength(0);
+    // C2 survives the restore, so it stays selected and C1 does not come back selected.
     await userEvent.click(restore());
     const back = await screen.findByRole("button", { name: new RegExp(C1_TEXT) });
     expect(back).toHaveAttribute("aria-pressed", "false");
