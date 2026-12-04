@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { EvidenceBundle } from "@spectral/schema";
+import { dialFontSize } from "../domain/dialFont.js";
 import { previewSample } from "../domain/previewSample.js";
 import { LevelBadge } from "./LevelBadge.js";
 
@@ -31,7 +32,9 @@ export function PreviewCard({ bundle }: PreviewCardProps) {
             <div className="preview__body">
               <div className="preview__dial">
                 <div className="preview__ring" aria-hidden="true" />
-                <div className="preview__disc">{sample.verdict}</div>
+                <div className="preview__disc" style={{ fontSize: `${dialFontSize(sample.verdict)}px` }}>
+                  {sample.verdict}
+                </div>
               </div>
               <div className="preview__answer">
                 <span className="preview__label">The first claim</span>

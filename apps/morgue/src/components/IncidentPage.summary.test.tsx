@@ -129,7 +129,9 @@ describe("IncidentPage change summary", () => {
     expect(screen.queryByTestId("change-summary")).not.toBeInTheDocument();
     await burn("E001");
     const summary = await screen.findByTestId("change-summary");
-    expect(summary).toHaveTextContent("C1: confirmed -> removed");
+    // Lines diff the live classifier findings (stable ids), never the LLM claim ids.
+    expect(summary).toHaveTextContent("oom: confirmed -> gone");
+    expect(summary).not.toHaveTextContent("C1:");
     expect(summary).toHaveTextContent("verdict: OOM -> UNKNOWN");
     expect(summary).toHaveTextContent(GONE_TEXT);
   });

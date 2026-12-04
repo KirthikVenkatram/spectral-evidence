@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { EvidenceItem } from "@spectral/schema";
 import { evidenceSummary, kindLabel } from "../domain/evidenceSummary.js";
+import { excerptFor } from "../domain/excerpt.js";
 import { splitByQuote, type ContentSegment } from "../domain/quoteMark.js";
 import "./EvidenceBoard.css";
 
@@ -58,6 +59,8 @@ export interface EvidenceCardProps {
   variant?: "card" | "row";
   /** IDs of the displayed claims that cite this item. Shown as "cited · a1 a2". */
   citedBy?: readonly string[] | undefined;
+  /** Quotes any displayed claim cites from this item. The card shows an excerpt around them. */
+  citedQuotes?: readonly string[] | undefined;
 }
 
 function Flame() {
@@ -69,12 +72,17 @@ function Flame() {
 }
 
 /** Evidence_Card (Req 6.5 to 6.8, 7.2, 7.3, 7.7, 7.9, 7.11). Content is rendered as text nodes and <mark> only. */
-export function EvidenceCard({ item, quotes, selectedClaimId, onBurn, variant = "card", citedBy }: EvidenceCardProps) {
+export function EvidenceCard({ item, quotes, selectedClaimId, onBurn, variant = "card", citedBy, citedQuotes }: EvidenceCardProps) {
   const highlighted = quotes !== undefined;
   const cited = quotes ?? [];
   const [manual, setManual] = useState(false);
   // Reset the manual expansion when the cited quotes need to be visible (derived state pattern).
-  const needsExpand = highlighted && quoteOutsidePreview(item.content, cited);
+  const allQuotes = [...(citedQuotes ?? []), ...cited];
+  // An excerpt that would show every line is no excerpt: fall back to the preview and auto-expand.
+  const focused = variant === "card" && allQuotes.length > 0 ? excerptFor(item.content, allQuotes) : null;
+  const excerpt = focused?.trimmed ? focused : null;
+  // With an excerpt the quote is always visible, so nothing needs to expand on its own.
+  const needsExpand = excerpt === null && highlighted && quoteOutsidePreview(item.content, cited);
   const quoteKey = needsExpand ? `${selectedClaimId ?? ""}|${cited.join("\u0000")}` : "";
   const [seenKey, setSeenKey] = useState("");
   if (quoteKey !== seenKey) {
@@ -82,8 +90,14 @@ export function EvidenceCard({ item, quotes, selectedClaimId, onBurn, variant = 
     if (needsExpand) setManual(true);
   }
   const expanded = manual;
-  const truncatable = item.content.length > PREVIEW_CHARS;
-  const shown = expanded || !truncatable ? item.content : item.content.slice(0, PREVIEW_CHARS);
+  const truncatable = excerpt !== null || item.content.length > PREVIEW_CHARS;
+  const showExcerpt = excerpt !== null && !expanded;
+  const shown = showExcerpt
+    ? excerpt.text
+    : expanded || item.content.length <= PREVIEW_CHARS
+      ? item.content
+      : item.content.slice(0, PREVIEW_CHARS);
+  // <mark> follows the selected claim (7.2, 7.6). Other cited quotes get a softer tint.
   const segments = markSegments(shown, cited);
   const headingId = `evidence-heading-${item.id}`;
   const contentId = useId();
@@ -154,14 +168,26 @@ export function EvidenceCard({ item, quotes, selectedClaimId, onBurn, variant = 
         </time>
         {citedText ? <span className="evidence-card-badge">{citedText}</span> : null}
       </header>
-      <pre className="evidence-card-content" data-truncated={!expanded && truncatable ? "true" : undefined}>
+      <pre
+        className="evidence-card-content"
+        data-truncated={!expanded && truncatable ? "true" : undefined}
+        data-excerpt={showExcerpt ? "true" : undefined}
+      >
         {segments.map((seg, i) =>
           seg.marked ? (
             <mark key={i} className="quote-mark">
               {seg.text}
             </mark>
           ) : (
-            seg.text
+            markSegments(seg.text, citedQuotes ?? []).map((part, j) =>
+              part.marked ? (
+                <span key={`${i}-${j}`} className="quote-cited">
+                  {part.text}
+                </span>
+              ) : (
+                part.text
+              ),
+            )
           ),
         )}
       </pre>

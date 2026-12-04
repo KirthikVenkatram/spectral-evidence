@@ -25,7 +25,20 @@
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  z-index: 2;
+  /* Behind the panels, so threads only show in the gutters between them. */
+  z-index: 0;
+}
+
+.incident__columns > .glass,
+.incident__columns > .answer-col {
+  position: relative;
+  z-index: 1;
+}
+
+/* Opaque, so a thread never shows through a panel. */
+.incident__columns > .glass {
+  background: var(--glass-solid);
+  backdrop-filter: none;
 }
 .thread-overlay__path {
   stroke: var(--violet);

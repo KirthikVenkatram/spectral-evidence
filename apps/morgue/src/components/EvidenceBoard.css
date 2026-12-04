@@ -113,6 +113,13 @@
   color: var(--text-3);
 }
 
+/* A cited quote while its claim is not selected. The selected claim's quotes use <mark>. */
+.quote-cited {
+  color: var(--text);
+  background: rgb(167 139 250 / 14%);
+  border-radius: 3px;
+}
+
 .evidence-card-actions {
   display: flex;
   flex-wrap: wrap;

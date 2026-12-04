@@ -36,7 +36,7 @@ describe("diffAnswers", () => {
         const expectedClaim: string[] = [];
         for (const c of before.claims) {
           const next = afterById.get(c.id);
-          if (next === undefined) expectedClaim.push(`${c.id}: ${c.level} -> removed`);
+          if (next === undefined) expectedClaim.push(`${c.id}: ${c.level} -> gone`);
           else if (next.level !== c.level) expectedClaim.push(`${c.id}: ${c.level} -> ${next.level}`);
         }
         expect(lines.filter((l) => l.kind === "claim").map((l) => l.text)).toEqual(expectedClaim);

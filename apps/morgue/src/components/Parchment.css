@@ -63,6 +63,11 @@
   padding: 0;
 }
 
+/* Declared after the reset above and more specific, so the inner panel keeps its 20px padding. */
+.answer-card > .answer-card__inner {
+  padding: 20px;
+}
+
 .claim-row--headline {
   display: flex;
   flex-direction: column;
@@ -121,10 +126,20 @@
   color: var(--text-3);
 }
 
-.claim-row--selected .claim-row__text {
-  text-decoration: underline;
-  text-decoration-color: var(--violet);
-  text-underline-offset: 0.2em;
+.claim-row__body,
+.claim-row__body:hover,
+.claim-row__text {
+  text-decoration: none;
+}
+
+/* A mouse click focuses the button without a ring. Keyboard focus keeps the global :focus-visible ring. */
+.claim-row__body:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.claim-row--headline.claim-row--selected .claim-row__body {
+  background: rgb(167 139 250 / 10%);
+  box-shadow: 0 0 0 6px rgb(167 139 250 / 10%);
 }
 
 .claim-row--supporting {

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { parseBundle, type AnswerIndex, type EvidenceBundle, type PrecomputedAnswer } from "@spectral/schema";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -179,16 +179,20 @@ describe("IncidentPage claim selection", () => {
     expect(screen.getAllByText("cited by claim C1")).toHaveLength(2);
   });
 
-  it("a quote beyond the preview auto-expands its card (7.7)", async () => {
+  it("a quote beyond the preview is shown in a focused excerpt, and Show full content expands it (7.7)", async () => {
     await renderAnswered();
     const e010 = card("E010");
-    expect(e010.querySelector("pre")).toHaveAttribute("data-truncated", "true");
-    expect(e010).not.toHaveTextContent(Q_COLLAPSED);
+    const pre = () => e010.querySelector("pre");
+    expect(pre()).toHaveAttribute("data-excerpt", "true");
+    expect(pre()).toHaveAttribute("data-truncated", "true");
+    expect(e010).toHaveTextContent(Q_COLLAPSED);
 
     await userEvent.click(claimButton("killed for memory"));
+    expect(marks(e010)).toEqual([Q_COLLAPSED]);
 
-    expect(e010.querySelector("pre")).not.toHaveAttribute("data-truncated");
-    expect(e010.querySelector("pre")?.textContent).toBe(content("E010"));
+    await userEvent.click(within(e010).getByRole("button", { name: "Show full content" }));
+    expect(pre()).not.toHaveAttribute("data-truncated");
+    expect(pre()?.textContent).toBe(content("E010"));
     expect(marks(e010)).toEqual([Q_COLLAPSED]);
   });
 

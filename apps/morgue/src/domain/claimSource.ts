@@ -27,6 +27,14 @@ export function claimSummary(claim: Pick<Claim, "level" | "citations"> | undefin
   return shown.length === 0 ? claim.level : `${claim.level}, by ${shown.join(" and ")}`;
 }
 
+/** Every distinct quote the claims cite from the evidence item, in claim order. */
+export function citedQuotesFor(claims: readonly Pick<Claim, "citations">[], evidenceId: string): string[] {
+  const quotes: string[] = [];
+  for (const claim of claims)
+    for (const c of claim.citations) if (c.evidenceId === evidenceId && !quotes.includes(c.quote)) quotes.push(c.quote);
+  return quotes;
+}
+
 /** IDs of the claims that cite the evidence item, in claim order. */
 export function claimIdsCiting(claims: readonly Pick<Claim, "id" | "citations">[], evidenceId: string): string[] {
   return claims.filter((c) => c.citations.some((x) => x.evidenceId === evidenceId)).map((c) => c.id);

@@ -23,9 +23,15 @@ export function evidenceShare(stats: Pick<CaseStats, "present" | "missing">): nu
 
 const GRIMSTONE = /ravenbank|grimstone/i;
 
-/** The first bundle of an already sorted list that marks the Grimstone case, else the first bundle. */
-export function pickGrimstone<T extends Pick<EvidenceBundle, "namespace" | "pod">>(sorted: readonly T[]): T | null {
-  return sorted.find((b) => GRIMSTONE.test(b.namespace) || GRIMSTONE.test(b.pod.name)) ?? sorted[0] ?? null;
+/**
+ * The Grimstone case: the first Grimstone bundle of an already sorted list, preferring the one whose
+ * trigger is container_terminated (the payments-worker OOM), else the first bundle.
+ */
+export function pickGrimstone<T extends Pick<EvidenceBundle, "namespace" | "pod"> & { trigger?: string }>(
+  sorted: readonly T[],
+): T | null {
+  const matches = sorted.filter((b) => GRIMSTONE.test(b.namespace) || GRIMSTONE.test(b.pod.name));
+  return matches.find((b) => b.trigger === "container_terminated") ?? matches[0] ?? sorted[0] ?? null;
 }
 
 /** True when the bundle is the one `pickGrimstone` would choose. */

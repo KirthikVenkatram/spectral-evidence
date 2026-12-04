@@ -28,6 +28,11 @@ function findByAttr(root: ParentNode, attr: string, value: string, cited = false
   return null;
 }
 
+/** True when any part of the rect is inside the viewport. */
+export function inViewport(rect: Pick<DOMRect, "top" | "bottom" | "left" | "right">): boolean {
+  return rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth;
+}
+
 /** Cubic Bézier from the claim's left edge to a card's right edge, relative to `origin`. */
 export function threadPath(claim: DOMRect, card: DOMRect, origin: DOMRect): string {
   const x1 = claim.left - origin.left;
@@ -61,7 +66,12 @@ export function ThreadOverlay({ claimId, evidenceIds }: ThreadOverlayProps) {
       return;
     }
     const origin = root.getBoundingClientRect();
-    const claimRect = claimEl.getBoundingClientRect();
+    // Start at the answer column's left edge, so the thread leaves the panel instead of crossing it.
+    const column = claimEl.closest<HTMLElement>(".answer-col");
+    const claimBox = claimEl.getBoundingClientRect();
+    const claimRect = column
+      ? new DOMRect(column.getBoundingClientRect().left, claimBox.top, claimBox.width, claimBox.height)
+      : claimBox;
     const next: Thread[] = [];
     const seen = new Set<string>();
     for (const id of idsKey === "" ? [] : idsKey.split(",")) {
@@ -69,7 +79,9 @@ export function ThreadOverlay({ claimId, evidenceIds }: ThreadOverlayProps) {
       seen.add(id);
       const card = findByAttr(root, "data-evidence-id", id, true);
       if (!card) continue; // filtered out, burned or not rendered: skipped
-      next.push({ evidenceId: id, d: threadPath(claimRect, card.getBoundingClientRect(), origin) });
+      const cardRect = card.getBoundingClientRect();
+      if (!inViewport(cardRect)) continue; // scrolled out of view: no thread
+      next.push({ evidenceId: id, d: threadPath(claimRect, cardRect, origin) });
     }
     setThreads((prev) =>
       prev.length === next.length && prev.every((t, i) => t.evidenceId === next[i]?.evidenceId && t.d === next[i]?.d)

@@ -11,6 +11,7 @@ import {
 } from "../domain/challenge.js";
 import { diffAnswers, type ChangeLine } from "../domain/changeSummary.js";
 import { toggleClaim } from "../domain/claimSelection.js";
+import { classifySafely } from "../domain/liveVerdict.js";
 import { presetQuestions } from "../domain/presetQuestions.js";
 
 /** In-memory state for one open Incident_Page. Never persisted (9.17). */
@@ -125,8 +126,14 @@ export function useIncidentState(
     if (!before || !hasAnswer) return null;
     const prev = derive(before);
     if (!prev || !displayed) return null;
-    return diffAnswers(prev, displayed);
-  }, [before, hasAnswer, derive, displayed]);
+    // Claims and verdict come from the live classifier (stable ids). LLM claim ids are per answer.
+    const was = classifySafely(before.workingBundle);
+    const now = classifySafely(challenge.workingBundle);
+    return diffAnswers(
+      { verdict: was.verdict, claims: [...was.claims], cannotEstablish: prev.cannotEstablish },
+      { verdict: now.verdict, claims: [...now.claims], cannotEstablish: displayed.cannotEstablish },
+    );
+  }, [before, hasAnswer, derive, displayed, challenge.workingBundle]);
 
   // Keep the selected claim only while it exists in the displayed answer (10.4).
   const selectedClaimId = state.selectedClaimId;

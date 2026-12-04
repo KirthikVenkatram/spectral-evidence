@@ -2,7 +2,7 @@ import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, 
 import { motion } from "motion/react";
 import { REMOVED_REASON, type Claim, type EvidenceBundle } from "@spectral/schema";
 import { prefersReducedMotion, useReducedMotion } from "../hooks/useReducedMotion.js";
-import { claimIdsCiting } from "../domain/claimSource.js";
+import { citedQuotesFor, claimIdsCiting } from "../domain/claimSource.js";
 import { kindLabel } from "../domain/evidenceSummary.js";
 import { BURNED_TEXT, EmptyGrave } from "./EmptyGrave.js";
 import { EvidenceCard } from "./EvidenceCard.js";
@@ -207,6 +207,7 @@ export function EvidenceBoard({
               selectedClaimId={selectedClaimId}
               onBurn={onBurn}
               citedBy={citedIds && claims ? claimIdsCiting(claims, item.id) : undefined}
+              citedQuotes={claims ? citedQuotesFor(claims, item.id) : undefined}
             />
           ))}
           {liveRows.map((item) => (

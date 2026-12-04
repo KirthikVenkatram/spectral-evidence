@@ -15,11 +15,21 @@ describe("caseStats", () => {
     expect(evidenceShare({ present: 3, missing: 0 })).toBe(100);
   });
 
-  it("picks the first Grimstone bundle of a sorted list", () => {
+  it("picks the container_terminated Grimstone bundle (payments-worker OOM), not the pod_deleted one", () => {
     const sorted = capturedBundles();
     const pick = pickGrimstone(sorted);
     expect(pick && isGrimstone(pick)).toBe(true);
-    expect(pick).toBe(sorted.find((b) => isGrimstone(b)));
+    expect(pick?.trigger).toBe("container_terminated");
+    expect(pick?.bundleId.startsWith("dd7bede6")).toBe(true);
+    // Order does not matter: the pod_deleted bundle first still yields the same pick.
+    const deletedFirst = [...sorted].sort((a, b) => (a.trigger === "pod_deleted" ? -1 : b.trigger === "pod_deleted" ? 1 : 0));
+    expect(pickGrimstone(deletedFirst)).toBe(pick);
+  });
+
+  it("falls back to the first Grimstone bundle when none has a container_terminated trigger", () => {
+    const grim = capturedBundles().filter((b) => isGrimstone(b) && b.trigger !== "container_terminated");
+    expect(grim.length).toBeGreaterThan(0);
+    expect(pickGrimstone(grim)).toBe(grim[0]);
   });
 
   it("falls back to the first bundle when none is Grimstone", () => {

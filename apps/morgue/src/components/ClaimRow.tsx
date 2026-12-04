@@ -16,6 +16,13 @@ export interface ClaimRowProps {
   children?: ReactNode;
 }
 
+/** Headline chips carry quotes, so each is kept. Supporting chips show IDs only, once per evidence ID. */
+function shownCitations(claim: Claim, withQuote: boolean): Claim["citations"] {
+  if (withQuote) return claim.citations;
+  const seen = new Set<string>();
+  return claim.citations.filter((c) => (seen.has(c.evidenceId) ? false : (seen.add(c.evidenceId), true)));
+}
+
 function Citations({
   claim,
   withQuote,
@@ -27,7 +34,7 @@ function Citations({
       className={`claim-row__citations${withQuote ? "" : " claim-row__citations--ids"}`}
       aria-label={`Citations for claim ${claim.id}`}
     >
-      {claim.citations.map((c, i) => {
+      {shownCitations(claim, withQuote).map((c, i) => {
         const present = presentEvidenceIds ? presentEvidenceIds.has(c.evidenceId) : true;
         return (
           <li key={`${c.evidenceId}:${i}`}>

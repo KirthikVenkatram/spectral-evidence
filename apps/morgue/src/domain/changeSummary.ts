@@ -14,6 +14,9 @@ export interface AnswerView {
 /**
  * Differences between two answers (Req 9.6, 9.7, 9.8).
  *
+ * Callers pass the live classifier findings (stable claim ids such as oom, probe, rollout) as
+ * `claims` and `verdict`. LLM claim ids are numbered fresh per answer and must not be diffed.
+ *
  * Design choice: Property 6 says one claim line per "before" claim, but also
  * requires [] for identical answers. Both hold only if a claim line is emitted
  * when the level changed or the claim was removed; unchanged claims produce no
@@ -26,7 +29,7 @@ export function diffAnswers(before: AnswerView, after: AnswerView): ChangeLine[]
   for (const claim of before.claims) {
     const next = afterById.get(claim.id);
     if (next === undefined) {
-      lines.push({ kind: "claim", text: `${claim.id}: ${claim.level} -> removed` });
+      lines.push({ kind: "claim", text: `${claim.id}: ${claim.level} -> gone` });
     } else if (next.level !== claim.level) {
       lines.push({ kind: "claim", text: `${claim.id}: ${claim.level} -> ${next.level}` });
     }
