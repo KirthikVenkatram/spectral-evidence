@@ -119,6 +119,12 @@ describe("LocalIncident view", () => {
     }
   });
 
+  it("does not tell the reader that only pre-computed questions work", () => {
+    renderView(GRIMSTONE());
+    expect(screen.getByText(/The rules answer every question on your bundle\./)).toBeInTheDocument();
+    expect(screen.queryByText(/Only pre-computed questions/)).toBeNull();
+  });
+
   it("offers the generic questions for an unknown bundle id, and Summon works", async () => {
     const unknown = { ...GRIMSTONE(), bundleId: "00000000-0000-4000-8000-000000000001" };
     renderView(unknown);

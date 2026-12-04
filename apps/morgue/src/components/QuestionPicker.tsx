@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useLocalMode } from "../data/LocalModeContext.js";
 import "./QuestionPicker.css";
 
 export const SUMMON_NAME = "Summon the answer";
@@ -16,6 +17,7 @@ export interface QuestionPickerProps {
  * and is read-only: only pre-computed questions can be answered. The chips are the choices.
  */
 export function QuestionPicker({ bundleId, questions, selected, onSelect }: QuestionPickerProps) {
+  const local = useLocalMode();
   const inputId = useId();
   const helpId = useId();
   if (questions.length === 0) return <p className="question-picker__none">{NO_PRESET_TEXT}</p>;
@@ -33,7 +35,9 @@ export function QuestionPicker({ bundleId, questions, selected, onSelect }: Ques
         aria-describedby={helpId}
       />
       <span id={helpId} className="visually-hidden">
-        Choose one of the questions below. Only pre-computed questions can be answered.
+        {local
+          ? "Choose one of the questions below. The rules answer every question on your bundle."
+          : "Choose one of the questions below. Only pre-computed questions can be answered."}
       </span>
       <fieldset className="question-picker__chips">
         <legend className="visually-hidden">Question the spirits</legend>
