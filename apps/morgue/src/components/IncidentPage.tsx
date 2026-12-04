@@ -4,6 +4,7 @@ import { useMorgueData } from "../data/DataContext.js";
 import { drawerSort } from "../domain/liveVerdict.js";
 import { timelineEvents } from "../domain/timeline.js";
 import { verdictWord } from "../domain/spelling.js";
+import { isTriggerOnly, verdictLabel } from "../domain/verdictLabel.js";
 import { citedEvidenceFor } from "../domain/claimSelection.js";
 import { citedIdSet, claimSummary } from "../domain/claimSource.js";
 import { useIncidentState } from "../hooks/useIncidentState.js";
@@ -72,7 +73,13 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
   // A burn respells the board even before the first ask (Req 9.16).
   const boardAskCount = asked ? Math.max(inc.askCount, 1) : 0;
   // One line under the verdict, taken from the displayed answer's first claim (Req 7.6).
-  const summary = displayed && !displayed.silent ? claimSummary(displayed.claims[0]) : undefined;
+  // A trigger-only verdict reads the same as the VerdictTile (Req 6.10, 18.11).
+  const summary =
+    displayed && !displayed.silent
+      ? isTriggerOnly(displayed.verdict, displayed.claims)
+        ? verdictLabel(displayed.verdict, displayed.claims, bundle.trigger)
+        : claimSummary(displayed.claims[0])
+      : undefined;
   const focusCard = (evidenceId: string) => boardRef.current?.focusCard(evidenceId);
 
   return (
@@ -98,7 +105,7 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
           onBurn={inc.burn}
         />
 
-        <section className="dial-col glass" aria-label="Spirit dial">
+        <section className="dial-col panel" aria-label="Spirit dial">
           <QuestionPicker bundleId={bundle.bundleId} questions={questions} selected={question} onSelect={inc.setQuestion} />
           <OuijaBoard
             verdictWord={displayed ? verdictWord(displayed) : null}
@@ -141,7 +148,7 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
           ) : null}
         </section>
 
-        <div className="answer-col">
+        <div className="answer-col panel">
           {displayed ? (
             <Parchment
               answer={displayed}

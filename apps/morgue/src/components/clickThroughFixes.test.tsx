@@ -46,7 +46,7 @@ describe("1. Verdict tile cites the claim that produced the verdict", () => {
     render(<VerdictTile bundle={payments()} />);
     const tile = screen.getByTestId("verdict-tile");
     expect(tile).toHaveTextContent("OOM");
-    expect(tile).toHaveTextContent("confirmed by E001");
+    expect(tile).toHaveTextContent("confirmed · E001");
     expect(tile).not.toHaveTextContent("E010");
   });
 
@@ -55,7 +55,7 @@ describe("1. Verdict tile cites the claim that produced the verdict", () => {
     render(<VerdictTile bundle={working} />);
     const tile = screen.getByTestId("verdict-tile");
     expect(tile).toHaveTextContent("ROLLOUT");
-    expect(tile).toHaveTextContent("probable by E009");
+    expect(tile).toHaveTextContent("probable · E009");
     expect(tile).not.toHaveTextContent("confirmed");
   });
 
@@ -182,9 +182,15 @@ describe("7. Threads sit behind opaque panels and skip off-screen cards", () => 
   const page = css("IncidentPage.css");
   it("puts the overlay below the panels and makes the panels opaque", () => {
     const overlayZ = Number(/\.thread-overlay\s*{[^}]*z-index:\s*(-?\d+)/.exec(page)?.[1]);
-    const panelZ = Number(/\.incident__columns > \.glass,\s*\.incident__columns > \.answer-col\s*{[^}]*z-index:\s*(-?\d+)/.exec(page)?.[1]);
+    const panelZ = Number(
+      /\.incident__columns > \.evidence-board,\s*\.incident__columns > \.dial-col,\s*\.incident__columns > \.answer-col\s*{[^}]*z-index:\s*(-?\d+)/.exec(page)?.[1],
+    );
     expect(panelZ).toBeGreaterThan(overlayZ);
-    expect(page).toMatch(/\.incident__columns > \.glass\s*{[^}]*background:\s*var\(--glass-solid\)/);
+    // The opaque Panel surface: solid panel tokens, no translucent rgba or blur.
+    const theme = readFileSync(join(here, "../styles/theme.css"), "utf8");
+    const panelRule = /\.panel,\s*\.glass\s*{([^}]*)}/.exec(theme)?.[1] ?? "";
+    expect(panelRule).toMatch(/var\(--panel-top\)/);
+    expect(panelRule).not.toMatch(/rgba?\(|backdrop-filter/);
   });
   it("treats a card outside the viewport as not visible", () => {
     const h = window.innerHeight;

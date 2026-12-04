@@ -41,7 +41,7 @@ describe("reduced motion: CSS-only animations are switched off by the global blo
   const cssOnly: Array<[string, string, RegExp]> = [
     // The Primary_Button no longer sweeps (Requirement 2.4); the flicker keyframe replaces it as a theme animation.
     ["flicker keyframe", read("./motion.css"), /@keyframes flicker\b/],
-    ["live dot", css.header, /\.live-pill__dot\s*{[^}]*animation:\s*lit/],
+    ["live dot", css.header, /\.live-pill__dot\s*{[^}]*animation:\s*pulse-mint/],
     ["cited-card pulse", css.board, /\.evidence-card\[data-cited="true"\]\s*{[^}]*animation:\s*pulse/],
     ["home rise", css.home, /\.rise\s*{[^}]*animation:\s*rise/],
     ["hover lift", css.home, /\.drawer\s*{[^}]*transition:[^;]*transform/],

@@ -57,6 +57,13 @@ describe("IncidentHeader", () => {
     expect(chips.map((c) => c.textContent)).toEqual([worker.trigger, "12 evidence · 2 missing", "0 secrets redacted"]);
   });
 
+  it("renders the chips as toe tags: ember trigger, plain counts, mint redaction", () => {
+    renderHeader(worker);
+    const tones = Array.from(document.querySelectorAll(".chips [data-tone]")).map((el) => el.getAttribute("data-tone"));
+    expect(tones).toEqual(["ember", "plain", "mint"]);
+    expect(document.querySelector(".glass")).toBeNull();
+  });
+
   it("shows a non-zero redacted count from the bundle", () => {
     const redacted: EvidenceBundle = { ...worker, redaction: { ...worker.redaction, redactedCount: 3 } };
     renderHeader(redacted);
@@ -135,7 +142,7 @@ describe("IncidentHeader", () => {
     const tile = screen.getByTestId("verdict-tile");
     expect(tile).toHaveTextContent("Rules verdict");
     expect(tile).toHaveTextContent("OOM");
-    expect(tile).toHaveTextContent(/(confirmed|probable|hypothesis) by E\d{3}/);
+    expect(tile).toHaveTextContent(/(confirmed|probable|hypothesis) · E\d{3}/);
     expect(document.body.textContent?.toLowerCase()).not.toContain("rules only");
   });
 

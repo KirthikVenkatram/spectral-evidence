@@ -1,0 +1,37 @@
+.verdict-tile {
+  flex: 0 1 300px;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 22px;
+  border-radius: 6px;
+  border: 1px solid rgb(255 106 77 / 45%);
+  outline: 1px solid rgb(255 106 77 / 18%);
+  outline-offset: -7px;
+  background: linear-gradient(180deg, #21120d, #160c09);
+}
+.verdict-tile__label {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tag);
+}
+.verdict-tile__word {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 50px;
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  color: var(--ember);
+  text-shadow: 0 0 24px rgb(255 106 77 / 35%);
+  overflow-wrap: anywhere;
+}
+.verdict-tile__line {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--bone);
+}

@@ -1,4 +1,4 @@
-/* Page container from docs/mockup/incident.dc.html. */
+/* Page container. */
 .incident {
   position: relative;
   max-width: 1440px;
@@ -9,13 +9,17 @@
   gap: 20px;
 }
 
-/* Three columns that wrap in DOM order: Evidence, Dial, Answer (Req 5). */
+/*
+ * Mobile_Layout: one column below 1100px, in DOM order.
+ * Desktop_Layout: three explicitly placed columns at 1100px and wider.
+ * There is no other layout and no CSS reordering.
+ */
 .incident__columns {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  align-items: flex-start;
+  align-items: start;
 }
 
 .thread-overlay {
@@ -29,26 +33,22 @@
   z-index: 0;
 }
 
-.incident__columns > .glass,
+.incident__columns > .evidence-board,
+.incident__columns > .dial-col,
 .incident__columns > .answer-col {
   position: relative;
   z-index: 1;
+  min-width: 0;
 }
 
-/* Opaque, so a thread never shows through a panel. */
-.incident__columns > .glass {
-  background: var(--glass-solid);
-  backdrop-filter: none;
-}
 .thread-overlay__path {
-  stroke: var(--violet);
+  stroke: var(--mint);
   stroke-width: 1.5;
   stroke-linecap: round;
   opacity: 0.8;
 }
+
 .dial-col {
-  flex: 1.25 1 420px;
-  min-width: 0;
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -66,20 +66,19 @@
 .dial-col__message {
   width: 100%;
   margin: 0;
-  color: var(--text-3);
+  color: var(--bone);
   font-size: 14px;
 }
 
 .dial-col__next {
   width: 100%;
   margin: 0;
-  color: var(--text-2);
+  color: var(--muted);
   font-size: 13px;
 }
 
 .answer-col {
-  flex: 1.1 1 340px;
-  min-width: 0;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -88,8 +87,29 @@
 .answer-col__hint {
   margin: 0;
   padding: 14px 16px;
-  border-radius: 18px;
-  border: 1px dashed rgb(255 255 255 / 12%);
-  color: var(--text-2);
+  border-radius: var(--radius-panel);
+  border: 1px dashed var(--line);
+  color: var(--muted);
   font-size: 14px;
+}
+
+@media (min-width: 1100px) {
+  .incident__columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.1fr);
+  }
+
+  .incident__columns > .evidence-board {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .incident__columns > .dial-col {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .incident__columns > .answer-col {
+    grid-column: 3;
+    grid-row: 1;
+  }
 }

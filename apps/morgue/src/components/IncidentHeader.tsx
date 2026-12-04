@@ -3,6 +3,7 @@ import { caseStats } from "../domain/caseStats.js";
 import { incidentTime } from "../domain/incidentTime.js";
 import { formatHm } from "../domain/time.js";
 import { formatRoute } from "../domain/route.js";
+import { ToeTag } from "./ToeTag.js";
 import { VerdictTile } from "./VerdictTile.js";
 import "./IncidentHeader.css";
 
@@ -26,7 +27,7 @@ export function IncidentHeader({ bundle, working, caseNumber, burnedCount, onRes
   const hasBurned = burnedCount > 0;
   return (
     <>
-      <header className="incident-bar glass">
+      <header className="incident-bar panel">
         <nav aria-label="Breadcrumb" className="incident-bar__nav">
           <span className="incident-bar__logo" aria-hidden="true" />
           <a href={HOME} className="incident-bar__brand hit">
@@ -67,11 +68,17 @@ export function IncidentHeader({ bundle, working, caseNumber, burnedCount, onRes
             </span>
           </h1>
           <ul className="chips" aria-label="Case facts">
-            <li>{bundle.trigger}</li>
             <li>
-              {stats.present} evidence · {stats.missing} missing
+              <ToeTag tone="ember">{bundle.trigger}</ToeTag>
             </li>
-            <li>{stats.redacted} secrets redacted</li>
+            <li>
+              <ToeTag tone="plain">
+                {stats.present} evidence · {stats.missing} missing
+              </ToeTag>
+            </li>
+            <li>
+              <ToeTag tone="mint">{stats.redacted} secrets redacted</ToeTag>
+            </li>
           </ul>
         </div>
         <VerdictTile bundle={working} />

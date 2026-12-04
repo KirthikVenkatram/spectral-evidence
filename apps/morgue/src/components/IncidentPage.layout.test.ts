@@ -5,33 +5,47 @@ import { describe, expect, it } from "vitest";
 const read = (file: string) => readFileSync(resolve(__dirname, file), "utf8");
 const page = read("./IncidentPage.css");
 const board = read("./EvidenceBoard.css");
+const tsx = read("./IncidentPage.tsx");
 
 function rule(css: string, selector: string): string {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const m = new RegExp(`(?:^|\\n)${escaped}\\s*\\{([^}]*)\\}`).exec(css);
+  const m = new RegExp(`(?:^|\\n)\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css);
   if (!m) throw new Error(`rule ${selector} not found`);
   return m[1] as string;
 }
 
-describe("incident page column layout (Req 5.1-5.4)", () => {
-  it("uses the Mockup flex values for the three columns", () => {
-    expect(rule(board, ".evidence-board")).toMatch(/flex:\s*1 1 320px;/);
-    expect(rule(page, ".dial-col")).toMatch(/flex:\s*1\.25 1 420px;/);
-    expect(rule(page, ".answer-col")).toMatch(/flex:\s*1\.1 1 340px;/);
+const desktop = /@media \(min-width: 1100px\) \{([\s\S]*)\n\}\s*$/.exec(page)?.[1] ?? "";
+
+describe("incident page column layout (Req 7.1, 7.4, 7.6)", () => {
+  it("uses one column by default and three explicitly placed columns from 1100px", () => {
+    const base = rule(page, ".incident__columns");
+    expect(base).toMatch(/display:\s*grid;/);
+    expect(base).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\);/);
+    expect(base).toMatch(/gap:\s*20px;/);
+    expect(base).toMatch(/align-items:\s*start;/);
+    expect(rule(desktop, ".incident__columns")).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\) minmax\(0, 1\.25fr\) minmax\(0, 1\.1fr\);/);
+    expect(rule(desktop, ".incident__columns > .evidence-board")).toMatch(/grid-column:\s*1;[\s\S]*grid-row:\s*1;/);
+    expect(rule(desktop, ".incident__columns > .dial-col")).toMatch(/grid-column:\s*2;[\s\S]*grid-row:\s*1;/);
+    expect(rule(desktop, ".incident__columns > .answer-col")).toMatch(/grid-column:\s*3;[\s\S]*grid-row:\s*1;/);
   });
 
-  it("lets every column shrink below its content (no horizontal scroll at 360px)", () => {
-    for (const body of [rule(board, ".evidence-board"), rule(page, ".dial-col"), rule(page, ".answer-col")]) {
-      expect(body).toMatch(/min-width:\s*0;/);
-    }
+  it("has no intermediate layout: the only media query is min-width 1100px", () => {
+    const queries = page.match(/@media[^{]*/g) ?? [];
+    expect(queries.map((q) => q.trim())).toEqual(["@media (min-width: 1100px)"]);
   });
 
-  it("wraps with gap 20 and top alignment", () => {
-    const body = rule(page, ".incident__columns");
-    expect(body).toMatch(/display:\s*flex;/);
-    expect(body).toMatch(/flex-wrap:\s*wrap;/);
-    expect(body).toMatch(/gap:\s*20px;/);
-    expect(body).toMatch(/align-items:\s*flex-start;/);
+  it("lets every column shrink below its content (no horizontal scroll)", () => {
+    expect(rule(page, ".incident__columns > .evidence-board,\n.incident__columns > .dial-col,\n.incident__columns > .answer-col")).toMatch(
+      /min-width:\s*0;/,
+    );
+    expect(rule(board, ".evidence-board")).toMatch(/min-width:\s*0;/);
+  });
+
+  it("uses opaque panel surfaces, not .glass", () => {
+    expect(tsx).toMatch(/className="dial-col panel"/);
+    expect(tsx).toMatch(/className="answer-col panel"/);
+    expect(tsx).not.toMatch(/glass/);
+    expect(page).not.toMatch(/glass|--text-[23]|--violet/);
   });
 
   it("caps the container at 1440px with the Mockup padding", () => {

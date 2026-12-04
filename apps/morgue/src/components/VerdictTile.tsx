@@ -1,7 +1,7 @@
 import { classifySafely } from "../domain/liveVerdict.js";
-import { verdictLine } from "../domain/verdictClaim.js";
+import { verdictLabel } from "../domain/verdictLabel.js";
 import type { EvidenceBundle } from "@spectral/schema";
-import "./IncidentHeader.css";
+import "./VerdictTile.css";
 
 export interface VerdictTileProps {
   /** The Working_Bundle. The tile always shows the classifier verdict for it. */
@@ -9,21 +9,17 @@ export interface VerdictTileProps {
 }
 
 /**
- * The tile at the right of the title (Req 3.6). It shows the deterministic classifier verdict
- * for the Working_Bundle, with the level and first citation of the classifier claim that produced the verdict.
- * It does not depend on the displayed answer, and never says "rules only" (Req 9.4).
+ * The "RULES VERDICT" tile (Req 6.7-6.10). Verdict, level and evidence id all come from the
+ * deterministic classifier (`classifySafely` + `verdictLabel`), never from an LLM claim (Req 18.1).
  */
 export function VerdictTile({ bundle }: VerdictTileProps) {
   const findings = classifySafely(bundle);
-  const line = verdictLine(findings.verdict, findings.claims);
+  const line = verdictLabel(findings.verdict, findings.claims, bundle.trigger);
   return (
-    <div className="verdict-tile" data-testid="verdict-tile">
-      <div className="verdict-tile__text">
-        Rules verdict
-        <br />
-        <span className="verdict-tile__line">{line}</span>
-      </div>
-      <div className="verdict-tile__word">{findings.verdict}</div>
-    </div>
+    <section className="verdict-tile" aria-label="Rules verdict" data-testid="verdict-tile">
+      <span className="verdict-tile__label">Rules verdict</span>
+      <span className="verdict-tile__word">{findings.verdict}</span>
+      <span className="verdict-tile__line">{line}</span>
+    </section>
   );
 }

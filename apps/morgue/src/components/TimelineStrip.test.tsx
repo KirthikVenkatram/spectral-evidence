@@ -22,7 +22,7 @@ describe("TimelineStrip", () => {
     ]);
   });
 
-  it("hides the glowing dots from assistive technology", () => {
+  it("hides the dots from assistive technology", () => {
     render(<TimelineStrip events={events} presentEvidenceIds={allIds} />);
     const dots = document.querySelectorAll(".timeline__dot");
     expect(dots).toHaveLength(events.length);
@@ -49,7 +49,7 @@ describe("TimelineStrip", () => {
     const present = new Set([...allIds].filter((id) => id !== "E001"));
     render(<TimelineStrip events={events} presentEvidenceIds={present} />);
     expect(screen.queryByRole("button", { name: /E001/ })).not.toBeInTheDocument();
-    expect(screen.getByText(/E001 burned/)).toBeInTheDocument();
+    expect(screen.getByText("burned")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /E009/ })).toBeInTheDocument();
   });
 
@@ -82,11 +82,29 @@ describe("TimelineStrip", () => {
     }
   });
 
-  it("gives the dot of each kind its colour", () => {
+  it("keeps each event's kind and styles no dot inline", () => {
     render(<TimelineStrip events={events} presentEvidenceIds={allIds} />);
     const kinds = Array.from(document.querySelectorAll<HTMLElement>(".timeline__item")).map((li) => li.dataset["kind"]);
     expect(kinds).toEqual(["rollout", "termination", "restart"]);
-    const dot = document.querySelector<HTMLElement>('[data-kind="termination"] .timeline__dot');
-    expect(dot?.style.background).toMatch(/251, 113, 133|#fb7185/i);
+    for (const d of document.querySelectorAll<HTMLElement>(".timeline__dot")) expect(d.getAttribute("style")).toBeNull();
+  });
+
+  it("shows at most 4 events and no placeholder when fewer exist", () => {
+    const base = events[0]!;
+    const many = Array.from({ length: 6 }, (_, i) => ({ ...base, evidenceId: `X${i}` }));
+    const { unmount } = render(<TimelineStrip events={many} presentEvidenceIds={new Set(many.map((m) => m.evidenceId))} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    unmount();
+    render(<TimelineStrip events={events.slice(0, 2)} presentEvidenceIds={allIds} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("marks a burned event with a burned tag and the burned modifier", () => {
+    const present = new Set([...allIds].filter((id) => id !== "E001"));
+    render(<TimelineStrip events={events} presentEvidenceIds={present} />);
+    const burned = document.querySelectorAll(".timeline__item--burned");
+    expect(burned).toHaveLength(1);
+    expect(within(burned[0] as HTMLElement).getByText("burned")).toHaveClass("timeline__tag");
+    expect(document.querySelectorAll(".timeline__tag")).toHaveLength(1);
   });
 });

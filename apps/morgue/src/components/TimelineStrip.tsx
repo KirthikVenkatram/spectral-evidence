@@ -1,8 +1,11 @@
-import type { TimelineEvent, TimelineKind } from "../domain/timeline.js";
+import type { TimelineEvent } from "../domain/timeline.js";
 import { formatHms } from "../domain/time.js";
 import "./TimelineStrip.css";
 
 export const NO_TIMELINE_TEXT = "No timeline events recorded";
+
+/** The strip shows at most this many events (Req 6.11). */
+export const MAX_TIMELINE_EVENTS = 4;
 
 export interface TimelineStripProps {
   events: readonly TimelineEvent[];
@@ -12,14 +15,7 @@ export interface TimelineStripProps {
   onActivate?: (evidenceId: string) => void;
 }
 
-const COLOURS: Record<TimelineKind, string> = {
-  rollout: "#a78bfa",
-  restart: "#fbbf24",
-  termination: "#fb7185",
-  deletion: "#6b7385",
-};
-
-/** Key events with glowing dots, each linked to its evidence (Req 4). */
+/** Up to four key events, each linked to its evidence. Burned events are struck and tagged (Req 6.11-6.13). */
 export function TimelineStrip({ events, presentEvidenceIds, onActivate }: TimelineStripProps) {
   if (events.length === 0) {
     return (
@@ -30,28 +26,29 @@ export function TimelineStrip({ events, presentEvidenceIds, onActivate }: Timeli
   }
   return (
     <ol aria-label="Timeline" className="timeline" data-testid="timeline">
-      {events.map((e) => {
+      {events.slice(0, MAX_TIMELINE_EVENTS).map((e) => {
         const present = presentEvidenceIds.has(e.evidenceId);
-        const colour = COLOURS[e.kind];
+        const meta = (
+          <span className="timeline__meta">
+            <span className="timeline__dot" aria-hidden="true" />
+            {formatHms(e.at)} · {e.evidenceId}
+            {present ? null : <span className="timeline__tag">burned</span>}
+          </span>
+        );
         return (
-          <li key={`${e.evidenceId}:${e.kind}`} className="timeline__item" data-kind={e.kind}>
-            <span
-              className="timeline__dot"
-              aria-hidden="true"
-              style={{ background: colour, boxShadow: `0 0 12px ${colour}` }}
-            />
+          <li
+            key={`${e.evidenceId}:${e.kind}`}
+            className={present ? "timeline__item" : "timeline__item timeline__item--burned"}
+            data-kind={e.kind}
+          >
             {present ? (
               <button type="button" className="timeline__body timeline__link hit" onClick={() => onActivate?.(e.evidenceId)}>
-                <span className="timeline__meta">
-                  {formatHms(e.at)} · {e.evidenceId}
-                </span>
+                {meta}
                 <span className="timeline__text">{e.text}</span>
               </button>
             ) : (
               <span className="timeline__body">
-                <span className="timeline__meta">
-                  {formatHms(e.at)} · {e.evidenceId} burned
-                </span>
+                {meta}
                 <span className="timeline__text">{e.text}</span>
               </span>
             )}
