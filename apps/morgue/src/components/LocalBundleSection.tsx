@@ -149,7 +149,7 @@ export const LocalBundleSection = forwardRef<HTMLElement, LocalBundleSectionProp
               1
             </span>
             <div className="local-step__body">
-              <p>run this on your cluster</p>
+              <p>Run this on your machine (read-only, uses your kubeconfig):</p>
               <div className="local-cmd">
                 <code className="local-cmd__text" data-testid="collect-command">
                   {COLLECT_COMMAND}

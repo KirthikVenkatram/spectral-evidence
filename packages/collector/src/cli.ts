@@ -89,11 +89,14 @@ export function parseCliArgs(argv: readonly string[]): CliOptions {
   return opts;
 }
 
-const HELP_TOKENS = new Set(["--help", "-h", "help"]);
+const HELP_FLAGS = new Set(["--help", "-h"]);
 
-/** True when `--help`, `-h` or `help` appears anywhere in argv. */
+/**
+ * True when `--help` or `-h` appears anywhere in argv, or `help` is the first argument.
+ * A later `help` is a value (for example `--pod help`), not a request for help.
+ */
 function wantsHelp(argv: readonly string[]): boolean {
-  return argv.some((a) => HELP_TOKENS.has(a));
+  return argv[0] === "help" || argv.some((a) => HELP_FLAGS.has(a));
 }
 
 export function defaultOutputPath(pod: string, collectedAt: string): string {

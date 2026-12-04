@@ -236,7 +236,24 @@ describe("main help", () => {
       const r = await run([flag]);
       expect(r).toEqual({ code: 0, stdout: USAGE, stderr: "", clientCreated: false });
     });
+  }
 
+  it("prints USAGE for help as the first argument, before other options", async () => {
+    const r = await run(["help", "collect", ...REQUIRED]);
+    expect(r).toEqual({ code: 0, stdout: USAGE, stderr: "", clientCreated: false });
+  });
+
+  it("parses --pod help as the pod name and prints no help", async () => {
+    const argv = ["collect", "--context", "c", "--namespace", "n", "--pod", "help"];
+    expect(parseCliArgs(argv)).toEqual({ context: "c", namespace: "n", pod: "help", logTail: DEFAULT_LOG_TAIL });
+    const r = await run(argv);
+    expect(r.clientCreated).toBe(true);
+    expect(r.code).toBe(1);
+    expect(r.stdout).toBe("");
+    expect(r.stderr).not.toContain("Usage:");
+  });
+
+  for (const flag of ["--help", "-h"]) {
     it(`prints USAGE for ${flag} anywhere in argv, even with other options`, async () => {
       for (const argv of [
         ["collect", flag],

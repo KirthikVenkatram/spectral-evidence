@@ -4,7 +4,7 @@ import { parseBundle, verifyManifest, type EvidenceBundle } from "@spectral/sche
 export const LIMIT_BYTES = 5 * 1024 * 1024;
 
 export const MESSAGES = {
-  notJson: "That is not a .json file. Choose the JSON file written by spectral collect.",
+  notJson: "That is not a .json file. Choose the JSON file written by the collector.",
   tooLarge: "That file is larger than 5 MB. A Spectral Evidence bundle is smaller than that.",
   severalFiles: "Drop one file at a time.",
   unreadable: "The file could not be read. Try again.",

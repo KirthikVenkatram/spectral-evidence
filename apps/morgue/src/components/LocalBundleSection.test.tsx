@@ -39,7 +39,7 @@ describe("LocalBundleSection content", () => {
     expect(screen.getByText("Drop a bundle here")).toBeInTheDocument();
     const steps = screen.getAllByRole("listitem");
     expect(steps).toHaveLength(3);
-    expect(steps[0]).toHaveTextContent("run this on your cluster");
+    expect(steps[0]).toHaveTextContent("Run this on your machine (read-only, uses your kubeconfig):");
     expect(steps[1]).toHaveTextContent("drop the JSON here");
     expect(steps[2]).toHaveTextContent("burn evidence and watch the verdict move");
     const command = screen.getByTestId("collect-command");
