@@ -117,6 +117,21 @@ export function HomeScreen() {
     [],
   );
 
+  // A file dropped outside the drop zone must not make the browser open it and leave the app.
+  // Document level, home only, and nothing else happens: no state, no reading of the file.
+  useEffect(() => {
+    const stray = (e: DragEvent) => {
+      if (!Array.from(e.dataTransfer?.types ?? []).includes("Files")) return;
+      if (e.target instanceof Element && e.target.closest(".local-drop")) return;
+      e.preventDefault();
+    };
+    document.addEventListener("dragover", stray);
+    document.addEventListener("drop", stray);
+    return () => {
+      document.removeEventListener("dragover", stray);
+      document.removeEventListener("drop", stray);
+    };
+  }, []);
   // Scroll and focus only. `location.hash` is left alone.
   const scrollTo = (section: HTMLElement | null, heading: HTMLElement | null) => {
     section?.scrollIntoView?.({ behavior: reduced ? "auto" : "smooth", block: "start" });
