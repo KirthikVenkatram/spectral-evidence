@@ -104,7 +104,7 @@ export function ClaimRow({
           </div>
           <button
             type="button"
-            className="claim-row__body"
+            className="claim-row__body hit"
             aria-pressed={selected}
             onClick={() => onSelect?.(claim.id)}
           >
@@ -121,7 +121,7 @@ export function ClaimRow({
     <li className={cls} data-claim-id={claim.id}>
       <button
         type="button"
-        className="claim-row__body"
+        className="claim-row__body hit"
         aria-pressed={selected}
         onClick={() => onSelect?.(claim.id)}
       >

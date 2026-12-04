@@ -188,7 +188,7 @@ describe("7. Threads sit behind opaque panels and skip off-screen cards", () => 
     expect(panelZ).toBeGreaterThan(overlayZ);
     // The opaque Panel surface: solid panel tokens, no translucent rgba or blur.
     const theme = readFileSync(join(here, "../styles/theme.css"), "utf8");
-    const panelRule = /\.panel,\s*\.glass\s*{([^}]*)}/.exec(theme)?.[1] ?? "";
+    const panelRule = /\.panel\s*{([^}]*)}/.exec(theme)?.[1] ?? "";
     expect(panelRule).toMatch(/var\(--panel-top\)/);
     expect(panelRule).not.toMatch(/rgba?\(|backdrop-filter/);
   });

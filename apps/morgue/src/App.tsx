@@ -98,7 +98,7 @@ export function App({ loader }: AppProps = {}) {
         )}
 
         {state.status === "failed" && (
-          <section aria-labelledby="load-failed-heading" className="app-card glass">
+          <section aria-labelledby="load-failed-heading" className="app-card panel">
             <h1 id="load-failed-heading" tabIndex={-1}>
               The morgue could not be opened
             </h1>
@@ -140,7 +140,7 @@ function Routed({ bundles }: { bundles: MorgueData["bundles"] }) {
   const bundle = bundles.find((b) => b.bundleId === route.bundleId);
   if (!bundle) {
     return (
-      <section className="app-card glass">
+      <section className="app-card panel">
         <h1 tabIndex={-1}>No such incident</h1>
         <a className="hit" href={formatRoute({ kind: "home" })}>Back to the morgue</a>
       </section>

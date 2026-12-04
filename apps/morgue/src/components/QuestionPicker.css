@@ -88,3 +88,10 @@
   margin: -1px;
   opacity: 0;
 }
+
+/* The selected chip also carries a check mark, so the state is not shown by colour alone. */
+.question-picker__chip:has(input:checked)::before {
+  content: "\2713";
+  margin-right: 6px;
+  font-weight: 700;
+}

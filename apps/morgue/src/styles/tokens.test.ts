@@ -86,8 +86,8 @@ describe("design tokens (Requirement 2)", () => {
   });
 
   it("defines no violet value anywhere in the token sheet (2.8)", () => {
-    // Legacy --violet is an alias of amber, never a violet hex.
-    expect(token("--violet")).toBe("var(--amber)");
+    // The legacy aliases are gone.
+    expect(css).not.toMatch(/--(text|text-2|text-3|teal|violet|rose|blue|glass|glass-solid|glass-border|link|link-hover|aurora-violet|aurora-teal)\s*:/);
     for (const hex of css.match(/#[0-9a-f]{6}\b/gi) ?? []) {
       const { r, g, b } = parseColour(hex);
       // Violet: blue and red both clearly above green.
@@ -132,10 +132,9 @@ describe("contrast (Requirement 14.3), against --bg #0B0908", () => {
 });
 
 describe("migrated files sweep (Requirements 2.7, 2.8, 18.10)", () => {
-  // Only files already migrated. Extend this list as component CSS is migrated.
-  // tokens.css is excluded from the reference check: it defines the legacy aliases on purpose.
-  const migrated = ["theme.css", "motion.css"];
-  const legacyRef = /var\(\s*--(teal|violet|rose|glass(?:-solid|-border)?)\b/;
+  // Every stylesheet is migrated; the legacy aliases no longer exist.
+  const migrated = ["theme.css", "motion.css", "tokens.css", "../App.css"];
+  const legacyRef = /var\(\s*--(text|text-2|text-3|teal|violet|rose|blue|glass(?:-solid|-border)?|link|link-hover|aurora-[a-z]+)\s*[,)]/;
   const violetHex = /#(?:a78bfa|7c3aed|8b5cf6|c4b5fd|6d28d9)\b|rgb\(\s*124\s+58\s+237|rgb\(\s*167\s+139\s+250/i;
   const violetWord = /\bviolet\b|\bpurple\b/i;
 

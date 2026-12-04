@@ -37,7 +37,7 @@
 
 /* Cited card: surface and parts live in EvidenceCard.css. */
 .evidence-card[data-cited="true"] {
-  animation: pulse 2.4s ease-in-out infinite;
+  animation: pulse-mint 2.4s ease-in-out infinite;
 }
 
 /* Each cited card of the selected claim: a steady mint glow ring (overrides the pulse). */

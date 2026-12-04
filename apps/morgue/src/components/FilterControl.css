@@ -37,3 +37,9 @@
   color: var(--ink);
   font-weight: 600;
 }
+
+/* The selected tab is also underlined, so the state is not shown by colour alone. */
+.filter-control__option[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

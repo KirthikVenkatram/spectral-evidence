@@ -246,7 +246,7 @@ export function EvidenceBoard({
 
   return (
     <section
-      className="evidence-board glass"
+      className="evidence-board panel"
       aria-label="Evidence board"
       ref={rootRef}
       data-motion={reduced ? "off" : "on"}

@@ -163,7 +163,7 @@
 
 .claim-row__label {
   font-size: 13px;
-  color: var(--text-2);
+  color: var(--muted);
 }
 
 .claim-row__extra,
@@ -180,7 +180,7 @@
   border: 0;
   border-radius: 8px;
   padding: 0;
-  color: var(--text-3);
+  color: var(--bone);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -218,15 +218,15 @@
   gap: 12px;
   padding: 16px;
   border-radius: 18px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass);
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
 }
 
 .supporting__title {
   margin: 0;
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-2);
+  color: var(--muted);
 }
 
 .supporting__list {
@@ -245,4 +245,10 @@
 
 .answer-card__inner {
   overflow-wrap: anywhere;
+}
+
+/* Threads on: a check mark as well as the mint tint, so the state is not shown by colour alone. */
+.threads-toggle[aria-pressed="true"]::before {
+  content: "\2713";
+  font-weight: 700;
 }

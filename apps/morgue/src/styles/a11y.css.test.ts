@@ -93,6 +93,9 @@ describe("global stylesheet rules", () => {
       "evidence-row__toggle",
       "evidence-row__burn",
       "question-picker__chip",
+      "claim-row__body",
+      "change-summary__restore",
+      "threads-toggle",
       "home-header__link",
       "home-header__github",
     ];
@@ -143,5 +146,64 @@ describe("global stylesheet rules", () => {
   it("never sets a font-size under 11px", () => {
     const sizes = [...all.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1]));
     expect(sizes.every((s) => s >= 11)).toBe(true);
+  });
+});
+
+describe("plain controls and legacy tokens", () => {
+  it("gives no Control class a texture (gradient or image)", () => {
+    const controls = [".btn", ".filter-control__option", ".citation-chip", ".question-picker__chip", ".question-picker__input", ".evidence-card-toggle", ".evidence-card-burn", ".evidence-row__toggle", ".evidence-row__burn", ".threads-toggle", ".claim-row__body", ".incident-bar__restore", ".home-header__link", ".home-header__github", ".summon", ".timeline__link"];
+    for (const f of files) {
+      for (const m of f.text.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+        const selectors = m[1]!.split(",").map((x) => x.trim());
+        for (const c of controls) {
+          // The selector is the control class itself, optionally with pseudo-classes, and not a descendant.
+          const own = selectors.some((sel) => sel.startsWith(c) && !/\s/.test(sel) && !sel.slice(c.length).startsWith("__") && !sel.slice(c.length).startsWith("--") && !sel.includes("::"));
+          if (own) expect(m[2], `${c} in ${f.file}`).not.toMatch(/gradient|url\(/);
+        }
+      }
+    }
+  });
+
+  it("puts no radial or conic gradient on any hit-area Control class", () => {
+    const names = [".btn", ".summon", ".question-picker__input", "incident-bar__brand", "incident-bar__crumb", "incident-bar__restore", "timeline__body", "timeline__link", "filter-control__option", "citation-chip", "evidence-card-toggle", "evidence-card-burn", "evidence-row__toggle", "evidence-row__burn", "question-picker__chip", "claim-row__body", "change-summary__restore", "threads-toggle", "home-header__link", "home-header__github"];
+    const controls = names.map((c) => (c.startsWith(".") ? c : `.${c}`));
+    for (const f of files) {
+      for (const m of f.text.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+        const selectors = m[1]!.split(",").map((x) => x.trim());
+        const own = selectors.some((sel) => controls.some((c) => sel.startsWith(c) && !/\s/.test(sel) && !/^[_-]/.test(sel.slice(c.length)) && !sel.includes("::")));
+        if (own) expect(m[2], `${m[1]!.trim()} in ${f.file}`).not.toMatch(/(radial|conic)-gradient/);
+      }
+    }
+  });
+
+  it("references no legacy token or .glass anywhere in src styles or markup", () => {
+    const legacy = /var\(\s*--(text|text-2|text-3|teal|violet|rose|blue|glass|glass-solid|glass-border|link|link-hover|aurora-violet|aurora-teal)\s*[,)]/;
+    for (const f of files) expect(f.text, f.file).not.toMatch(legacy);
+    expect(theme).not.toMatch(/\.glass/);
+    const tsx = allFiles(srcRoot, ".tsx").filter((f) => !f.file.endsWith(".test.tsx"));
+    for (const f of tsx) expect(f.text, f.file).not.toMatch(/className="[^"]*\bglass\b/);
+  });
+
+  it("defines no unused legacy keyframe", () => {
+    for (const name of ["spin", "float", "pulse", "lit"]) expect(motion).not.toMatch(new RegExp(`@keyframes ${name}(?![\\w-])`));
+  });
+});
+
+describe("decorative layers, hover and page-hidden rules", () => {
+  const read = (rel: string) => readFileSync(resolve(srcRoot, rel), "utf8");
+
+  it("marks AmbientFog, DustMotes and BurnFx aria-hidden", () => {
+    for (const f of ["components/AmbientFog.tsx", "components/DustMotes.tsx", "components/BurnFx.tsx"]) {
+      expect(read(f), f).toMatch(/aria-hidden="true"/);
+    }
+  });
+
+  it("pauses every animation while the page is hidden", () => {
+    expect(theme).toMatch(/\[data-page-hidden="true"\]\s*\*\s*,[\s\S]*?\[data-page-hidden="true"\]\s*\*::after\s*{[^}]*animation-play-state:\s*paused !important/);
+  });
+
+  it("brightens buttons by 6% and turns links amber on hover", () => {
+    expect(theme).toMatch(/button:not\(:disabled\):hover,\s*\.btn:not\(:disabled\):hover\s*{[^}]*filter:\s*brightness\(1\.06\)/);
+    expect(theme).toMatch(/a:hover\s*{[^}]*color:\s*var\(--amber\)/);
   });
 });

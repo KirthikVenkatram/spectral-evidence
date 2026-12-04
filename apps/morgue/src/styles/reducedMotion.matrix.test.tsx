@@ -1,8 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App.js";
+import { AmbientFog } from "../components/AmbientFog.js";
+import { DustMotes, MOTE_COUNT } from "../components/DustMotes.js";
+import { IncidentPage, THREAD_RESTORE_DELAY_MS } from "../components/IncidentPage.js";
+import { DataContext } from "../data/DataContext.js";
+import { burnName } from "../testing/burn.js";
 import { Aurora } from "../components/Aurora.js";
 import { CertaintyMeter } from "../components/CertaintyMeter.js";
 import { EvidenceBoard } from "../components/EvidenceBoard.js";
@@ -24,7 +29,14 @@ const css = {
   home: read("../components/HomeScreen.css"),
   header: read("../components/IncidentHeader.css"),
   certainty: read("../components/CertaintyMeter.css"),
+  fog: read("../components/AmbientFog.css"),
+  motes: read("../components/DustMotes.css"),
+  burn: read("../components/BurnFx.css"),
+  incident: read("../components/IncidentPage.css"),
+  parchment: read("../components/Parchment.css"),
+  change: read("../components/ChangeSummary.css"),
 };
+const motion = read("./motion.css");
 
 beforeEach(() => setReducedMotion(true));
 afterEach(() => {
@@ -174,5 +186,184 @@ describe("reduced motion: components report data-motion=off and still render sta
       expect(container.querySelector(".rise")).not.toBeNull();
       expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
     });
+  });
+});
+
+// Task 11.1 (Requirements 15, 16, 17.3, 17.5): one case per motion item. Each case has a CSS part
+// (the keyframe or transition exists and the global reduced-motion block covers it) and a render part.
+describe("reduced motion matrix: Req 15 and 16 motion items", () => {
+  const home = async () => {
+    const view = render(<App loader={publicLoader()} />);
+    await screen.findByText("Open a drawer to question the spirits");
+    return view;
+  };
+  const incident = () => {
+    const bundle = bundleByPod("oom-ghost");
+    Element.prototype.scrollIntoView = vi.fn();
+    const loader = {
+      loadBundles: async () => ({ bundles: [bundle], rejected: [] }),
+      loadAnswerIndex: async () => ({ ok: true, value: [] }),
+      loadAnswer: async () => ({ ok: false }),
+    } as never;
+    return render(
+      <DataContext.Provider value={{ bundles: [bundle], rejected: [], answerIndex: [], loader }}>
+        <IncidentPage bundle={bundle} />
+      </DataContext.Provider>,
+    );
+  };
+
+  it("the global block covers every item (CSS part shared by all cases)", () => {
+    expect(globalBlock).toMatch(/animation:\s*none !important/);
+    expect(globalBlock).toMatch(/transition:\s*none !important/);
+  });
+
+  it("cursor candle", async () => {
+    expect(css.home).toMatch(/\.hero__light\s*{[^}]*transition:\s*opacity/);
+    const raf = vi.spyOn(globalThis, "requestAnimationFrame");
+    const { container } = await home();
+    expect(container.querySelector(".home")).toHaveAttribute("data-motion", "off");
+    expect(container.querySelector(".hero__light")).toBeNull();
+    fireEvent.pointerEnter(container.querySelector(".hero")!);
+    fireEvent.pointerMove(container.querySelector(".hero")!, { clientX: 40, clientY: 40 });
+    expect(raf).not.toHaveBeenCalled();
+    raf.mockRestore();
+  });
+
+  it("flame flicker (hero accent and board candle)", async () => {
+    expect(motion).toMatch(/@keyframes flicker\b/);
+    expect(motion).toMatch(/@keyframes candle-flicker\b/);
+    expect(css.home).toMatch(/\.home\[data-motion="on"\] \.hero__title \.accent\s*{[^}]*animation:\s*flicker/);
+    expect(css.ouija).toMatch(/\.board__candle\s*{[^}]*animation:\s*candle-flicker/);
+    const { container } = await home();
+    expect(container.querySelector(".home")).toHaveAttribute("data-motion", "off");
+    expect(container.querySelector(".hero__title .accent")).not.toBeNull();
+    cleanup();
+    render(<OuijaBoard verdictWord="OOM" askCount={1} summary="s" />);
+    expect(document.querySelector(".ouija")).toHaveAttribute("data-motion", "off");
+    expect(document.querySelector(".board__candle")).not.toBeNull();
+  });
+
+  it("fog", () => {
+    expect(motion).toMatch(/@keyframes drift-a\b/);
+    expect(motion).toMatch(/@keyframes drift-b\b/);
+    expect(css.fog).toMatch(/animation-name:\s*drift-a/);
+    expect(css.fog).toMatch(/\.ambient-fog\[data-motion="off"\] \.ambient-fog__layer\s*{[^}]*animation:\s*none/);
+    render(<AmbientFog />);
+    expect(screen.getByTestId("ambient-fog")).toHaveAttribute("data-motion", "off");
+    expect(screen.getByTestId("ambient-fog-a")).toBeInTheDocument();
+    expect(screen.getByTestId("ambient-fog-b")).toBeInTheDocument();
+  });
+
+  it("motes", () => {
+    expect(motion).toMatch(/@keyframes mote-rise\b/);
+    expect(css.motes).toMatch(/animation:\s*mote-rise[^;]*infinite/);
+    expect(css.motes).toMatch(/\.dust-motes\[data-motion="off"\] \.dust-mote\s*{[^}]*animation:\s*none/);
+    render(<DustMotes />);
+    expect(screen.getByTestId("dust-motes")).toHaveAttribute("data-motion", "off");
+    expect(screen.getAllByTestId("dust-mote")).toHaveLength(MOTE_COUNT);
+  });
+
+  it("mini board teaser", async () => {
+    expect(motion).toMatch(/@keyframes preview-hop\b/);
+    expect(motion).toMatch(/@keyframes preview-word\b/);
+    expect(css.home).toMatch(/\.home\[data-motion="on"\] \.preview__planchette\s*{[^}]*animation:\s*preview-hop/);
+    expect(css.home).toMatch(/\.home\[data-motion="on"\] \.preview__word\s*{[^}]*animation:\s*preview-word/);
+    const { container } = await home();
+    expect(container.querySelector(".home")).toHaveAttribute("data-motion", "off");
+    await waitFor(() => expect(container.querySelector("svg.preview__board")).not.toBeNull());
+    expect(container.querySelector(".preview__verdict")?.textContent).toBeTruthy();
+    expect(container.querySelector(".preview__planchette")).not.toBeNull();
+    // Every generated animation rule is scoped to data-motion="on", so none matches under "off".
+    const generated = container.querySelector(".preview__board-wrap style")?.textContent ?? "";
+    const rules = generated.match(/\.[^{}]+{[^}]*animation:[^}]*}/g) ?? [];
+    for (const rule of rules) expect(rule.trim()).toMatch(/^\.home\[data-motion="on"\]/);
+  });
+
+  it("toe tags", async () => {
+    expect(motion).toMatch(/@keyframes toe-swing\b/);
+    expect(css.home).toMatch(
+      /\.home\[data-motion="on"\] \.drawer--featured:not\(:hover, :focus-visible\) \.drawer-face\s*{[^}]*animation:\s*toe-swing/,
+    );
+    expect(css.home).toMatch(/\.drawer:hover \.drawer-face[^{]*{[^}]*transition:/);
+    expect(css.home).toMatch(/\.home\[data-motion="off"\] \.drawer-face\s*{[^}]*transition:\s*none/);
+    const { container } = await home();
+    expect(container.querySelector(".home")).toHaveAttribute("data-motion", "off");
+    expect(container.querySelector(".drawer--featured .drawer-face")).not.toBeNull();
+  });
+
+  it("breath (header glow)", () => {
+    expect(motion).toMatch(/@keyframes pulse-amber\b/);
+    expect(css.header).toMatch(/\.incident-bar__glow\s*{[^}]*animation:\s*pulse-amber[^;]*infinite/);
+    const { container } = incident();
+    const glow = container.querySelector(".incident-bar__glow");
+    // The glow has no data-motion attribute: the global block alone switches it off.
+    expect(glow).not.toBeNull();
+    expect(glow).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("planchette spelling", () => {
+    vi.useFakeTimers();
+    expect(css.ouija).toMatch(/\.board__planchette-sway\s*{[^}]*animation:\s*sway/);
+    expect(motion).toMatch(/@keyframes sway\b/);
+    render(<OuijaBoard verdictWord="OOM" askCount={1} summary="probable" />);
+    expect(document.querySelector(".ouija")).toHaveAttribute("data-motion", "off");
+    expect(screen.getByTestId("ouija-text")).toHaveAttribute("data-state", "done");
+    expect(screen.getByTestId("planchette")).toHaveAttribute("data-at", "M");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("threads", () => {
+    expect(motion).toMatch(/@keyframes thread-draw\b/);
+    expect(motion).toMatch(/@keyframes thread-dot-in\b/);
+    expect(css.incident).toMatch(/\.thread-overlay__path\s*{[^}]*animation:\s*thread-draw/);
+    expect(css.incident).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)\s*{\s*\.thread-overlay__path\s*{\s*animation:\s*none;\s*stroke-dashoffset:\s*0/,
+    );
+    const { container } = incident();
+    expect(container.querySelector('[data-testid="thread-overlay"]')).toHaveAttribute("data-motion", "off");
+    expect(container.querySelector(".incident__columns")).toHaveAttribute("data-threads", "on");
+  });
+
+  it("burn", () => {
+    expect(motion).toMatch(/@keyframes burn-spark-rise\b/);
+    expect(css.burn).toMatch(/animation:\s*burn-spark-rise[^;]*infinite/);
+    expect(css.burn).toMatch(/\.burn-fx\[data-motion="off"\] \*\s*{[^}]*animation:\s*none;[^}]*transition:\s*none/);
+    vi.useFakeTimers();
+    const { container } = incident();
+    fireEvent.click(screen.getByRole("button", { name: burnName("E004") }));
+    // No ghost plays, and the burned row is there at once.
+    expect(container.querySelector(".burn-fx")).toBeNull();
+    expect(container.querySelector('[data-burned-id="E004"]')).not.toBeNull();
+    expect(container.querySelector('[data-evidence-id="E004"]')).toBeNull();
+  });
+
+  it("restore all", () => {
+    expect(motion).toMatch(/@keyframes change-summary-in\b/);
+    expect(css.change).toMatch(/\.change-summary\s*{[^}]*animation:\s*change-summary-in/);
+    expect(css.change).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.change-summary\s*{\s*animation:\s*none/);
+    vi.useFakeTimers();
+    const { container } = incident();
+    fireEvent.click(screen.getByRole("button", { name: burnName("E004") }));
+    const setTimer = vi.spyOn(window, "setTimeout");
+    fireEvent.click(screen.getByRole("button", { name: /^Restore all/ }));
+    // No Threads hold timer (THREAD_RESTORE_DELAY_MS) is started, and the card is back at once.
+    expect(setTimer.mock.calls.map((c) => c[1])).not.toContain(THREAD_RESTORE_DELAY_MS);
+    setTimer.mockRestore();
+    expect(container.querySelector('[data-evidence-id="E004"]')).not.toBeNull();
+    expect(container.querySelector('[data-burned-id="E004"]')).toBeNull();
+  });
+
+  it("answer-card glow with meter transitions", () => {
+    expect(css.parchment).toMatch(/\.answer-card\s*{[^}]*transition:\s*box-shadow/);
+    expect(css.parchment).toMatch(/\.incident__columns\[data-threads="on"\] \.answer-card\s*{[^}]*box-shadow/);
+    expect(css.parchment).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*{\s*\.answer-card\s*{\s*transition:\s*none/);
+    expect(css.certainty).toMatch(/\.certainty__segment\s*{[^}]*transition:\s*background/);
+    expect(css.certainty).toMatch(/\.certainty__label\s*{[^}]*transition:\s*color/);
+    const { container } = incident();
+    expect(container.querySelector(".incident__columns")).toHaveAttribute("data-threads", "on");
+    cleanup();
+    const { rerender } = render(<CertaintyMeter level="hypothesis" />);
+    rerender(<CertaintyMeter level="confirmed" />);
+    expect(screen.getByTestId("certainty-meter")).toHaveAttribute("data-filled", "3");
   });
 });

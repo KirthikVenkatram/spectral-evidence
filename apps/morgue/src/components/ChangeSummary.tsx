@@ -78,7 +78,7 @@ export function ChangeSummary({ lines, headingRef, burnedIds = [], verdict, onRe
         {NEXT_ACTION_LEAD}
         <a
           href="#restore-all"
-          className="change-summary__restore"
+          className="change-summary__restore hit"
           onClick={(e) => {
             e.preventDefault();
             onRestoreAll?.();

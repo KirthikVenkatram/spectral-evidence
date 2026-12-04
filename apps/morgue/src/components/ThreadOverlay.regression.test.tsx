@@ -77,7 +77,7 @@ describe("ThreadOverlay stacking and gutters (Req 1.5, 13.8, 18.7)", () => {
     const theme = css("../styles/theme.css");
     expect(tokens).toMatch(/--panel-top:\s*#[0-9a-fA-F]{6}\s*;/);
     expect(tokens).toMatch(/--panel-bottom:\s*#[0-9a-fA-F]{6}\s*;/);
-    const rule = /\.panel,[^{]*\{([^}]*)\}/.exec(theme)?.[1] ?? "";
+    const rule = /\.panel\s*\{([^}]*)\}/.exec(theme)?.[1] ?? "";
     expect(rule).toMatch(/background:\s*linear-gradient\(180deg,\s*var\(--panel-top\),\s*var\(--panel-bottom\)\)/);
     expect(rule).not.toMatch(/opacity|backdrop-filter|rgba?\(|transparent/);
   });

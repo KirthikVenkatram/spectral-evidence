@@ -129,9 +129,8 @@ mark {
   transform: translate(-50%, -50%);
 }
 
-/* Opaque panel. `.glass` is a legacy alias until App and IncidentHeader are migrated. */
-.panel,
-.glass {
+/* Opaque panel. */
+.panel {
   background: linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);

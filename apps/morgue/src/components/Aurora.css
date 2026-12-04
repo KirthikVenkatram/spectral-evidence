@@ -18,7 +18,7 @@
   left: 18%;
   width: 620px;
   height: 520px;
-  background: radial-gradient(circle, rgb(124 58 237 / 28%), rgb(124 58 237 / 0%) 65%);
+  background: radial-gradient(circle, rgb(242 179 90 / 28%), rgb(242 179 90 / 0%) 65%);
   filter: blur(30px);
 }
 
@@ -27,7 +27,7 @@
   right: -160px;
   width: 560px;
   height: 480px;
-  background: radial-gradient(circle, rgb(20 184 166 / 20%), rgb(20 184 166 / 0%) 65%);
+  background: radial-gradient(circle, rgb(159 242 207 / 20%), rgb(159 242 207 / 0%) 65%);
   filter: blur(30px);
   animation-delay: -7s;
 }
@@ -42,7 +42,7 @@
   left: 8%;
   width: 760px;
   height: 620px;
-  background: radial-gradient(circle, rgb(124 58 237 / 32%), rgb(124 58 237 / 0%) 65%);
+  background: radial-gradient(circle, rgb(242 179 90 / 32%), rgb(242 179 90 / 0%) 65%);
   filter: blur(40px);
 }
 
@@ -51,7 +51,7 @@
   right: -120px;
   width: 620px;
   height: 540px;
-  background: radial-gradient(circle, rgb(20 184 166 / 24%), rgb(20 184 166 / 0%) 65%);
+  background: radial-gradient(circle, rgb(159 242 207 / 24%), rgb(159 242 207 / 0%) 65%);
   filter: blur(40px);
   animation-delay: -8s;
 }

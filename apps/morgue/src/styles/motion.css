@@ -188,28 +188,7 @@
     transform: translateY(-56px) scale(0.4);
   }
 }
-/*
- * Legacy keyframes, still used by component CSS that is not migrated yet
- * (OuijaBoard, IncidentHeader, EvidenceBoard, HomeScreen, Aurora).
- * Remove each one when its last user is migrated, by the end of group 11.
- */
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-3.7px);
-  }
-}
-
+/* Used by Aurora.css only. The Aurora component is no longer rendered but stays in the repo. */
 @keyframes aurora {
   0%,
   100% {
@@ -229,30 +208,6 @@
 
   50% {
     transform: translate(70px, -40px) scale(1.15);
-  }
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 1px rgb(159 242 207 / 45%);
-  }
-
-  50% {
-    box-shadow:
-      0 0 0 1px rgb(159 242 207 / 95%),
-      0 0 32px rgb(159 242 207 / 22%);
-  }
-}
-
-@keyframes lit {
-  0%,
-  100% {
-    opacity: 0.6;
-  }
-
-  50% {
-    opacity: 1;
   }
 }
 
