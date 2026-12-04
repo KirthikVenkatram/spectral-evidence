@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spectral Evidence · The morgue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&amp;family=IM+Fell+English:ital@0;1&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E9DFC9}a:hover{color:#F2B35A}
+</style>
+</helmet>
+<div onMouseMove="{{move}}" onMouseLeave="{{leave}}" style="container-type: inline-size; position: relative; width: 100%; min-height: 100vh; overflow: hidden; background: radial-gradient(ellipse 80% 60% at 30% 0%, #241812 0%, #0B0908 60%); color: #E9DFC9; font-family: Inter, system-ui, sans-serif">
+  <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 120% 90% at 50% 30%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%)"></div>
+  <div aria-hidden="true" style="{{light}}"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; overflow: hidden">
+    <sc-for list="{{motes}}" as="m" hint-placeholder-count="14"><span style="{{m}}"></span></sc-for>
+  </div>
+
+  <header style="position: relative; border-bottom: 1px solid #2A211A; background: linear-gradient(180deg, #17110D, #120D0A)">
+    <nav aria-label="Main" style="max-width: 1240px; margin: 0 auto; padding: 12px clamp(16px, 4cqi, 48px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px">
+      <a href="#top" style="display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; color: #E9DFC9; font-family: 'IM Fell English', Georgia, serif; font-size: 22px">
+        <svg aria-hidden="true" width="26" height="30" viewBox="0 0 56 64"><path d="M28 3 C45 14 54 30 52 44 C50 56 40 61 28 61 C16 61 6 56 4 44 C2 30 11 14 28 3 Z" fill="#3A2716" stroke="#F2B35A" stroke-width="3"></path><circle cx="28" cy="31" r="10" fill="#0B0908" stroke="#9FF2CF" stroke-width="3"></circle></svg>
+        Spectral Evidence
+      </a>
+      <div style="display: flex; align-items: center; gap: 4px; font-size: 14px">
+        <a href="#how" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; color: #B8AC95">How it works</a>
+        <a href="#cases" style="display: flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; color: #B8AC95">Cases</a>
+        <a href="https://github.com" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #3A2E24; border-radius: 8px; text-decoration: none; color: #E9DFC9">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"></path></svg>
+          GitHub
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" style="position: relative">
+    <section aria-labelledby="hero-title" style="max-width: 1240px; margin: 0 auto; padding: clamp(36px, 5cqi, 64px) clamp(16px, 4cqi, 48px) 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 40px 56px">
+      <div style="flex: 1 1 500px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 20px">
+        <span style="display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px; border-radius: 3px; border: 1px solid #6B4E2E; background: linear-gradient(180deg, #2A1E14, #1C140E); box-shadow: inset 0 1px 0 rgba(242,179,90,0.15); font-family: Cinzel, Georgia, serif; font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #E2C48F">
+          <span aria-hidden="true" style="width: 5px; height: 5px; border-radius: 50%; background: #8A6A44"></span>
+          Kubernetes incident forensics · Kiroween 2026
+          <span aria-hidden="true" style="width: 5px; height: 5px; border-radius: 50%; background: #8A6A44"></span>
+        </span>
+        <h1 id="hero-title" style="margin: 0; font-family: 'IM Fell English', Georgia, serif; font-weight: 400; font-size: clamp(42px, 5.2cqi, 72px); line-height: 1.02; letter-spacing: -0.005em; color: #F1E8D4">No spectral evidence.<br><span style="{{flame}}">Only what the pod left behind.</span></h1>
+        <p style="margin: 0; max-width: 520px; font-size: 17px; line-height: 1.65; color: #C9BDA6">A collector captures a dead pod's status, logs, events, rollout and node conditions. Rules set the verdict and how certain any answer may be. Then we ask the spirits, and every word they quote must exist in the evidence.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px">
+          <a href="#case-005" style="display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; border-radius: 10px; background: #F2B35A; color: #1A0F06; font-weight: 600; font-size: 16px; text-decoration: none; box-shadow: 0 0 0 1px #FFD08A inset, 0 8px 40px rgba(242,179,90,0.3)">
+            <svg aria-hidden="true" width="16" height="18" viewBox="0 0 16 20" fill="none"><path d="M8 1c1.5 2 3 3.4 3 5.2A3 3 0 0 1 5 6.2C5 4.6 6.5 3 8 1z" fill="#1A0F06"></path><rect x="4.5" y="9" width="7" height="10" rx="1" fill="#1A0F06"></rect></svg>
+            Open the Grimstone case
+          </a>
+          <a href="#cases" style="display: inline-flex; align-items: center; height: 52px; padding: 0 22px; border-radius: 10px; border: 1px solid #6B5A44; color: #E9DFC9; font-weight: 500; font-size: 16px; text-decoration: none">Browse cases</a>
+        </div>
+      </div>
+
+      <article aria-label="Sample case preview" style="flex: 1 1 420px; min-width: 0; max-width: 520px; border-radius: 8px; background: linear-gradient(180deg, #34302B, #22201D); border: 1px solid #4A443C; box-shadow: 0 40px 90px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06); padding: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 6px 12px">
+          <span style="font-family: Cinzel, Georgia, serif; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; color: #B8AC95">DRAWER 005</span>
+          <span aria-hidden="true" style="width: 72px; height: 10px; border-radius: 5px; background: linear-gradient(180deg, #8C857A, #4A453E); box-shadow: 0 2px 4px rgba(0,0,0,0.6)"></span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #B8AC95">tenant-ravenbank</span>
+        </div>
+        <div style="position: relative; container-type: inline-size; border-radius: 6px; padding: 18px 16px 16px; background: repeating-linear-gradient(91deg, rgba(255,230,200,0.025) 0 2px, rgba(0,0,0,0) 2px 11px), radial-gradient(ellipse at 50% 35%, #4A3220, #23170F 80%); box-shadow: inset 0 0 0 5px #1A110B, inset 0 0 0 6px #7A5A36">
+          <div style="display: flex; justify-content: space-between; padding: 0 6px; font-family: Cinzel, Georgia, serif; font-size: 13px; font-weight: 700; color: #D8C9A8"><span>YES</span><span>NO</span></div>
+          <div aria-hidden="true" style="position: relative; height: 54px">
+            <sc-for list="{{mini}}" as="m" hint-placeholder-count="26"><span style="{{m.st}}">{{m.ch}}</span></sc-for>
+            <svg viewBox="0 0 56 64" style="{{miniPl}}"><path d="M28 3 C45 14 54 30 52 44 C50 56 40 61 28 61 C16 61 6 56 4 44 C2 30 11 14 28 3 Z" fill="#C79B62" stroke="#3A2716" stroke-width="3"></path><circle cx="28" cy="30" r="11" fill="rgba(200,255,232,0.15)" stroke="#3A2716" stroke-width="3"></circle></svg>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 2px">
+            <span style="{{miniWord}}">{{miniText}}</span>
+            <span style="font-family: Cinzel, Georgia, serif; font-size: 11px; letter-spacing: 0.3em; color: #B8A27E">GOOD BYE</span>
+          </div>
+        </div>
+        <div style="margin-top: 12px; padding: 16px 18px; border-radius: 4px; background: radial-gradient(ellipse at 30% 20%, #F1E6CC, #E2D3B2 85%); color: #2A1F17; box-shadow: 0 6px 18px rgba(0,0,0,0.4)">
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; overflow-wrap: anywhere; color: #2A1F17">payments-worker-744897fb67-rqszf</div>
+          <div style="margin-top: 10px; font-family: 'IM Fell English', Georgia, serif; font-style: italic; font-size: 16px; color: #5A4A38">Why did it die?</div>
+          <p style="margin: 4px 0 10px; font-family: 'IM Fell English', Georgia, serif; font-size: 19px; line-height: 1.4; color: #2A1F17">The container was killed for exceeding its memory limit: <span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; background: #CDEBD9; color: #1F3D30; padding: 0 4px; border-bottom: 1px solid #2F6B50">OOMKilled</span>, exit 137.</p>
+          <span style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: #2A1F17; color: #F1E6CC; font-size: 12px; font-weight: 700">
+            <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5" fill="currentColor"></circle></svg>confirmed
+          </span>
+        </div>
+        <div style="padding: 12px 6px 2px; display: flex; flex-direction: column; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #C9BDA6">
+          <div style="display: flex; align-items: center; gap: 10px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF6A4D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.8 1.2 2.8 2.4 3C11 9 11 6 12 3z"></path></svg><span>Burn <span style="color: #FF8A70">E001</span> → ROLLOUT · probable</span></div>
+          <div style="display: flex; align-items: center; gap: 10px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF6A4D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.8 1.2 2.8 2.4 3C11 9 11 6 12 3z"></path></svg><span>Burn <span style="color: #FF8A70">E007</span> → OOM · confirmed</span></div>
+        </div>
+      </article>
+    </section>
+
+    <section id="cases" aria-labelledby="morgue-title" style="max-width: 1240px; margin: 0 auto; padding: 24px clamp(16px, 4cqi, 48px) 80px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 20px">
+        <h2 id="morgue-title" style="margin: 0; font-family: 'IM Fell English', Georgia, serif; font-weight: 400; font-size: 48px; color: #F1E8D4">The morgue</h2>
+        <span style="font-size: 14px; color: #B8AC95">5 cases · pick a drawer</span>
+      </div>
+      <div style="padding: 16px; border-radius: 10px; background: linear-gradient(180deg, #1B1917, #121110); border: 1px solid #2E2A25; box-shadow: inset 0 2px 20px rgba(0,0,0,0.6); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 208px), 1fr)); gap: 14px">
+        <sc-for list="{{cases}}" as="c" hint-placeholder-count="5">
+          <a href="{{c.href}}" onMouseEnter="{{c.enter}}" onMouseLeave="{{c.leave}}" onFocus="{{c.enter}}" onBlur="{{c.leave}}" style="{{c.face}}">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <span style="font-family: Cinzel, Georgia, serif; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: #B8AC95">CASE {{c.no}}</span>
+              <span aria-hidden="true" style="width: 48px; height: 8px; border-radius: 4px; background: linear-gradient(180deg, #9A9387, #514B43); box-shadow: 0 2px 3px rgba(0,0,0,0.6)"></span>
+            </div>
+            <sc-if value="{{c.featured}}" hint-placeholder-val="{{ false }}">
+              <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 3px; background: #F2B35A; color: #1A0F06; font-size: 12px; font-weight: 700">Featured · the Grimstone case</span>
+            </sc-if>
+            <svg aria-hidden="true" width="40" height="22" viewBox="0 0 40 22" style="align-self: center; margin-bottom: -6px"><path d="M20 0 C14 8 8 12 10 22 M20 0 C26 8 32 12 30 22" fill="none" stroke="#8C7B5E" stroke-width="1.2"></path></svg>
+            <div style="{{c.tag}}">
+              <span aria-hidden="true" style="position: absolute; top: 8px; left: 50%; margin-left: -6px; width: 12px; height: 12px; border-radius: 50%; background: #1B1917; box-shadow: inset 0 0 0 2px #B9A67F"></span>
+              <span style="{{c.stamp}}">{{c.verdict}}</span>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; line-height: 1.4; color: #2A1F17; overflow-wrap: anywhere">{{c.pod}}</span>
+              <span style="font-size: 12.5px; line-height: 1.4; color: #4A3D2E">{{c.ns}} · {{c.trigger}}</span>
+              <div style="display: flex; flex-direction: column; gap: 4px; margin-top: auto">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: #4A3D2E"><span>evidence</span><span style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #2A1F17">{{c.ev}} / 14</span></div>
+                <div aria-hidden="true" style="height: 4px; background: rgba(42,31,23,0.18)"><div style="{{c.bar}}"></div></div>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #4A3D2E">collected {{c.at}} UTC</span>
+              </div>
+            </div>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+
+    <section id="how" aria-labelledby="how-title" style="position: relative; max-width: 1240px; margin: 0 auto; padding: 8px clamp(16px, 4cqi, 48px) 80px">
+      <h2 id="how-title" style="margin: 0 0 24px; font-family: 'IM Fell English', Georgia, serif; font-weight: 400; font-size: 48px; color: #F1E8D4">How it works</h2>
+      <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px">
+        <li style="position: relative; padding: 28px 26px 30px; border-radius: 10px; background: linear-gradient(180deg, #1D1510, #140F0B); border: 1px solid #6B4E2E; outline: 1px solid #3A2A1C; outline-offset: -9px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px">
+          <span style="font-family: Cinzel, Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: 0.2em; color: #E2C48F">I · 01</span>
+          <svg aria-hidden="true" width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#E2C48F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"></path><circle cx="24" cy="24" r="6"></circle><circle cx="24" cy="24" r="1.5" fill="#9FF2CF" stroke="none"></circle></svg>
+          <h3 style="margin: 0; font-family: 'IM Fell English', Georgia, serif; font-weight: 400; font-size: 30px; color: #F1E8D4">Capture</h3>
+          <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C9BDA6">The collector keeps what the dead pod left: status, logs, events, rollout and node conditions. Secrets are redacted first.</p>
+        </li>
+        <li style="position: relative; padding: 28px 26px 30px; border-radius: 10px; background: linear-gradient(180deg, #1D1510, #140F0B); border: 1px solid #6B4E2E; outline: 1px solid #3A2A1C; outline-offset: -9px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px">
+          <span style="font-family: Cinzel, Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: 0.2em; color: #E2C48F">II · 02</span>
+          <svg aria-hidden="true" width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#E2C48F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6v36M10 14h28M10 14l-6 12h12zM38 14l-6 12h12z"></path><path d="M16 42h16"></path></svg>
+          <h3 style="margin: 0; font-family: 'IM Fell English', Georgia, serif; font-weight: 400; font-size: 30px; color: #F1E8D4">Classify</h3>
+          <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C9BDA6">Deterministic rules weigh the evidence, give a verdict, and set how certain any answer may be.</p>
+        </li>
+        <li style="position: relative; padding: 28px 26px 30px; border-radius: 10px; background: linear-gradient(180deg, #1D1510, #140F0B); border: 1px solid #6B4E2E; outline: 1px solid #3A2A1C; outline-offset: -9px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px">
+          <span style="font-family: Cinzel, Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: 0.2em; color: #E2C48F">III · 03</span>
+          <svg aria-hidden="true" width="40" height="46" viewBox="0 0 56 64" fill="none" stroke="#E2C48F" stroke-width="2.4"><path d="M28 3 C45 14 54 30 52 44 C50 56 40 61 28 61 C16 61 6 56 4 44 C2 30 11 14 28 3 Z"></path><circle cx="28" cy="31" r="9" stroke="#9FF2CF"></circle></svg>
+          <h3 style="margin: 0; font-family: 'IM Fell English', Georgia, serif; font-weight: 400; font-size: 30px; color: #F1E8D4">Interrogate</h3>
+          <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #C9BDA6">Ask a question. Every quote must exist verbatim. Burn evidence and watch the certainty fall.</p>
+        </li>
+      </ol>
+    </section>
+
+    <div aria-hidden="true" style="{{fog}}"></div>
+    <div aria-hidden="true" style="{{fog2}}"></div>
+  </main>
+
+  <footer style="position: relative; border-top: 1px solid #2A211A; background: #0E0B09">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 28px clamp(16px, 4cqi, 48px) 36px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; font-size: 14px; color: #B8AC95">
+      <span>Open source · MIT · $0 to run</span>
+      <span>Your evidence never leaves your machine</span>
+      <span>Built with Kiro for Kiroween 2026</span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2100}}'>
+class Component extends DCLogic {
+  reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  componentDidMount() {
+    this._iv = [];
+    if (this.reduced()) return;
+    this._iv.push(setInterval(() => this.setState({ flick: Math.random() }), 180));
+    this._iv.push(setInterval(() => this.setState({ sway: !(this.state && this.state.sway) }), 2200));
+    this._iv.push(setInterval(() => this.setState({ mi: ((this.state && this.state.mi) || 0) + 1 }), 900));
+    this._iv.push(setInterval(() => this.setState({ drift: !(this.state && this.state.drift) }), 9000));
+    setTimeout(() => this.setState({ drift: true }), 60);
+  }
+  componentWillUnmount() { (this._iv || []).forEach(clearInterval); if (this._raf) cancelAnimationFrame(this._raf); }
+  renderVals() {
+    const st = this.state || {};
+    const still = this.reduced();
+    const f = st.flick ?? 0.6;
+    const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const pos = (i) => { const t = (i - 12.5) / 12.5; return { x: 50 + t * 46, y: 78 - (1 - t * t) * 62, rot: t * 16 }; };
+    const seq = ['O', 'O', 'M'];
+    const step = (st.mi || 0) % 5;
+    const shown = still ? 3 : Math.min(step, 3);
+    const spelled = seq.slice(0, shown).join('');
+    const mini = A.split('').map((ch, i) => { const p = pos(i); const on = spelled.includes(ch); return { ch, st: { position: 'absolute', left: p.x + '%', top: p.y + '%', transform: 'translate(-50%,-50%) rotate(' + p.rot + 'deg)', fontFamily: 'Cinzel, Georgia, serif', fontWeight: 700, fontSize: '12.5px', color: on ? '#C8FFE6' : '#D8C9A8', textShadow: on ? '0 0 10px rgba(159,242,207,0.9)' : 'none', transition: 'color 300ms ease, text-shadow 300ms ease' } }; });
+    const target = shown === 0 || step === 4 ? { x: 93, y: 92 } : pos(A.indexOf(seq[shown - 1]));
+    const miniPl = { position: 'absolute', left: target.x + '%', top: target.y + '%', width: '26px', height: '30px', transform: 'translate(-50%,-46%) rotate(' + (st.sway ? 6 : -6) + 'deg)', filter: 'drop-shadow(0 3px 4px rgba(0,0,0,0.7))', transition: 'left 600ms cubic-bezier(.3,.7,.3,1), top 600ms cubic-bezier(.3,.7,.3,1), transform 1.4s ease-in-out' };
+    const done = shown === 3 && step !== 4;
+    const miniWord = { fontFamily: 'Cinzel, Georgia, serif', fontSize: '34px', fontWeight: 700, letterSpacing: '0.1em', color: '#E6FFF4', textShadow: '0 0 22px rgba(159,242,207,' + (done ? 0.85 : 0.3) + ')', opacity: done || still ? 1 : 0.35, transition: 'opacity 400ms ease, text-shadow 400ms ease' };
+    const mx = st.mx ?? 30, my = st.my ?? 20;
+    const light = { position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 1, background: 'radial-gradient(circle 380px at ' + mx + '% ' + my + 'px, rgba(242,179,90,' + (0.07 + f * 0.04).toFixed(3) + '), rgba(242,179,90,0) 70%)', transition: 'background 120ms linear' };
+    const flame = { fontStyle: 'italic', color: '#F2B35A', textShadow: '0 0 ' + Math.round(20 + f * 22) + 'px rgba(242,179,90,' + (0.25 + f * 0.25).toFixed(2) + ')', transition: 'text-shadow 180ms linear' };
+    const motes = Array.from({ length: 14 }, (_, k) => { const x = (k * 37) % 100; const y0 = 10 + (k * 53) % 80; const dy = st.drift ? -40 - (k % 4) * 15 : 0; return { position: 'absolute', left: x + '%', top: 'calc(' + y0 + '% + ' + dy + 'px)', width: (2 + k % 2) + 'px', height: (2 + k % 2) + 'px', borderRadius: '50%', background: k % 5 === 0 ? '#9FF2CF' : '#E9DFC9', opacity: st.drift ? 0.08 + (k % 3) * 0.05 : 0.22, transform: 'translateX(' + (st.drift ? (k % 2 ? 18 : -18) : 0) + 'px)', transition: 'top 9s ease-in-out, opacity 9s ease-in-out, transform 9s ease-in-out' }; });
+    const fogBase = { position: 'absolute', left: '-20%', width: '140%', pointerEvents: 'none', filter: 'blur(10px)', transition: 'transform 9s ease-in-out, opacity 9s ease-in-out' };
+    const fog = { ...fogBase, bottom: '120px', height: '240px', background: 'radial-gradient(ellipse 40% 50% at 30% 60%, rgba(200,190,170,0.09), rgba(0,0,0,0) 70%), radial-gradient(ellipse 35% 45% at 72% 50%, rgba(200,190,170,0.07), rgba(0,0,0,0) 70%)', transform: 'translateX(' + (st.drift ? 6 : -6) + '%)', opacity: st.drift ? 1 : 0.7 };
+    const fog2 = { ...fogBase, bottom: '-40px', height: '260px', background: 'radial-gradient(ellipse 45% 50% at 55% 60%, rgba(200,190,170,0.08), rgba(0,0,0,0) 70%)', transform: 'translateX(' + (st.drift ? -8 : 8) + '%)', opacity: st.drift ? 0.7 : 1 };
+    const raw = [
+      { no: '001', verdict: 'PROBE', pod: 'checkout-api-5c9d7b8f6d-x2kqp', ns: 'tenant-ravenbank', trigger: 'Liveness probe failed', ev: 11, at: '03:12', r: -3 },
+      { no: '002', verdict: 'IMAGE', pod: 'ledger-sync-7f6b9c4d58-hm4zt', ns: 'tenant-ravenbank', trigger: 'ImagePullBackOff', ev: 9, at: '06:27', r: 2 },
+      { no: '003', verdict: 'ROLLOUT', pod: 'notify-dispatch-6d8f5b7c9-lw8rn', ns: 'tenant-ravenbank', trigger: 'Rollout stalled', ev: 13, at: '08:05', r: -2 },
+      { no: '004', verdict: 'DELETED', pod: 'cron-reaper-28374650-9xkfd', ns: 'tenant-ravenbank', trigger: 'Pod deleted', ev: 7, at: '08:51', r: 3 },
+      { no: '005', verdict: 'OOM', pod: 'payments-worker-744897fb67-rqszf', ns: 'tenant-ravenbank', trigger: 'OOMKilled', ev: 12, at: '09:44', r: -1, featured: true }
+    ];
+    const cases = raw.map((c, idx) => {
+      const hov = st.hover === idx;
+      const swing = c.featured && !still ? (st.sway ? 2.5 : -2.5) : 0;
+      const rot = hov ? -c.r * 1.5 : c.r + swing;
+      return {
+        ...c, featured: !!c.featured, href: '#case-' + c.no,
+        enter: () => this.setState({ hover: idx }), leave: () => this.setState({ hover: null }),
+        face: { display: 'flex', flexDirection: 'column', gap: '10px', minHeight: '330px', padding: '12px 12px 16px', borderRadius: '6px', textDecoration: 'none', color: '#E9DFC9', background: c.featured || hov ? 'linear-gradient(180deg, #3D3832, #2A2622)' : 'linear-gradient(180deg, #2E2B27, #201E1B)', border: c.featured ? '1px solid #F2B35A' : (hov ? '1px solid #8C7B5E' : '1px solid #45403A'), transform: hov ? 'translateY(-10px) scale(1.02)' : 'none', boxShadow: (c.featured ? '0 0 0 3px rgba(242,179,90,0.18), 0 0 ' + Math.round(36 + f * 24) + 'px rgba(242,179,90,0.2)' : 'inset 0 1px 0 rgba(255,255,255,0.06)') + (hov ? ', 0 24px 40px rgba(0,0,0,0.7)' : ''), transition: 'transform 320ms cubic-bezier(.3,.7,.3,1), box-shadow 220ms ease, background 220ms ease, border-color 220ms ease' },
+        tag: { position: 'relative', flex: '1 1 auto', display: 'flex', flexDirection: 'column', gap: '8px', padding: '28px 14px 14px', background: 'radial-gradient(ellipse at 30% 20%, #E4D5B0, #D2BF94 90%)', clipPath: 'polygon(14% 0, 86% 0, 100% 9%, 100% 100%, 0 100%, 0 9%)', transform: 'rotate(' + rot + 'deg)', transformOrigin: '50% 0', transition: 'transform ' + (hov ? 500 : 2200) + 'ms cubic-bezier(.4,1.6,.5,1)' },
+        stamp: { alignSelf: 'flex-start', padding: '2px 8px', border: '2px solid #8E1F19', borderRadius: '3px', color: '#8E1F19', fontFamily: 'Cinzel, Georgia, serif', fontWeight: 700, fontSize: '15px', letterSpacing: '0.12em', transform: 'rotate(-4deg)' },
+        bar: { width: Math.round(c.ev / 14 * 100) + '%', height: '100%', background: '#2A1F17' }
+      };
+    });
+    return {
+      cases, mini, miniPl, miniWord, miniText: 'OOM', light, flame, motes, fog, fog2,
+      move: (e) => {
+        if (still) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width * 100, y = e.clientY - r.top;
+        if (this._raf) return;
+        this._raf = requestAnimationFrame(() => { this._raf = null; this.setState({ mx: Math.round(x), my: Math.round(y) }); });
+      },
+      leave: () => this.setState({ hover: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

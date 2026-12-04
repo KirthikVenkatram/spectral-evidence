@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spectral Evidence · Séance · mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&amp;family=IM+Fell+English:ital@0;1&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C9BDA6}a:hover{color:#F2B35A}
+.se-dial{order:-2}
+.se-ans{order:-1}
+</style>
+</helmet>
+<div style="width: 390px; height: 5800px; overflow: hidden; background: #0B0908">
+  <dc-import name="Seance" mode="answered" threads="{{off}}" hint-size="390px,5800px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":5800}}'>
+class Component extends DCLogic {
+  renderVals() { return { off: false }; }
+}
+</script>
+</body>
+</html>

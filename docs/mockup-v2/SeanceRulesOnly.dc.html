@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spectral Evidence · Séance · Rules only</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&amp;family=IM+Fell+English:ital@0;1&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C9BDA6}a:hover{color:#F2B35A}
+
+</style>
+</helmet>
+<div style="width: 1440px; height: 2700px; overflow: hidden; background: #0B0908">
+  <dc-import name="Seance" mode="rules" threads="{{off}}" hint-size="1440px,2700px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
+class Component extends DCLogic {
+  renderVals() { return { off: false }; }
+}
+</script>
+</body>
+</html>

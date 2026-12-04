@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ouija board states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&amp;family=IM+Fell+English:ital@0;1&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2320px; height: 940px; box-sizing: border-box; padding: 40px 48px; background: radial-gradient(ellipse 60% 70% at 50% 0%, #22170F, #0B0908 70%); color: #E9DFC9; font-family: Inter, system-ui, sans-serif; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px">
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: baseline; gap: 12px"><span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 14px; letter-spacing: 0.16em; color: #F2B35A">I</span><span style="font-family: 'IM Fell English', Georgia, serif; font-size: 26px; color: #F1E8D4">Waiting</span><span style="font-size: 13px; color: #B8AC95">planchette parked, button focused</span></div>
+    <dc-import name="Board" animate="{{no}}" state="waiting" word="OOM" summary="" focus="{{yes}}" hint-size="100%,700px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: baseline; gap: 12px"><span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 14px; letter-spacing: 0.16em; color: #F2B35A">II</span><span style="font-family: 'IM Fell English', Georgia, serif; font-size: 26px; color: #F1E8D4">Spelling</span><span style="font-size: 13px; color: #B8AC95">R, O, L so far, trail shown</span></div>
+    <dc-import name="Board" animate="{{no}}" state="spelling" word="ROLLOUT" spelled="ROL" summary="" hint-size="100%,700px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: baseline; gap: 12px"><span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 14px; letter-spacing: 0.16em; color: #F2B35A">III</span><span style="font-family: 'IM Fell English', Georgia, serif; font-size: 26px; color: #F1E8D4">Answered</span><span style="font-size: 13px; color: #B8AC95">longest word, ROLLOUT</span></div>
+    <dc-import name="Board" animate="{{no}}" state="answered" word="ROLLOUT" summary="probable, by E009 and E006" hint-size="100%,700px"></dc-import>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; align-items: baseline; gap: 12px"><span style="font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 14px; letter-spacing: 0.16em; color: #F2B35A">IV</span><span style="font-family: 'IM Fell English', Georgia, serif; font-size: 26px; color: #F1E8D4">Silent</span><span style="font-size: 13px; color: #B8AC95">planchette rests on GOOD BYE</span></div>
+    <dc-import name="Board" animate="{{no}}" state="silent" word="UNKNOWN" summary="" hint-size="100%,700px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2320,"height":940}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Burn animation: paper to ash</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&amp;family=IM+Fell+English:ital@0;1&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 560px; box-sizing: border-box; padding: 40px 48px; background: radial-gradient(ellipse 60% 70% at 50% 0%, #22170F, #0B0908 70%); color: #E9DFC9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px">
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="font-family: Cinzel, Georgia, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: #F2B35A">I · 0 ms · intact</div>
+      <div style="position: relative; height: 250px; box-sizing: border-box; padding: 18px; border-radius: 3px; background: radial-gradient(ellipse at 25% 15%, #EFE4CB, #DCCDAD 90%); color: #2A1F17; box-shadow: 0 8px 20px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 10px">
+        <span aria-hidden="true" style="position: absolute; top: -6px; left: 50%; margin-left: -7px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #E56A5A, #7A1E16)"></span>
+        <div style="display: flex; gap: 8px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 14px">E001</span><span style="padding: 1px 8px; border: 1px solid rgba(42,31,23,0.35); border-radius: 3px; font-size: 12px; color: #4A3D2E">status</span></div>
+        <pre style="margin: 0; padding: 10px; background: rgba(42,31,23,0.06); border: 1px dashed rgba(42,31,23,0.25); font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 19px; color: #3A2E22">  terminated:
+    reason: <span style="background: #CDEBD9; color: #143A2A; font-weight: 600">OOMKilled</span>
+    exitCode: <span style="background: #CDEBD9; color: #143A2A; font-weight: 600">137</span></pre>
+        <button type="button" style="margin-top: auto; align-self: flex-end; height: 44px; padding: 0 14px; border-radius: 6px; border: 1.5px solid #8E1F19; background: rgba(142,31,25,0.12); color: #8E1F19; font-family: Inter, sans-serif; font-size: 14px; font-weight: 700; outline: 2px solid #F1E8D4; outline-offset: 3px">Burn and ask again</button>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #C9BDA6">Press Burn. Focus ring visible; the pin glints.</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="font-family: Cinzel, Georgia, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: #FF8A70">II · 300 ms · catching</div>
+      <div style="position: relative; height: 250px; filter: drop-shadow(0 0 18px rgba(255,106,77,0.45))">
+        <div style="position: absolute; inset: 0; padding: 18px; box-sizing: border-box; background: linear-gradient(0deg, #2A120A 0%, #7A2E14 14%, #C46A2C 22%, #DCCDAD 40%, #EFE4CB 100%); color: #2A1F17; clip-path: polygon(0 0, 100% 0, 100% 78%, 92% 84%, 85% 79%, 76% 88%, 66% 81%, 55% 90%, 44% 82%, 33% 89%, 22% 80%, 12% 87%, 0 80%); display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; gap: 8px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 14px">E001</span><span style="padding: 1px 8px; border: 1px solid rgba(42,31,23,0.35); border-radius: 3px; font-size: 12px; color: #4A3D2E">status</span></div>
+          <pre style="margin: 0; padding: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 19px; color: #3A2E22">  terminated:
+    reason: OOMKilled
+    exitCode: 137</pre>
+        </div>
+        <span aria-hidden="true" style="position: absolute; left: 30%; bottom: 10%; width: 4px; height: 4px; border-radius: 50%; background: #FFB06A; box-shadow: 0 0 8px #FF6A4D"></span>
+        <span aria-hidden="true" style="position: absolute; left: 62%; bottom: 14%; width: 3px; height: 3px; border-radius: 50%; background: #FFD08A; box-shadow: 0 0 8px #FF6A4D"></span>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #C9BDA6">The bottom edge chars and glows; the highlights fade to plain ink.</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="font-family: Cinzel, Georgia, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: #C9BDA6">III · 600 ms · ash</div>
+      <div style="position: relative; height: 250px">
+        <div style="position: absolute; left: 0; right: 0; top: 0; height: 46%; padding: 14px 18px; box-sizing: border-box; background: linear-gradient(0deg, #3A332C, #5A534A); color: #8F8676; clip-path: polygon(0 0, 100% 0, 100% 70%, 88% 92%, 74% 76%, 60% 100%, 46% 80%, 30% 96%, 16% 78%, 0 90%); transform: rotate(-3deg) translateY(-6px)">
+          <span style="font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 14px; color: #C9BDA6; text-decoration: line-through">E001</span>
+        </div>
+        <span aria-hidden="true" style="position: absolute; left: 14%; top: 58%; width: 10px; height: 7px; background: #4A443C; transform: rotate(20deg)"></span>
+        <span aria-hidden="true" style="position: absolute; left: 40%; top: 66%; width: 7px; height: 5px; background: #5A534A; transform: rotate(-30deg)"></span>
+        <span aria-hidden="true" style="position: absolute; left: 66%; top: 60%; width: 12px; height: 6px; background: #3A332C; transform: rotate(12deg)"></span>
+        <span aria-hidden="true" style="position: absolute; left: 82%; top: 74%; width: 5px; height: 5px; background: #6B6358"></span>
+        <span aria-hidden="true" style="position: absolute; left: 28%; top: 80%; width: 6px; height: 4px; background: #4A443C"></span>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #C9BDA6">What remains curls and flakes away; the space closes up.</p>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="font-family: Cinzel, Georgia, serif; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: #C9BDA6">IV · 900 ms · in Gone</div>
+      <div style="height: 250px; display: flex; flex-direction: column; gap: 10px">
+        <span style="font-family: 'IM Fell English', Georgia, serif; font-size: 26px; color: #D8C9A8">Gone <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B8AC95">3</span></span>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid rgba(255,106,77,0.45); background: linear-gradient(90deg, #2A140E, #170D09 80%); clip-path: polygon(0 0, 97% 0, 100% 18%, 98% 40%, 100% 62%, 97% 82%, 99% 100%, 0 100%)">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B8AC95; text-decoration: line-through">E001</span>
+          <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px">Pod status</span><span style="font-size: 13px; color: #C9BDA6">burned by you</span></div>
+          <span style="margin-right: 10px; padding: 2px 8px; border-radius: 3px; background: rgba(255,106,77,0.14); color: #FF8A70; font-size: 12px; font-weight: 600">burned</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px dashed #5A4A38">
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B8AC95; text-decoration: line-through">E003</span>
+          <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px">Current container logs</span><span style="font-size: 13px; color: #C9BDA6">container produced no output</span></div>
+          <span style="padding: 2px 8px; border-radius: 3px; border: 1px dashed #B8AC95; color: #C9BDA6; font-size: 12px; font-weight: 600">missing</span>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #C9BDA6">A charred scrap lands at the top of Gone; the planchette re-spells.</p>
+    </div>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 6px; border: 1px solid #3A2A1C; background: #120D0A; font-size: 14px; color: #C9BDA6">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2B35A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12h8"></path></svg>
+    <span><span style="color: #F1E8D4; font-weight: 600">Reduced motion:</span> skip II and III. The card fades out in 150 ms, the scrap appears in Gone, and focus moves to What changed.</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
