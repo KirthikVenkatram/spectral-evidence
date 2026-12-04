@@ -4,6 +4,8 @@ import { createDataLoader, type DataLoader, type RejectedFile } from "./data/loa
 import { HomeScreen } from "./components/HomeScreen.js";
 import "./App.css";
 import { IncidentPage } from "./components/IncidentPage.js";
+import { LocalIncident } from "./components/LocalIncident.js";
+import { LocalStoreProvider, NOT_STORED_NOTICE, useLocalStore } from "./data/LocalStore.js";
 import { useHashRoute } from "./hooks/useHashRoute.js";
 import { useDocumentHidden } from "./hooks/useDocumentHidden.js";
 import { formatRoute } from "./domain/route.js";
@@ -74,7 +76,7 @@ export function App({ loader }: AppProps = {}) {
 
   // Move focus to the main heading when the route changes (4.5). The first
   // screen is not focused, so the page does not steal focus on load.
-  const routeKey = route.kind === "home" ? "home" : `incident:${route.bundleId}`;
+  const routeKey = route.kind === "home" ? "home" : `${route.kind}:${route.bundleId}`;
   const previousKey = useRef(routeKey);
   const ready = state.status === "ready";
   useEffect(() => {
@@ -89,6 +91,7 @@ export function App({ loader }: AppProps = {}) {
   }, [routeKey, ready]);
 
   return (
+    <LocalStoreProvider>
     <div className="app-root" data-page-hidden={hidden ? "true" : "false"}>
       <main ref={mainRef} className="app-main">
         {state.status === "loading" && (
@@ -131,12 +134,23 @@ export function App({ loader }: AppProps = {}) {
         )}
       </main>
     </div>
+    </LocalStoreProvider>
   );
 }
 
 function Routed({ bundles }: { bundles: MorgueData["bundles"] }) {
   const route = useHashRoute();
-  if (route.kind === "home") return <HomeScreen />;
+  const store = useLocalStore();
+  const local = route.kind === "local" ? store.get(route.bundleId) : undefined;
+  const missingLocal = route.kind === "local" && !local;
+  // A refresh empties the in-memory store: go home and say why (never stored).
+  useEffect(() => {
+    if (!missingLocal) return;
+    store.setNotice(NOT_STORED_NOTICE);
+    window.location.replace(formatRoute({ kind: "home" }));
+  }, [missingLocal, store]);
+  if (route.kind === "home" || missingLocal) return <HomeScreen />;
+  if (route.kind === "local") return local ? <LocalIncident bundle={local} /> : <HomeScreen />;
   const bundle = bundles.find((b) => b.bundleId === route.bundleId);
   if (!bundle) {
     return (
