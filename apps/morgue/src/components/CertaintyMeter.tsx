@@ -1,5 +1,5 @@
 import type { ClaimLevel } from "@spectral/schema";
-import "./Parchment.css";
+import "./CertaintyMeter.css";
 
 const ORDER: readonly ClaimLevel[] = ["hypothesis", "probable", "confirmed"];
 
@@ -14,7 +14,7 @@ export interface CertaintyMeterProps {
 
 /**
  * Three segments filled up to the headline claim's level, with the three level names beneath.
- * The fill colour follows the level and eases between levels (the global reduced-motion block
+ * The fill colour follows the level and eases between levels over 300ms (the global reduced-motion block
  * turns the transition off). The accessible name states the level.
  */
 export function CertaintyMeter({ level }: CertaintyMeterProps) {
@@ -30,12 +30,12 @@ export function CertaintyMeter({ level }: CertaintyMeterProps) {
     >
       <div className="certainty__bar" aria-hidden="true">
         {ORDER.map((name, i) => (
-          <span key={name} className={`certainty__segment${i < filled ? " certainty__segment--on" : ""}`} />
+          <span key={name} className={`certainty__segment certainty__segment--${name}${i < filled ? " certainty__segment--on" : ""}`} />
         ))}
       </div>
       <div className="certainty__labels" aria-hidden="true">
         {ORDER.map((name) => (
-          <span key={name} className={`certainty__label${name === level ? " certainty__label--current" : ""}`}>
+          <span key={name} className={`certainty__label certainty__label--${name}${name === level ? " certainty__label--current" : ""}`}>
             {name}
           </span>
         ))}

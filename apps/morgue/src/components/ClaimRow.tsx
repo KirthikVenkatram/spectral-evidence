@@ -2,6 +2,7 @@ import type { Claim } from "@spectral/schema";
 import type { ReactNode } from "react";
 import { LevelBadge } from "./LevelBadge.js";
 import "./Parchment.css";
+import "./ClaimRow.css";
 
 export interface ClaimRowProps {
   claim: Claim;
@@ -73,7 +74,7 @@ export function ClaimRow({
   variant = "supporting",
   children,
 }: ClaimRowProps) {
-  const cls = `claim-row claim-row--${variant}${selected ? " claim-row--selected" : ""}`;
+  const cls = `claim-row claim-row--${variant} claim-row--${claim.level}${selected ? " claim-row--selected" : ""}`;
   const citations = (
     <Citations
       claim={claim}

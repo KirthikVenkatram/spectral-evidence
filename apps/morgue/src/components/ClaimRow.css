@@ -1,0 +1,129 @@
+/*
+ * Claim rows, level pills and citation chips (Seance look, docs/mockup-v2/Seance.dc.html).
+ * Tokens only.
+ */
+
+/* Level pill. Level is always carried as text; the shape and style only reinforce it. */
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  flex: none;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* Confirmed: solid. */
+.level-badge--confirmed {
+  background: var(--ink);
+  color: var(--paper-hi);
+  font-weight: 700;
+}
+
+/* Probable: outline. */
+.level-badge--probable {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Hypothesis: italic, dashed outline. */
+.level-badge--hypothesis {
+  background: transparent;
+  color: var(--ink);
+  border-style: dashed;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* Supporting fact: a Paper_Card. */
+.claim-row--supporting {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: radial-gradient(ellipse at 20% 10%, var(--paper-hi), var(--paper-lo) 90%);
+  color: var(--ink);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 40%);
+}
+
+.claim-row--supporting.claim-row--selected {
+  border-color: var(--ink);
+  background: radial-gradient(ellipse at 20% 10%, var(--paper-hi), var(--tag) 90%);
+}
+
+.claim-row--supporting .claim-row__body {
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--ink);
+}
+
+.claim-row--supporting .claim-row__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.claim-row--supporting.claim-row--hypothesis .claim-row__text {
+  font-style: italic;
+}
+
+.claim-row--supporting .claim-row__citations--ids {
+  padding-left: 0;
+}
+
+/* Citation chips: JetBrains Mono on a mint tint. */
+.citation-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 1px solid var(--mint-line);
+  border-radius: 7px;
+  background: var(--mint-hl-bg);
+  color: var(--mint-hl-fg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.citation-chip--id {
+  font-size: 11px;
+}
+
+.citation-chip .citation-chip__id {
+  font-weight: 700;
+}
+
+.citation-chip .citation-chip__quote {
+  min-width: 0;
+  max-width: 26ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--mint-hl-fg);
+}
+
+.citation-chip--burned {
+  background: transparent;
+  color: var(--ember-ink);
+  border: 1px dashed var(--ember-ink);
+  text-decoration: line-through;
+  cursor: default;
+}

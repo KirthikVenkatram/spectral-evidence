@@ -6,34 +6,41 @@
   min-width: 0;
 }
 
+/* Heading row: "The spirits answer" in IM Fell English, with the Rules only tag beside it (10.1, 10.2). */
 .parchment__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
   margin: 0;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-}
-
-.parchment__heading:not(:has(.parchment__rules-only)) {
-  display: contents;
+  font-family: var(--font-accent);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--bone-hi);
+  text-decoration: none;
 }
 
 .parchment__rules-only {
-  display: inline-block;
-  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  font-family: var(--font-ui);
   font-size: 12px;
-  letter-spacing: 0.04em;
-  color: var(--amber);
-  background: rgb(251 191 36 / 14%);
-  border: 1px dashed rgb(251 191 36 / 50%);
-  border-radius: 999px;
-  padding: 4px 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--bone-hi);
+  border: 1px dashed var(--muted);
+  border-radius: 4px;
 }
 
-/* Answer card: 1px gradient border, inner panel. */
+/* Answer card: a Paper_Card (.paper) with 20px padding and the answer text in IM Fell English (10.3). */
 .answer-card {
-  padding: 1px;
-  border-radius: 18px;
-  background: linear-gradient(140deg, rgb(167 139 250 / 70%), rgb(94 234 212 / 40%), rgb(255 255 255 / 6%));
+  position: relative;
+  text-decoration: none;
 }
 
 .answer-card__inner {
@@ -42,18 +49,64 @@
   gap: 14px;
   margin: 0;
   padding: 20px;
-  border-radius: 17px;
-  background: var(--glass-solid);
+  box-sizing: border-box;
   list-style: none;
+  font-family: var(--font-accent);
+  text-decoration: none;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 45%);
+}
+
+.answer-card *,
+.answer-card *:hover {
+  text-decoration: none;
+}
+
+/* Threads_Toggle sits in the card header row, on the left of the level pill (10.4, 13.1). */
+.threads-toggle {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--tag);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.threads-toggle[aria-pressed="true"] {
+  color: var(--mint-hl-fg);
+  background: var(--mint-hl-bg);
+  border-color: var(--mint-line);
+}
+
+/* The ClaimRow label is replaced by the Threads_Toggle; the level pill stays on the right, dark. */
+.answer-card .claim-row--headline .claim-row__label {
+  display: none;
+}
+
+.answer-card .claim-row--headline .claim-row__head {
+  justify-content: flex-end;
+  min-height: 28px;
 }
 
 .parchment__silent {
   margin: 0;
+  font-family: var(--font-label);
   font-size: 22px;
   font-weight: 600;
   letter-spacing: 0.06em;
   line-height: 1.35;
-  color: var(--rose);
+  color: var(--ember-ink);
 }
 
 .parchment__claims,
@@ -66,6 +119,19 @@
 /* Declared after the reset above and more specific, so the inner panel keeps its 20px padding. */
 .answer-card > .answer-card__inner {
   padding: 20px;
+}
+
+/* Ink text on the paper card. */
+.answer-card .claim-row--headline .claim-row__body {
+  color: var(--ink);
+}
+
+.answer-card .claim-row--headline .claim-row__text {
+  font-family: var(--font-accent);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.42;
+  letter-spacing: 0;
 }
 
 .claim-row--headline {
@@ -107,25 +173,6 @@
   cursor: pointer;
 }
 
-.claim-row--headline .claim-row__body {
-  color: var(--text);
-}
-
-.claim-row--headline .claim-row__text {
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-}
-
-.claim-row--supporting .claim-row__text {
-  flex: 1;
-  min-width: 0;
-  font-size: 15px;
-  line-height: 1.4;
-  color: var(--text-3);
-}
-
 .claim-row__body,
 .claim-row__body:hover,
 .claim-row__text {
@@ -142,158 +189,11 @@
   box-shadow: 0 0 0 6px rgb(167 139 250 / 10%);
 }
 
-.claim-row--supporting {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-}
-
-.claim-row--supporting.claim-row--selected {
-  border-color: rgb(167 139 250 / 60%);
-  background: rgb(167 139 250 / 8%);
-}
 
 .claim-row__citations {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.claim-row__citations--ids {
-  padding-left: 92px;
-}
-
-.citation-chip {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  max-width: 100%;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--teal);
-  background: rgb(94 234 212 / 10%);
-  border: 1px solid transparent;
-  border-radius: 7px;
-  padding: 4px 9px;
-  cursor: pointer;
-}
-
-.citation-chip--id {
-  font-size: 11px;
-}
-
-.citation-chip__quote {
-  min-width: 0;
-  max-width: 26ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-3);
-}
-
-.citation-chip--burned {
-  color: var(--rose);
-  background: transparent;
-  border: 1px dashed rgb(251 113 133 / 40%);
-  text-decoration: line-through;
-  cursor: default;
-}
-
-/* Level pill */
-.level-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 82px;
-  flex: none;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.2;
-  text-transform: capitalize;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  padding: 3px 8px;
-}
-
-.claim-row--headline .level-badge {
-  min-width: 0;
-  font-size: 12px;
-  padding: 4px 10px;
-}
-
-.level-badge--confirmed {
-  color: var(--teal);
-  background: rgb(94 234 212 / 15%);
-  border-color: rgb(94 234 212 / 15%);
-}
-
-.level-badge--probable {
-  color: var(--amber);
-  background: rgb(251 191 36 / 14%);
-  border-color: rgb(251 191 36 / 14%);
-}
-
-.level-badge--hypothesis {
-  color: var(--violet);
-  background: transparent;
-  border-style: dashed;
-  border-color: rgb(167 139 250 / 60%);
-}
-
-/* Certainty meter */
-.certainty {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.certainty__bar,
-.certainty__labels {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-}
-
-.certainty__segment {
-  height: 6px;
-  border-radius: 3px;
-  background: rgb(255 255 255 / 10%);
-  transition: background-color 0.4s ease;
-}
-
-.certainty--confirmed .certainty__segment--on {
-  background: var(--teal);
-}
-
-.certainty--probable .certainty__segment--on {
-  background: var(--amber);
-}
-
-.certainty--hypothesis .certainty__segment--on {
-  background: var(--violet);
-}
-
-.certainty__label {
-  font-size: 11px;
-  color: var(--text-2);
-  transition: color 0.4s ease;
-}
-
-.certainty__label:nth-child(2) {
-  text-align: center;
-}
-
-.certainty__label:nth-child(3) {
-  text-align: right;
-}
-
-.certainty__label--current {
-  color: var(--text);
-  font-weight: 600;
 }
 
 /* Supporting facts */
@@ -318,54 +218,4 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-/* Can't see */
-.cannot-see {
-  margin: 0;
-  padding: 14px 16px;
-  border-radius: 18px;
-  border: 1px dashed rgb(255 255 255 / 12%);
-  font-size: 14px;
-  color: var(--text-3);
-}
-
-.cannot-see__heading {
-  margin: 0 0 6px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-}
-
-.cannot-see__list {
-  margin: 0;
-  padding-left: 1.25rem;
-}
-
-/* Provenance */
-.provenance {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-2);
-}
-
-.provenance__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.provenance__chip--ok {
-  color: var(--teal);
-}
-
-.provenance__key {
-  color: var(--text-2);
-}
-
-.provenance__key::after {
-  content: ":";
 }

@@ -1,6 +1,7 @@
 import type { ClaimLevel } from "@spectral/schema";
 import type { ReactElement } from "react";
 import "./Parchment.css";
+import "./ClaimRow.css";
 
 /** Distinct shape per level, so the level never depends on colour (5.6, 12.5). */
 const ICONS: Record<ClaimLevel, ReactElement> = {

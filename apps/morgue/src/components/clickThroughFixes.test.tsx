@@ -165,8 +165,8 @@ describe("5. Compact rows summarize JSON evidence", () => {
 
 describe("6. Answer card styling", () => {
   const parchment = css("Parchment.css");
-  it("keeps the gradient border and 20px inner padding over the list reset", () => {
-    expect(parchment).toMatch(/\.answer-card\s*{[^}]*linear-gradient/);
+  it("keeps the Paper_Card gradient and 20px inner padding over the list reset", () => {
+    expect(css("../styles/theme.css")).toMatch(/\.paper\s*{[^}]*radial-gradient/);
     expect(parchment).toMatch(/\.answer-card > \.answer-card__inner\s*{[^}]*padding:\s*20px/);
     const reset = parchment.indexOf(".parchment__claims,\n.claim-row__citations");
     expect(parchment.indexOf(".answer-card > .answer-card__inner")).toBeGreaterThan(reset);

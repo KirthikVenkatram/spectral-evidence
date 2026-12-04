@@ -50,8 +50,8 @@ function labels(container: HTMLElement) {
   const text = container.textContent ?? "";
   return {
     rules: container.querySelectorAll(".parchment__rules-only").length,
-    classifierLine: text.includes("Built by the classifier"),
-    precomputed: text.includes("pre-computed and validated"),
+    classifierLine: text.includes("no AI answer for this burn state"),
+    precomputed: text.includes("pre-computed"),
     rulesOnlyText: (text.match(/rules only/gi) ?? []).length,
   };
 }

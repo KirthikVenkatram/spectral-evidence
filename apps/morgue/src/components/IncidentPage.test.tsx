@@ -115,7 +115,7 @@ describe("IncidentPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Summon the answer" }));
     expect(await screen.findByText("The container ran out of memory")).toBeInTheDocument();
     expect(loadAnswer).toHaveBeenCalledWith(FILE);
-    expect(screen.getByText("pre-computed and validated")).toBeInTheDocument();
+    expect(screen.getByText("pre-computed")).toBeInTheDocument();
     expect(screen.getByText("synthetic-model")).toBeInTheDocument();
   });
 
@@ -153,7 +153,7 @@ describe("IncidentPage", () => {
     expect(parchment.querySelector(".claim-row")).toBeNull();
     expect(screen.getByText("The spirits can't see")).toBeInTheDocument();
     expect(screen.getByText("the node memory trend")).toBeInTheDocument();
-    expect(screen.getByText("pre-computed and validated")).toBeInTheDocument();
+    expect(screen.getByText("pre-computed")).toBeInTheDocument();
   });
 
   it("shows the rules-only answer and the no-preset text when no question exists (5.11)", () => {

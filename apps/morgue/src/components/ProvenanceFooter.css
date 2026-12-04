@@ -1,0 +1,17 @@
+/* Provenance footer: mono, muted (--muted on --panel is above 4.5:1), no underline. */
+.provenance-footer {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.provenance-footer__line {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.provenance-footer__model {
+  color: var(--bone);
+}

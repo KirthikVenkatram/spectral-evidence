@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import type { ClaimLevel } from "@spectral/schema";
 import fc from "fast-check";
@@ -28,6 +30,16 @@ describe("CertaintyMeter", () => {
     const current = container.querySelectorAll(".certainty__label--current");
     expect(current).toHaveLength(1);
     expect(current[0]?.textContent).toBe("probable");
+  });
+
+  it("tags each segment with its level and styles with the 300ms Séance rules", () => {
+    const { container } = render(<CertaintyMeter level="hypothesis" />);
+    const segs = Array.from(container.querySelectorAll(".certainty__segment"));
+    expect(segs.map((s) => LEVELS.find((l) => s.classList.contains(`certainty__segment--${l}`)))).toEqual(LEVELS);
+    const css = readFileSync(resolve(process.cwd(), "src/components/CertaintyMeter.css"), "utf8");
+    expect(css).toContain("transition: background 300ms ease");
+    expect(css).toContain("repeating-linear-gradient");
+    expect(css).not.toMatch(/--(teal|violet|rose|text-2|text|glass)\b/);
   });
 
   // Feature: morgue-ui-redesign, Property 6: Certainty meter reflects the level

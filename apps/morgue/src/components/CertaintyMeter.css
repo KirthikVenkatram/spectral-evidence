@@ -1,0 +1,60 @@
+/* Certainty meter, drawn on a Paper_Card (Seance.dc.html). */
+.certainty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.certainty .certainty__bar,
+.certainty .certainty__labels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.certainty .certainty__bar .certainty__segment {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  transition: background 300ms ease;
+}
+
+/* hypothesis: dashed ink, probable: 55% ink, confirmed: solid ink. */
+.certainty .certainty__bar .certainty__segment--hypothesis.certainty__segment--on {
+  background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 10px);
+}
+
+.certainty .certainty__bar .certainty__segment--probable.certainty__segment--on {
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.certainty .certainty__bar .certainty__segment--confirmed.certainty__segment--on {
+  background: var(--ink);
+}
+
+.certainty .certainty__labels .certainty__label {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--ink) 85%, var(--paper));
+  transition: color 300ms ease;
+}
+
+.certainty .certainty__labels .certainty__label--hypothesis {
+  font-style: italic;
+  text-align: left;
+}
+
+.certainty .certainty__labels .certainty__label--probable {
+  text-align: center;
+}
+
+.certainty .certainty__labels .certainty__label--confirmed {
+  text-align: right;
+}
+
+.certainty .certainty__labels .certainty__label--current {
+  color: var(--ink);
+  font-weight: 700;
+}

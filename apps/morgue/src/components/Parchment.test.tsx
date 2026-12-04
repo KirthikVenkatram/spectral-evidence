@@ -71,7 +71,7 @@ describe("Parchment", () => {
     expect(container.querySelector(".claim-row")).toBeNull();
     expect(screen.queryByTestId("certainty-meter")).toBeNull();
     expect(screen.getByText("The spirits cannot see: nothing recorded as missing")).toBeTruthy();
-    expect(screen.getByText("pre-computed and validated")).toBeTruthy();
+    expect(screen.getByText("pre-computed")).toBeTruthy();
   });
 
   it("lists cannotEstablish entries", () => {
@@ -102,7 +102,9 @@ describe("Parchment", () => {
     const { container } = render(<Parchment answer={view()} selectedClaimId="C2" onSelectClaim={onSelect} />);
     expect(container.querySelector("[data-claim-id='C2']")?.className).toContain("claim-row--selected");
     expect(container.querySelector("[data-claim-id='C1']")?.className).not.toContain("claim-row--selected");
-    const pressed = screen.getAllByRole("button", { pressed: true });
+    const pressed = screen
+      .getAllByRole("button", { pressed: true })
+      .filter((b) => !b.classList.contains("threads-toggle"));
     expect(pressed).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: /Text of C1/ }));
     expect(onSelect).toHaveBeenCalledWith("C1");
@@ -111,15 +113,41 @@ describe("Parchment", () => {
   it("shows the rules-only label and classifier provenance for a classifier answer", () => {
     render(<Parchment answer={view({ rulesOnly: true, provenance: null })} />);
     expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Rules only");
-    expect(screen.getByText(/no model/)).toBeTruthy();
-    expect(screen.queryByText("pre-computed and validated")).toBeNull();
+    expect(screen.getByText("no AI answer for this burn state")).toBeTruthy();
+    expect(screen.queryByText("pre-computed")).toBeNull();
+  });
+
+  it("shows the visible heading and a paper answer card with no rules-only tag (10.1, 10.3)", () => {
+    const { container } = render(<Parchment answer={view()} />);
+    const h = screen.getByRole("heading", { level: 2, name: "The spirits answer" });
+    expect(h.className).toContain("parchment__heading");
+    expect(h.className).not.toContain("visually-hidden");
+    expect(container.querySelector(".answer-card > .answer-card__inner.paper")).toBeTruthy();
+    expect(container.querySelector(".parchment__rules-only")).toBeNull();
+  });
+
+  it("renders the Threads_Toggle 'Answer · C1' with aria-pressed and calls onToggleThreads (10.4, 13.1)", () => {
+    const onToggle = vi.fn();
+    const { rerender } = render(<Parchment answer={view()} threadsOn onToggleThreads={onToggle} />);
+    const toggle = screen.getByRole("button", { name: "Answer · C1" });
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(toggle);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    rerender(<Parchment answer={view()} threadsOn={false} onToggleThreads={onToggle} />);
+    expect(screen.getByRole("button", { name: "Answer · C1" }).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("shows no Threads_Toggle on the silent answer", () => {
+    render(<Parchment answer={view({ silent: true, claims: [], cannotEstablish: [] })} />);
+    expect(screen.queryByRole("button", { name: /Answer ·/ })).toBeNull();
   });
 
   it("shows model provenance and no rules-only label for a pre-computed answer", () => {
     render(<Parchment answer={view()} />);
     expect(screen.queryByText("Rules only")).toBeNull();
     expect(screen.getByText("synthetic-model")).toBeTruthy();
-    expect(screen.getByText("llm.example.test")).toBeTruthy();
-    expect(screen.getByText("✓ quotes verified verbatim")).toBeTruthy();
+    expect(screen.getByText("quotes verified verbatim")).toBeTruthy();
+    expect(screen.getByText("certainty capped by rules")).toBeTruthy();
+    expect(screen.queryByText("llm.example.test")).toBeNull();
   });
 });

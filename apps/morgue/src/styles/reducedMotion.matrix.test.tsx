@@ -23,7 +23,7 @@ const css = {
   board: read("../components/EvidenceBoard.css"),
   home: read("../components/HomeScreen.css"),
   header: read("../components/IncidentHeader.css"),
-  parchment: read("../components/Parchment.css"),
+  certainty: read("../components/CertaintyMeter.css"),
 };
 
 beforeEach(() => setReducedMotion(true));
@@ -45,7 +45,7 @@ describe("reduced motion: CSS-only animations are switched off by the global blo
     ["cited-card pulse", css.board, /\.evidence-card\[data-cited="true"\]\s*{[^}]*animation:\s*pulse/],
     ["home rise", css.home, /\.rise\s*{[^}]*animation:\s*rise/],
     ["hover lift", css.home, /\.drawer\s*{[^}]*transition:[^;]*transform/],
-    ["certainty meter fill", css.parchment, /transition:\s*background-color/],
+    ["certainty meter fill", css.certainty, /transition:\s*background\b/],
     ["aurora drift", css.aurora, /animation:\s*aurora/],
   ];
 
