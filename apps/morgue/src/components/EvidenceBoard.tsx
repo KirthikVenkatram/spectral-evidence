@@ -4,7 +4,7 @@ import { REMOVED_REASON, type Claim, type EvidenceBundle } from "@spectral/schem
 import { prefersReducedMotion, useReducedMotion } from "../hooks/useReducedMotion.js";
 import { citedQuotesFor, claimIdsCiting } from "../domain/claimSource.js";
 import { kindLabel } from "../domain/evidenceSummary.js";
-import { BURNED_TEXT, EmptyGrave } from "./EmptyGrave.js";
+import { BurnedGrave, EmptyGrave } from "./EmptyGrave.js";
 import { EvidenceCard } from "./EvidenceCard.js";
 import { FilterControl, type EvidenceFilter } from "./FilterControl.js";
 import "./EvidenceBoard.css";
@@ -189,7 +189,10 @@ export function EvidenceBoard({
       data-motion={reduced ? "off" : "on"}
     >
       <div className="evidence-board__head">
-        <h2 className="evidence-board-title">Evidence</h2>
+        <div className="evidence-board__titles">
+          <h2 className="evidence-board-title">Evidence</h2>
+          <p className="evidence-board__sub">what the pod left behind</p>
+        </div>
         <FilterControl
           value={filter}
           onChange={setFilter}
@@ -210,9 +213,16 @@ export function EvidenceBoard({
               citedQuotes={claims ? citedQuotesFor(claims, item.id) : undefined}
             />
           ))}
-          {liveRows.map((item) => (
-            <EvidenceCard key={item.id} item={item} variant="row" onBurn={onBurn} />
-          ))}
+          {liveRows.length > 0 ? (
+            <div className="evidence-rows" role="group" aria-label="Not cited">
+              <p className="evidence-board-subtitle evidence-rows__title" aria-hidden="true">
+                Not cited
+              </p>
+              {liveRows.map((item) => (
+                <EvidenceCard key={item.id} item={item} variant="row" onBurn={onBurn} />
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -220,15 +230,12 @@ export function EvidenceBoard({
 
       {showGone && goneCount > 0 ? (
         <section className="gone" aria-label="Gone">
-          <h3 className="evidence-board-subtitle gone__title">Gone</h3>
+          <h3 className="evidence-board-subtitle gone__title">
+            Gone <span className="gone__count">{goneCount}</span>
+          </h3>
           <ul className="empty-graves">
             {burned.map((item) => (
-              <li key={item.id} className="empty-grave empty-grave--burned" data-burned-id={item.id}>
-                <span className="empty-grave-kind">{item.id}</span>
-                <span className="empty-grave-reason">
-                  {kindLabel(item.kind)} · {BURNED_TEXT}
-                </span>
-              </li>
+              <BurnedGrave key={item.id} id={item.id} name={kindLabel(item.kind)} />
             ))}
             {missing.map((record, i) => (
               <EmptyGrave key={`${record.kind}-${i}`} record={record} />

@@ -1,0 +1,39 @@
+/* Flat Control: no texture, 44px targets. Values from docs/mockup-v2/Seance.dc.html (Filter evidence). */
+.filter-control {
+  display: flex;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--panel-bottom);
+  border: 1px solid var(--line);
+}
+
+.filter-control__option {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--hit);
+  min-width: var(--hit);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 200ms ease;
+}
+
+.filter-control__count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.filter-control__option[aria-pressed="true"] {
+  background: var(--amber);
+  color: var(--ink);
+  font-weight: 600;
+}

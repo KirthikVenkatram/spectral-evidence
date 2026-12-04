@@ -120,7 +120,7 @@ describe("EvidenceBoard Gone section", () => {
     const e006 = document.querySelector('[data-burned-id="E006"]') as HTMLElement;
     expect(gone).toContainElement(e006);
     expect(e006).toHaveTextContent("E006");
-    expect(e006).toHaveTextContent("burned in Evidence Challenge");
+    expect(e006).toHaveTextContent("burned by you · ask again to see what changes");
     expect(document.querySelector('[data-evidence-id="E006"]')).toBeNull();
     expect(screen.queryByRole("button", { name: burnName("E006") })).toBeNull();
     for (const m of bundle.missingEvidence) expect(gone).toHaveTextContent(m.reason);
@@ -279,9 +279,9 @@ describe("EvidenceBoard filter", () => {
 
   it("counts items in the accessible names", () => {
     renderBoard();
-    expect(screen.getByRole("button", { name: `All, ${bundle.evidence.length + bundle.missingEvidence.length}` })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Cited, 4" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: `Missing, ${bundle.missingEvidence.length}` })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `All ${bundle.evidence.length + bundle.missingEvidence.length}` })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cited 4" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `Missing ${bundle.missingEvidence.length}` })).toBeInTheDocument();
   });
 });
 
@@ -346,11 +346,11 @@ describe("EvidenceBoard audit additions", () => {
     if (!second.success) throw new Error("withoutEvidence failed");
     render(<EvidenceBoard bundle={second.data} original={bundle} citedIds={cited} claims={claims} />);
     const gone = screen.getByRole("region", { name: "Gone" });
-    expect(screen.getByRole("heading", { name: "Gone" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Gone \d+$/ })).toBeInTheDocument();
     const items = within(gone).getAllByRole("listitem");
     expect(items[0]).toHaveAttribute("data-burned-id", "E002");
     expect(items[1]).toHaveAttribute("data-burned-id", "E009");
-    expect(items[0]).toHaveTextContent("burned in Evidence Challenge");
+    expect(items[0]).toHaveTextContent("burned by you · ask again to see what changes");
     const missingRows = items.slice(2);
     expect(missingRows).toHaveLength(bundle.missingEvidence.length);
     bundle.missingEvidence.forEach((m, i) => {
@@ -374,7 +374,7 @@ describe("EvidenceBoard audit additions", () => {
     if (!burned.success) throw new Error("withoutEvidence failed");
     render(<EvidenceBoard bundle={burned.data} original={bundle} citedIds={cited} claims={claims} />);
     const total = bundle.evidence.length + bundle.missingEvidence.length;
-    expect(screen.getByRole("button", { name: `All, ${total}` })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: `Missing, ${bundle.missingEvidence.length + 1}` })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `All ${total}` })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `Missing ${bundle.missingEvidence.length + 1}` })).toBeInTheDocument();
   });
 });

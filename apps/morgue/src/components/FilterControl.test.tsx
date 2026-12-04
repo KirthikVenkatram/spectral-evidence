@@ -27,16 +27,17 @@ describe("FilterControl", () => {
     render(<Harness />);
     const group = screen.getByRole("group", { name: "Filter" });
     expect(group).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "All, 12" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Cited, 4" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("button", { name: "Missing, 3" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "All 12" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Cited 4" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Missing 3" })).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("shows only the label visibly and keeps the count in the accessible name", () => {
+  it("shows the label and the count visibly, and the count is in the accessible name", () => {
     render(<Harness />);
-    const cited = screen.getByRole("button", { name: "Cited, 4" });
+    const cited = screen.getByRole("button", { name: "Cited 4" });
     expect(cited.firstChild?.textContent).toBe("Cited");
-    expect(cited.querySelector(".visually-hidden")).toHaveTextContent(", 4");
+    expect(cited.querySelector(".filter-control__count")).toHaveTextContent("4");
+    expect(cited.querySelector(".visually-hidden")).toBeNull();
   });
 
   it("presses one option at a time and reports the change", async () => {

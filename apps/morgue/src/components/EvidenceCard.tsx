@@ -4,6 +4,7 @@ import { evidenceSummary, kindLabel } from "../domain/evidenceSummary.js";
 import { excerptFor } from "../domain/excerpt.js";
 import { splitByQuote, type ContentSegment } from "../domain/quoteMark.js";
 import "./EvidenceBoard.css";
+import "./EvidenceCard.css";
 
 /** Number of characters shown while a card is collapsed. */
 export const PREVIEW_CHARS = 400;
@@ -147,7 +148,7 @@ export function EvidenceCard({ item, quotes, selectedClaimId, onBurn, variant = 
   const citedText = citedBy && citedBy.length > 0 ? `cited · ${citedBy.join(" ")}` : highlighted ? "cited" : null;
   return (
     <article
-      className="evidence-card"
+      className="evidence-card paper"
       id={`evidence-${item.id}`}
       data-evidence-id={item.id}
       data-highlighted={highlighted ? "true" : undefined}
@@ -155,6 +156,7 @@ export function EvidenceCard({ item, quotes, selectedClaimId, onBurn, variant = 
       tabIndex={-1}
       aria-labelledby={headingId}
     >
+      <span className="evidence-card-pin" aria-hidden="true" />
       <header className="evidence-card-header">
         <h3 id={headingId} className="evidence-card-id">
           {item.id}

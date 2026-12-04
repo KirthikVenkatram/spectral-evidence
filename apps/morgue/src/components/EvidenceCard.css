@@ -1,0 +1,103 @@
+/* Card variant of EvidenceCard (docs/mockup-v2/Seance.dc.html). The compact row lives in EvidenceBoard.css. */
+.evidence-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 16px 14px 12px;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 45%);
+}
+
+.evidence-card-pin {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--ember), var(--ember-ink));
+  box-shadow: 0 2px 3px rgb(0 0 0 / 50%);
+}
+
+.evidence-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+}
+
+.evidence-card-id {
+  margin: 0;
+  font: 600 14px/1.2 var(--font-mono);
+  color: var(--ink);
+}
+
+.evidence-card-kind {
+  padding: 1px 8px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.evidence-card-badge {
+  margin-left: auto;
+  font: 600 12px/1.2 var(--font-mono);
+  color: var(--mint-hl-fg);
+}
+
+/* Dashed inset excerpt. */
+.evidence-card .evidence-card-content {
+  padding: 12px;
+  border: 1px dashed var(--ink);
+  border-radius: 3px;
+  background: rgb(42 31 23 / 6%);
+  font: 12.5px/20px var(--font-mono);
+  color: var(--ink);
+  overflow-x: auto;
+}
+
+/* Cited quote while its claim is not selected. The selected claim's quotes use <mark>. */
+.evidence-card .quote-cited {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--mint-hl-bg);
+  color: var(--mint-hl-fg);
+  border-bottom: 1px dotted var(--mint-hl-fg);
+}
+
+.evidence-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.evidence-card-toggle {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px/1.2 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.evidence-card-burn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ember-ink);
+  border-radius: 6px;
+  background: rgb(142 31 25 / 6%);
+  color: var(--ember-ink);
+  font: 700 14px/1.2 var(--font-ui);
+  cursor: pointer;
+}

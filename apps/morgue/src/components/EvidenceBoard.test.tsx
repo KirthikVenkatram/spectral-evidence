@@ -78,11 +78,11 @@ describe("EvidenceBoard missing evidence (Req 6.4, 6.7)", () => {
     expect(items[1]!.textContent).toContain("events expired");
   });
 
-  it("shows 'burned in Evidence Challenge' for REMOVED_REASON", () => {
+  it("shows 'burned by you · ask again to see what changes' for REMOVED_REASON", () => {
     const bundle = makeBundle([], [{ kind: "events", reason: REMOVED_REASON }]);
     render(<EvidenceBoard bundle={bundle} />);
     const item = screen.getByRole("listitem");
-    expect(item.textContent).toContain("burned in Evidence Challenge");
+    expect(item.textContent).toContain("burned by you · ask again to see what changes");
     expect(item.textContent).not.toContain(REMOVED_REASON);
   });
 

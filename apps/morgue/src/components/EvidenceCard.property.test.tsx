@@ -36,6 +36,31 @@ function makeItem(content: string): EvidenceItem {
   } as unknown as EvidenceItem;
 }
 
+describe("EvidenceCard paper card", () => {
+  it("is a paper card with a pin, id, kind, cited list and burn button named with the id", () => {
+    const { container, getByRole } = render(
+      <EvidenceCard item={makeItem("alpha OOMKilled omega")} citedBy={["a1", "a3"]} citedQuotes={["OOMKilled"]} onBurn={() => {}} />,
+    );
+    const card = container.querySelector("article.evidence-card");
+    expect(card?.classList.contains("paper")).toBe(true);
+    expect(card?.querySelector(".evidence-card-pin")?.getAttribute("aria-hidden")).toBe("true");
+    expect(card?.querySelector(".evidence-card-id")?.textContent).toBe("E001");
+    expect(card?.querySelector(".evidence-card-badge")?.textContent).toBe("cited · a1 a3");
+    expect(getByRole("button", { name: /Burn and ask again, evidence E001/ })).toBeTruthy();
+  });
+
+  it("keeps exact quote positions and styles unselected cited quotes separately from <mark>", () => {
+    const content = "alpha OOMKilled omega";
+    const { container } = render(<EvidenceCard item={makeItem(content)} citedQuotes={["OOMKilled"]} />);
+    const pre = container.querySelector(".evidence-card-content")!;
+    expect(pre.textContent).toBe(content);
+    expect(pre.querySelector("mark")).toBeNull();
+    const span = pre.querySelector(".quote-cited")!;
+    expect(span.textContent).toBe("OOMKilled");
+    expect(content.indexOf(span.textContent!)).toBe(6);
+  });
+});
+
 describe("EvidenceCard content rendering", () => {
   // Feature: morgue-ui, Property 8: Evidence content is never interpreted as markup
   // **Validates: Requirements 6.5, 6.8**

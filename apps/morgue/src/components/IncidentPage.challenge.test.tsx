@@ -133,7 +133,7 @@ describe("IncidentPage evidence challenge", () => {
     const g = grave("E001");
     expect(g).not.toBeNull();
     expect(g).toHaveTextContent("E001");
-    expect(g).toHaveTextContent("burned in Evidence Challenge");
+    expect(g).toHaveTextContent("burned by you · ask again to see what changes");
     // The burned item moves to the Gone section and leaves the live list.
     expect(g?.closest(".gone")).not.toBeNull();
     expect(g?.closest(".evidence-cards")).toBeNull();

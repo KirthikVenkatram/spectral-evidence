@@ -1,4 +1,4 @@
-import "./EvidenceBoard.css";
+import "./FilterControl.css";
 
 export type EvidenceFilter = "all" | "cited" | "missing";
 
@@ -16,7 +16,7 @@ export interface FilterControlProps {
 
 /**
  * All / Cited / Missing segmented control (Req 6.1). View state only: it never touches the
- * Burned_Set, the Selected_Claim or the displayed answer. The count is part of the accessible name.
+ * Burned_Set, the Selected_Claim or the displayed answer. The count is shown beside the label and is part of the accessible name.
  */
 export function FilterControl({ value, onChange, counts }: FilterControlProps) {
   return (
@@ -29,8 +29,8 @@ export function FilterControl({ value, onChange, counts }: FilterControlProps) {
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
         >
-          {o.label}
-          <span className="visually-hidden">, {counts[o.value]}</span>
+          {o.label}{" "}
+          <span className="filter-control__count">{counts[o.value]}</span>
         </button>
       ))}
     </div>
