@@ -4,8 +4,10 @@ import type { EvidenceBundle } from "@spectral/schema";
 import { DataContext } from "../data/DataContext.js";
 import type { DataLoader } from "../data/loader.js";
 import { pickGrimstone } from "../domain/caseStats.js";
-import { drawerSort } from "../domain/liveVerdict.js";
-import { formatTeaserLine, teaserLines } from "../domain/teaserLines.js";
+import { burn, initChallenge } from "../domain/challenge.js";
+import { classifySafely, drawerSort } from "../domain/liveVerdict.js";
+import { burnedVerdictLevel, formatTeaserLine, teaserLines } from "../domain/teaserLines.js";
+import { verdictClaim } from "../domain/verdictClaim.js";
 import { capturedBundles, publicAnswer, publicAnswerIndex, publicLoader } from "../testing/fixtures.js";
 import { PreviewCard } from "./PreviewCard.js";
 
@@ -34,10 +36,11 @@ function expectedTeaserTexts(bundleId: string): string[] {
   return entries
     .filter((e) => e.removedEvidenceId !== null && (e.verdict !== full.verdict || e.removedEvidenceId === "E007"))
     .map((e) => {
-      const { claims, silent } = publicAnswer(e.file).answer;
-      const rank = ["hypothesis", "probable", "confirmed"];
-      const top = silent ? undefined : [...claims].sort((a, b) => rank.indexOf(b.level) - rank.indexOf(a.level))[0];
-      return `Burn ${e.removedEvidenceId} → ${e.verdict}${top ? ` · ${top.level}` : ""}`;
+      // The level is the classifier's, for the burned bundle: the same source as the verdict tile.
+      const source = capturedBundles().find((b) => b.bundleId === bundleId)!;
+      const findings = classifySafely(burn(initChallenge(source), e.removedEvidenceId!).workingBundle);
+      const level = verdictClaim(findings.verdict, findings.claims)?.level;
+      return `Burn ${e.removedEvidenceId} → ${e.verdict}${level ? ` · ${level}` : ""}`;
     });
 }
 
@@ -71,7 +74,9 @@ describe("PreviewCard", () => {
     const { bundle, index } = featured();
     renderCard(bundle, index);
     const list = await screen.findByRole("list", { name: "Teaser lines" });
-    const expected = teaserLines(publicAnswerIndex(), bundle.bundleId, publicAnswer, "E007").map(formatTeaserLine);
+    const expected = teaserLines(publicAnswerIndex(), bundle.bundleId, publicAnswer, "E007", (id) =>
+      burnedVerdictLevel(bundle, id),
+    ).map(formatTeaserLine);
     expect(expected.length).toBeGreaterThan(0);
     expect(within(list).getAllByRole("listitem").map((li) => li.textContent)).toEqual(expected);
   });

@@ -54,7 +54,7 @@ describe("no hard-coded bundle data in src", () => {
   it("contains no teaser text", () => {
     const index = publicAnswerIndex();
     const lines = [...new Set(index.map((e) => e.bundleId))].flatMap((id) =>
-      teaserLines(index, id, publicAnswer, "E007").map(formatTeaserLine),
+      teaserLines(index, id, publicAnswer, "E007", () => null).map(formatTeaserLine),
     );
     expect(lines.length).toBeGreaterThan(0);
     for (const line of lines) expect(offenders((t) => t.includes(line)), line).toEqual([]);

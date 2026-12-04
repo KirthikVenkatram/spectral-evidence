@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import type { EvidenceBundle, PrecomputedAnswer } from "@spectral/schema";
 import { useMorgueData } from "../data/DataContext.js";
 import { headlineClaim } from "../domain/headlineClaim.js";
-import { formatTeaserLine, teaserLines } from "../domain/teaserLines.js";
+import { burnedVerdictLevel, formatTeaserLine, teaserLines } from "../domain/teaserLines.js";
 import { buildTeaser } from "./previewTeaser.js";
 
 /** The one evidence id that is always shown as a teaser line, even when burning it changes nothing. */
@@ -157,8 +157,16 @@ export function PreviewCard({ bundle, index }: PreviewCardProps) {
   const quote = claim?.citations[0];
   const lines = useMemo(
     () =>
-      bundleId === null ? [] : teaserLines(answerIndex, bundleId, (file) => answers.get(file), TEASER_EXTRA_EVIDENCE_ID),
-    [answerIndex, bundleId, answers],
+      bundle === null || bundleId === null
+        ? []
+        : teaserLines(
+            answerIndex,
+            bundleId,
+            (file) => answers.get(file),
+            TEASER_EXTRA_EVIDENCE_ID,
+            (id) => burnedVerdictLevel(bundle, id),
+          ),
+    [answerIndex, bundle, bundleId, answers],
   );
   const heading = index === undefined ? "DRAWER" : `DRAWER ${String(index + 1).padStart(3, "0")}`;
   const plan = useMemo(

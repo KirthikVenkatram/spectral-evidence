@@ -84,7 +84,7 @@ describe("teaserLines properties", () => {
   it("reports exactly the present single-burn variants that changed verdict, plus the extra id", () => {
     fc.assert(
       fc.property(scenarioArb, (s) => {
-        const lines = teaserLines(s.index, BUNDLE, answerFor(s), s.extraId);
+        const lines = teaserLines(s.index, BUNDLE, answerFor(s), s.extraId, () => null);
         const expected = s.burns
           .filter((b) => s.present.has(`${b.id}.json`) && (b.verdict !== s.fullVerdict || b.id === s.extraId))
           .map((b) => b.id);
@@ -121,7 +121,7 @@ describe("teaserLines properties", () => {
     );
     fc.assert(
       fc.property(scenarioArb, (s) => {
-        for (const line of teaserLines(s.index, BUNDLE, answerFor(s), s.extraId)) {
+        for (const line of teaserLines(s.index, BUNDLE, answerFor(s), s.extraId, () => null)) {
           expect(formatTeaserLine(line)).toMatch(/^Burn E\d{3} → [A-Z]+( · (confirmed|probable|hypothesis))?$/);
         }
       }),
