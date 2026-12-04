@@ -62,13 +62,72 @@ export function inViewport(rect: Pick<DOMRect, "top" | "bottom" | "left" | "righ
 }
 
 const ELBOW_RADIUS = 8;
+/** Gap between the columns, and so the width of every gutter and of the strip above them. */
+export const GUTTER_PX = 20;
+/** Spacing between parallel threads that share a gutter. */
+const LANE_PX = 3;
+
+/**
+ * A route that leaves the answer card to the left, climbs the right gutter, crosses the gap above the
+ * columns, drops down the left gutter and ends at the evidence panel's right edge at the card's height.
+ * All values are relative to the overlay.
+ */
+export interface GutterRoute {
+  /** x of the vertical leg in the gutter left of the answer column. */
+  rightGutterX: number;
+  /** y of the horizontal leg in the gap above the columns. */
+  topY: number;
+  /** x of the vertical leg in the gutter right of the evidence column. */
+  leftGutterX: number;
+  /** Where the thread ends: the evidence panel's right edge. */
+  endX: number;
+  endY: number;
+}
+
+/** Offset of thread `i` of `n` from the gutter's centre line, so parallel threads do not overlap. */
+export function laneOffset(i: number, n: number): number {
+  return (i - (n - 1) / 2) * LANE_PX;
+}
+
+/** Rounded polyline through `pts`; each corner's radius is capped at half of each adjoining leg. */
+function roundedPath(pts: ReadonlyArray<readonly [number, number]>): string {
+  const first = pts[0]!;
+  let d = `M ${first[0]} ${first[1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [px, py] = pts[i - 1]!;
+    const [cx, cy] = pts[i]!;
+    const [nx, ny] = pts[i + 1]!;
+    const inLen = Math.abs(cx - px) + Math.abs(cy - py);
+    const outLen = Math.abs(nx - cx) + Math.abs(ny - cy);
+    const r = Math.min(ELBOW_RADIUS, inLen / 2, outLen / 2);
+    const ux = Math.sign(cx - px);
+    const uy = Math.sign(cy - py);
+    const vx = Math.sign(nx - cx);
+    const vy = Math.sign(ny - cy);
+    d += ` L ${cx - ux * r} ${cy - uy * r} Q ${cx} ${cy} ${cx + vx * r} ${cy + vy * r}`;
+  }
+  const last = pts[pts.length - 1]!;
+  return `${d} L ${last[0]} ${last[1]}`;
+}
+
+function gutterPath(x1: number, y1: number, r: GutterRoute): string {
+  return roundedPath([
+    [x1, y1],
+    [r.rightGutterX, y1],
+    [r.rightGutterX, r.topY],
+    [r.leftGutterX, r.topY],
+    [r.leftGutterX, r.endY],
+    [r.endX, r.endY],
+  ]);
+}
 
 /**
  * Elbowed path from the answer card's left port to a cited card's right port, relative to `origin`.
  * It runs horizontally to the gutter midpoint, turns, runs vertically along it, then turns again
  * into the card's port.
  */
-export function threadPath(claim: DOMRect, card: DOMRect, origin: DOMRect): string {
+export function threadPath(claim: DOMRect, card: DOMRect, origin: DOMRect, route?: GutterRoute): string {
+  if (route) return gutterPath(claim.left - origin.left, claim.top + claim.height / 2 - origin.top, route);
   const x1 = claim.left - origin.left;
   const y1 = claim.top + claim.height / 2 - origin.top;
   const x2 = card.right - origin.left;
@@ -135,7 +194,7 @@ export function ThreadOverlay({ claimId, evidenceIds, hidden = false, delayMs = 
     const claimRect = column
       ? new DOMRect(column.getBoundingClientRect().left, claimBox.top, claimBox.width, claimBox.height)
       : claimBox;
-    const next: Thread[] = [];
+    const visible: Array<{ id: string; cardRect: DOMRect; panel: HTMLElement | null }> = [];
     const seen = new Set<string>();
     for (const id of idsKey === "" ? [] : idsKey.split(",")) {
       if (seen.has(id)) continue;
@@ -144,15 +203,34 @@ export function ThreadOverlay({ claimId, evidenceIds, hidden = false, delayMs = 
       if (!card) continue; // filtered out, burned or not rendered: skipped
       const cardRect = card.getBoundingClientRect();
       if (!inViewport(cardRect)) continue; // scrolled out of view: no thread
-      next.push({
+      visible.push({ id, cardRect, panel: card.closest<HTMLElement>(".evidence-board") });
+    }
+    const x1 = claimRect.left - origin.left;
+    const y1 = claimRect.top + claimRect.height / 2 - origin.top;
+    const next: Thread[] = visible.map(({ id, cardRect, panel }, i) => {
+      const y2 = cardRect.top + cardRect.height / 2 - origin.top;
+      // Gutter route: only when the evidence panel really sits left of the answer column.
+      const panelRight = panel ? panel.getBoundingClientRect().right - origin.left : null;
+      if (panelRight !== null && panelRight + GUTTER_PX / 2 < x1 - GUTTER_PX / 2) {
+        const lane = laneOffset(i, visible.length);
+        const route: GutterRoute = {
+          rightGutterX: x1 - GUTTER_PX / 2 + lane,
+          topY: -GUTTER_PX / 2 + lane,
+          leftGutterX: panelRight + GUTTER_PX / 2 + lane,
+          endX: panelRight,
+          endY: y2,
+        };
+        return { evidenceId: id, d: threadPath(claimRect, cardRect, origin, route), x1, y1, x2: panelRight, y2 };
+      }
+      return {
         evidenceId: id,
         d: threadPath(claimRect, cardRect, origin),
-        x1: claimRect.left - origin.left,
-        y1: claimRect.top + claimRect.height / 2 - origin.top,
+        x1,
+        y1,
         x2: cardRect.right - origin.left,
-        y2: cardRect.top + cardRect.height / 2 - origin.top,
-      });
-    }
+        y2,
+      };
+    });
     setThreads((prev) =>
       prev.length === next.length &&
       prev.every((t, i) => t.evidenceId === next[i]?.evidenceId && t.d === next[i]?.d)
