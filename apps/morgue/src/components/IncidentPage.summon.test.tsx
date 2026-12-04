@@ -80,10 +80,11 @@ beforeEach(() => clearMatchMedia());
 afterEach(cleanup);
 
 describe("Summon button while the board spells (Req 9.9, 9.10)", () => {
-  it("is idle, enabled and not busy before the first ask", () => {
+  it("is busy while the load spelling runs, then enabled and idle", async () => {
     renderPage();
+    await waitFor(() => expect(summon()).toHaveAttribute("aria-busy", "true"));
+    await waitFor(() => expect(summon()).toHaveAttribute("aria-busy", "false"), { timeout: 5000 });
     expect(summon()).toBeEnabled();
-    expect(summon()).toHaveAttribute("aria-busy", "false");
   });
 
   it("is disabled with aria-busy=true while spelling, then enabled and not busy again", async () => {

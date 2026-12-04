@@ -32,7 +32,7 @@ export const THREAD_LOAD_DELAY_MS = 2900;
 /** After "Restore all", Threads redraw this long later (Req 16.10). */
 export const THREAD_RESTORE_DELAY_MS = 3000;
 export const NEXT_ACTION_TEXT = "Burn another card, ask a different question, or Restore all";
-export const ANSWER_HINT_TEXT = "The answer appears here after you press Summon the answer.";
+export const ANSWER_HINT_TEXT = "The answer appears here in a moment.";
 
 export function IncidentPage({ bundle }: IncidentPageProps) {
   const { answerIndex, loader, bundles } = useMorgueData();
@@ -44,6 +44,15 @@ export function IncidentPage({ bundle }: IncidentPageProps) {
   const boardRef = useRef<EvidenceBoardHandle>(null);
   const summaryRef = useRef<HTMLHeadingElement>(null);
   const { changeLines } = inc;
+
+  // Open answered: ask the first question once per loaded bundle, the same path as "Summon the answer".
+  const autoAsked = useRef<EvidenceBundle | null>(null);
+  const { ask: askQuestion } = inc;
+  useEffect(() => {
+    if (autoAsked.current === bundle) return;
+    autoAsked.current = bundle;
+    askQuestion();
+  }, [bundle, askQuestion]);
 
   // Move focus to the Change_Summary heading once per burn, when its lines are ready
   // (changeLines is null while a precomputed variant loads) (Req 10.1).

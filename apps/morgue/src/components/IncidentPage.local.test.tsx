@@ -89,12 +89,12 @@ describe("LocalIncident view", () => {
     return loadAnswer;
   }
 
-  it("shows the classifier verdict, the Rules only footer from the first render and no answer", () => {
+  it("shows the classifier verdict and the Rules only answer on load, without a click", async () => {
     renderView(GRIMSTONE());
     expect(verdictWord()).toHaveTextContent("OOM");
     expect(screen.getByText(LOCAL_PROVENANCE_TEXT)).toBeInTheDocument();
     expect(screen.queryByText(CLASSIFIER_PROVENANCE_TEXT)).toBeNull();
-    expect(screen.queryByRole("region", { name: /spirits answer/i })).toBeNull();
+    expect(await screen.findByRole("region", { name: /spirits answer/i })).toHaveTextContent("Rules only");
   });
 
   it("burning E001 moves the verdict to ROLLOUT through the classifier", async () => {

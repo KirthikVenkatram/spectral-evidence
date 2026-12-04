@@ -42,6 +42,7 @@ describe("dd7bede6 over public/data", () => {
   it("burning E001 gives verdict ROLLOUT and loads the without-E001 answer", async () => {
     const load = publicLoadAnswer();
     renderPage(GRIMSTONE(), publicAnswerIndex(), load);
+    await screen.findByRole("region", { name: /spirits answer/i });
     await userEvent.click(screen.getByRole("button", { name: burnName("E001") }));
     await waitFor(() => expect(screen.getByTestId("verdict-tile")).toHaveTextContent("ROLLOUT"), { timeout: 4000 });
     await waitFor(() => expect(load).toHaveBeenCalledWith(WITHOUT_E001));
@@ -55,6 +56,7 @@ describe("dd7bede6 over public/data", () => {
     const index = publicAnswerIndex();
     expect(index.some((e) => e.bundleId.startsWith("dd7bede6") && e.removedEvidenceId === "E002")).toBe(false);
     renderPage(GRIMSTONE(), index, load);
+    await screen.findByRole("region", { name: /spirits answer/i });
     await userEvent.click(screen.getByRole("button", { name: burnName("E002") }));
     const region = await screen.findByRole("region", { name: /spirits answer/i }, { timeout: 4000 });
     await waitFor(() => expect(region).toHaveTextContent(RULES_ONLY_TEXT));

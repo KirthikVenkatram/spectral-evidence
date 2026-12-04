@@ -184,6 +184,7 @@ describe("IncidentPage", () => {
 
   it("burns a card into an Empty_Grave, counts it on Restore all, and restores (9.1, 9.11, 9.12, 10.3)", async () => {
     renderPage({ answer: precomputed() });
+    await screen.findByRole("region", { name: /spirits answer/i });
     const restore = screen.getByRole("button", { name: /^Restore all/ });
     expect(restore).toBeDisabled();
     const id = bundle.evidence[0]!.id;

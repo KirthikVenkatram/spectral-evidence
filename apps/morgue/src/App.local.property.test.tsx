@@ -9,8 +9,6 @@ import type { DataLoader } from "./data/loader.js";
 import { classifySafely } from "./domain/liveVerdict.js";
 import { publicAnswerIndex } from "./testing/fixtures.js";
 import { clearMatchMedia } from "./testing/motion.js";
-import { askButton } from "./testing/renderIncident.js";
-
 const loadAnswer = vi.fn<DataLoader["loadAnswer"]>(async (file) => ({ ok: false, file, issues: ["unused"] }));
 const loader: DataLoader = {
   loadBundles: async () => ({ bundles: [], rejected: [] }),
@@ -54,13 +52,9 @@ describe("local route (property)", () => {
         const expected = classifySafely(parsed.data).verdict;
         expect(tile).toHaveTextContent(expected);
 
-        // Before asking: Rules only footer, no answer.
-        expect(screen.queryByRole("region", { name: /spirits answer/i })).toBeNull();
-        expect(document.querySelector(".provenance-footer")).toHaveTextContent(LOCAL_PROVENANCE_TEXT);
-
-        // After asking: the Rules only label and footer, never model provenance.
-        fireEvent.click(askButton());
+        // On load, without a click: the Rules only answer and footer, never model provenance.
         await screen.findByRole("region", { name: /spirits answer/i });
+        expect(document.querySelector(".provenance-footer")).toHaveTextContent(LOCAL_PROVENANCE_TEXT);
         expect(screen.getByText("Rules only")).toBeInTheDocument();
         const footers = document.querySelectorAll(".provenance-footer");
         expect(footers).toHaveLength(1);
